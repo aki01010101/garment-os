@@ -96,6 +96,14 @@ import {
   asyncSyncPromotion,
   asyncSyncDeletePromotion,
   asyncSyncCustomerDisplayConfig,
+  asyncSyncVendor,
+  asyncSyncStaffUsers,
+  asyncSyncDeleteProduct,
+  asyncSyncStockAudit,
+  asyncSyncStockTransfer,
+  asyncSyncParkedCarts,
+  asyncSyncCommissionConfigs,
+  asyncSyncCampaignTemplates,
   signInWithGoogle,
   signInWithEmail,
   signUpWithEmail,
@@ -693,6 +701,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         globalLowStockThreshold,
         codePrintType,
         qrPrintSize,
+        autoSendWhatsAppOnPrint,
         storeUpiId,
         storeUpiName,
         storeGoogleReviewUrl,
@@ -706,6 +715,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       promotions,
       creditPayments,
       customerDisplayConfig: loadCustomerDisplayConfig(),
+      stockAudits,
+      stockTransfers,
+      parkedCarts,
+      commissionConfigs: associateCommissions,
+      campaignTemplates,
     });
     if (res.success) {
       setLastSupabaseSync(new Date().toISOString());
@@ -718,59 +732,120 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const pullFromSupabase = async () => {
     setCloudSyncState('syncing');
+    const currentUserSession = await getCloudUser();
+    const currentCloudId = currentUserSession?.id || null;
+    const prevCloudId = (() => {
+      try {
+        return localStorage.getItem('garment_os_last_cloud_user_id');
+      } catch {
+        return null;
+      }
+    })();
+    const isSwitchingAccount = Boolean(currentCloudId && prevCloudId && prevCloudId !== currentCloudId);
+
     const res = await pullAllFromSupabase();
     if (res.success && res.data) {
-      // Safe company handling:
-      // If remote has user-scoped companies, adopt them.
-      // If remote does NOT have user-scoped companies, NEVER overwrite local companies with demo rows!
-      if (res.data.companies && res.data.companies.length > 0) {
-        setCompanies(res.data.companies);
-      } else if (!res.data.companiesUserScoped && companies.length > 0) {
-        // Cloud has no companies for this user yet, so push our local companies immediately
-        companies.forEach((comp) => {
-          asyncSyncCompany(comp);
-        });
-      }
+      if (res.data.hasAnyCloudData) {
+        // Account has existing cloud data: load every module from cloud (and clear any leftover data from a previous account)
+        if (res.data.companies && res.data.companies.length > 0) {
+          setCompanies(res.data.companies);
+        } else if (isSwitchingAccount) {
+          setCompanies(INITIAL_COMPANIES);
+        }
 
-      if (res.data.products && res.data.products.length > 0) setProducts(res.data.products);
-      if (res.data.customers && res.data.customers.length > 0) setCustomers(res.data.customers);
-      if (res.data.sales && res.data.sales.length > 0) setSales(res.data.sales);
-      if (res.data.vendors && res.data.vendors.length > 0) setVendors(res.data.vendors);
-      if (res.data.purchases && res.data.purchases.length > 0) setPurchases(res.data.purchases);
-      if (res.data.vendorPayments && res.data.vendorPayments.length > 0) setVendorPayments(res.data.vendorPayments);
-      if (res.data.alterations && res.data.alterations.length > 0) setAlterations(res.data.alterations);
-      if (res.data.creditNotes && res.data.creditNotes.length > 0) setCreditNotes(res.data.creditNotes);
-      if (res.data.dayRegister) setDayRegister(res.data.dayRegister);
-      if (res.data.users && res.data.users.length > 0) setUsers(res.data.users);
-      if (res.data.giftVouchers && res.data.giftVouchers.length > 0) setGiftVouchers(res.data.giftVouchers);
-      if (res.data.loyaltyConfig) setLoyaltyConfig(res.data.loyaltyConfig);
-      if (res.data.promotions && res.data.promotions.length > 0) setPromotions(res.data.promotions);
-      if (res.data.creditPayments && res.data.creditPayments.length > 0) setCreditPayments(res.data.creditPayments);
-      if (res.data.customerDisplayConfig) saveCustomerDisplayConfig(res.data.customerDisplayConfig);
+        if (res.data.products && res.data.products.length > 0) setProducts(res.data.products);
+        else if (isSwitchingAccount) setProducts([]);
 
-      if (res.data.settings) {
-        const s = res.data.settings;
-        if (s.storeUpiId !== undefined) setStoreUpiId(s.storeUpiId);
-        if (s.storeUpiName !== undefined) setStoreUpiName(s.storeUpiName);
-        if (s.codePrintType !== undefined) setCodePrintType(s.codePrintType);
-        if (s.qrPrintSize !== undefined) setQrPrintSize(s.qrPrintSize);
-        if (s.autoLockMinutes !== undefined) setAutoLockMinutes(s.autoLockMinutes);
-        if (s.globalLowStockThreshold !== undefined) setGlobalLowStockThreshold(s.globalLowStockThreshold);
-        if (s.storeGoogleReviewUrl !== undefined) setStoreGoogleReviewUrl(s.storeGoogleReviewUrl);
-        if (s.googleReviewPromptText !== undefined) setGoogleReviewPromptText(s.googleReviewPromptText);
-        if (s.enableReceiptReviewQr !== undefined) setEnableReceiptReviewQr(s.enableReceiptReviewQr);
-        if (s.enableEReceiptQr !== undefined) setEnableEReceiptQr(s.enableEReceiptQr);
-        if (s.autoSendWhatsAppOnPrint !== undefined) setAutoSendWhatsAppOnPrint(s.autoSendWhatsAppOnPrint);
-        if (s.soundEnabled !== undefined) setSoundEnabled(s.soundEnabled);
-        if (s.activeCompanyId !== undefined) setActiveCompanyId(s.activeCompanyId);
-      }
-      setLastSupabaseSync(new Date().toISOString());
-      setCloudSyncState('synced');
+        if (res.data.customers && res.data.customers.length > 0) setCustomers(res.data.customers);
+        else if (isSwitchingAccount) setCustomers([]);
 
-      // If remote has no products yet (e.g. brand new user who just signed in on their main PC), auto-upload local data!
-      if ((!res.data.products || res.data.products.length === 0) && products.length > 0) {
+        if (res.data.sales && res.data.sales.length > 0) setSales(res.data.sales);
+        else if (isSwitchingAccount) setSales([]);
+
+        if (res.data.vendors && res.data.vendors.length > 0) setVendors(res.data.vendors);
+        else if (isSwitchingAccount) setVendors([]);
+
+        if (res.data.purchases && res.data.purchases.length > 0) setPurchases(res.data.purchases);
+        else if (isSwitchingAccount) setPurchases([]);
+
+        if (res.data.vendorPayments && res.data.vendorPayments.length > 0) setVendorPayments(res.data.vendorPayments);
+        else if (isSwitchingAccount) setVendorPayments([]);
+
+        if (res.data.alterations && res.data.alterations.length > 0) setAlterations(res.data.alterations);
+        else if (isSwitchingAccount) setAlterations([]);
+
+        if (res.data.creditNotes && res.data.creditNotes.length > 0) setCreditNotes(res.data.creditNotes);
+        else if (isSwitchingAccount) setCreditNotes([]);
+
+        if (res.data.dayRegister) setDayRegister(res.data.dayRegister);
+        else if (isSwitchingAccount) setDayRegister(INITIAL_REGISTER);
+
+        if (res.data.users && res.data.users.length > 0) setUsers(res.data.users);
+        else if (isSwitchingAccount) setUsers(DEFAULT_USERS);
+
+        if (res.data.giftVouchers && res.data.giftVouchers.length > 0) setGiftVouchers(res.data.giftVouchers);
+        else if (isSwitchingAccount) setGiftVouchers([]);
+
+        if (res.data.loyaltyConfig) setLoyaltyConfig(res.data.loyaltyConfig);
+        else if (isSwitchingAccount) setLoyaltyConfig(DEFAULT_LOYALTY_CONFIG);
+
+        if (res.data.promotions && res.data.promotions.length > 0) setPromotions(res.data.promotions);
+        else if (isSwitchingAccount) setPromotions([]);
+
+        if (res.data.creditPayments && res.data.creditPayments.length > 0) setCreditPayments(res.data.creditPayments);
+        else if (isSwitchingAccount) setCreditPayments([]);
+
+        if (res.data.stockAudits && res.data.stockAudits.length > 0) setStockAudits(res.data.stockAudits);
+        else if (isSwitchingAccount) setStockAudits([]);
+
+        if (res.data.stockTransfers && res.data.stockTransfers.length > 0) setStockTransfers(res.data.stockTransfers);
+        else if (isSwitchingAccount) setStockTransfers([]);
+
+        if (res.data.parkedCarts && res.data.parkedCarts.length > 0) setParkedCarts(res.data.parkedCarts);
+        else if (isSwitchingAccount) setParkedCarts([]);
+
+        if (res.data.commissionConfigs && res.data.commissionConfigs.length > 0) setAssociateCommissions(res.data.commissionConfigs);
+        else if (isSwitchingAccount) setAssociateCommissions(INITIAL_COMMISSION_CONFIGS);
+
+        if (res.data.campaignTemplates && res.data.campaignTemplates.length > 0) setCampaignTemplates(res.data.campaignTemplates);
+        else if (isSwitchingAccount) setCampaignTemplates(INITIAL_CAMPAIGN_TEMPLATES);
+
+        if (res.data.customerDisplayConfig) saveCustomerDisplayConfig(res.data.customerDisplayConfig);
+
+        if (res.data.settings) {
+          const s = res.data.settings;
+          if (s.storeUpiId !== undefined) setStoreUpiId(s.storeUpiId);
+          if (s.storeUpiName !== undefined) setStoreUpiName(s.storeUpiName);
+          if (s.codePrintType !== undefined) setCodePrintType(s.codePrintType);
+          if (s.qrPrintSize !== undefined) setQrPrintSize(s.qrPrintSize);
+          if (s.autoLockMinutes !== undefined) setAutoLockMinutes(s.autoLockMinutes);
+          if (s.globalLowStockThreshold !== undefined) setGlobalLowStockThreshold(s.globalLowStockThreshold);
+          if (s.storeGoogleReviewUrl !== undefined) setStoreGoogleReviewUrl(s.storeGoogleReviewUrl);
+          if (s.googleReviewPromptText !== undefined) setGoogleReviewPromptText(s.googleReviewPromptText);
+          if (s.enableReceiptReviewQr !== undefined) setEnableReceiptReviewQr(s.enableReceiptReviewQr);
+          if (s.enableEReceiptQr !== undefined) setEnableEReceiptQr(s.enableEReceiptQr);
+          if (s.autoSendWhatsAppOnPrint !== undefined) setAutoSendWhatsAppOnPrint(s.autoSendWhatsAppOnPrint);
+          if (s.soundEnabled !== undefined) setSoundEnabled(s.soundEnabled);
+          if (s.activeCompanyId !== undefined) setActiveCompanyId(s.activeCompanyId);
+        }
+      } else if (currentCloudId) {
+        // Brand-new account with no cloud data yet:
+        // If switching from another account, reset to clean starter data so previous account's data never leaks!
+        if (isSwitchingAccount) {
+          resetToSampleData();
+        }
+        // Upload initial/local store data to the new account
         pushToSupabase().catch((err) => console.warn('Auto upload local data to new account:', err));
       }
+
+      if (currentCloudId) {
+        try {
+          localStorage.setItem('garment_os_last_cloud_user_id', currentCloudId);
+        } catch {}
+      }
+
+      setLastSupabaseSync(new Date().toISOString());
+      setCloudSyncState('synced');
     } else {
       setCloudSyncState(res.success ? 'synced' : 'error');
     }
@@ -1009,51 +1084,57 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       avatar: newUser.avatar || initials,
       allowedTabs: newUser.allowedTabs || undefined,
     };
-    setUsers((prev) => [...prev, created]);
+    const nextUsers = [...users, created];
+    setUsers(nextUsers);
+    if (isSupabaseAutoSync) asyncSyncStaffUsers(nextUsers);
     return created;
   };
 
   const updateUser = (updated: UserAccount) => {
-    setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
+    const nextUsers = users.map((u) => (u.id === updated.id ? updated : u));
+    setUsers(nextUsers);
     if (currentUser.id === updated.id) {
       setCurrentUser(updated);
       localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(updated));
     }
+    if (isSupabaseAutoSync) asyncSyncStaffUsers(nextUsers);
   };
 
   const deleteUser = (userId: string) => {
     if (userId === currentUser.id) {
       return { success: false, message: 'Cannot delete the currently active logged-in user.' };
     }
-    setUsers((prev) => prev.filter((u) => u.id !== userId));
+    const nextUsers = users.filter((u) => u.id !== userId);
+    setUsers(nextUsers);
+    if (isSupabaseAutoSync) asyncSyncStaffUsers(nextUsers);
     return { success: true };
   };
 
   const updateUserPassword = (userId: string, newPassword: string) => {
-    setUsers((prev) =>
-      prev.map((u) => (u.id === userId ? { ...u, password: newPassword } : u))
-    );
+    const nextUsers = users.map((u) => (u.id === userId ? { ...u, password: newPassword } : u));
+    setUsers(nextUsers);
     if (currentUser.id === userId) {
       setCurrentUser((prev) => ({ ...prev, password: newPassword }));
     }
+    if (isSupabaseAutoSync) asyncSyncStaffUsers(nextUsers);
   };
 
   const updateUserRole = (userId: string, newRole: UserRole) => {
-    setUsers((prev) =>
-      prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u))
-    );
+    const nextUsers = users.map((u) => (u.id === userId ? { ...u, role: newRole } : u));
+    setUsers(nextUsers);
     if (currentUser.id === userId) {
       setCurrentUser((prev) => ({ ...prev, role: newRole }));
     }
+    if (isSupabaseAutoSync) asyncSyncStaffUsers(nextUsers);
   };
 
   const updateUserPermissions = (userId: string, allowedTabs: string[]) => {
-    setUsers((prev) =>
-      prev.map((u) => (u.id === userId ? { ...u, allowedTabs } : u))
-    );
+    const nextUsers = users.map((u) => (u.id === userId ? { ...u, allowedTabs } : u));
+    setUsers(nextUsers);
     if (currentUser.id === userId) {
       setCurrentUser((prev) => ({ ...prev, allowedTabs }));
     }
+    if (isSupabaseAutoSync) asyncSyncStaffUsers(nextUsers);
   };
 
 
@@ -1122,7 +1203,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       grandTotal: Math.max(0, subtotal - discounts),
     };
 
-    setParkedCarts((prev) => [newParked, ...prev]);
+    const nextParked = [newParked, ...parkedCarts];
+    setParkedCarts(nextParked);
+    if (isSupabaseAutoSync) asyncSyncParkedCarts(nextParked);
     clearCart();
     return newParked;
   };
@@ -1138,11 +1221,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setAppliedCreditNote(target.appliedCreditNote || null);
     setRedeemedPoints(target.redeemedPoints || 0);
 
-    setParkedCarts((prev) => prev.filter((p) => p.id !== id));
+    const nextParked = parkedCarts.filter((p) => p.id !== id);
+    setParkedCarts(nextParked);
+    if (isSupabaseAutoSync) asyncSyncParkedCarts(nextParked);
   };
 
   const deleteParkedCart = (id: string) => {
-    setParkedCarts((prev) => prev.filter((p) => p.id !== id));
+    const nextParked = parkedCarts.filter((p) => p.id !== id);
+    setParkedCarts(nextParked);
+    if (isSupabaseAutoSync) asyncSyncParkedCarts(nextParked);
   };
 
   const clearAllParkedCarts = () => {
@@ -1312,7 +1399,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [stockAudits]);
 
   const saveStockAudit = (audit: StockAuditSession) => {
-    setStockAudits((prev) => [audit, ...prev.filter((a) => a.id !== audit.id)]);
+    const nextAudits = [audit, ...stockAudits.filter((a) => a.id !== audit.id)];
+    setStockAudits(nextAudits);
+    if (isSupabaseAutoSync) asyncSyncStockAudit(audit, nextAudits);
   };
 
   const applyStockAuditReconciliation = (
@@ -1389,7 +1478,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       date: new Date().toISOString(),
     };
 
-    setStockTransfers((prev) => [newTransfer, ...prev]);
+    const nextTransfers = [newTransfer, ...stockTransfers];
+    setStockTransfers(nextTransfers);
+    if (isSupabaseAutoSync) asyncSyncStockTransfer(newTransfer, nextTransfers);
 
     // Automatically deduct inventory stock for dispatched products if dispatched/in_transit
     if (order.status === 'dispatched' || order.status === 'in_transit') {
@@ -1439,20 +1530,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const newStatus: StockTransferStatus = hasDiscrepancy ? 'discrepancy' : 'received';
 
-    setStockTransfers((prev) =>
-      prev.map((t) =>
-        t.id === id
-          ? {
-              ...t,
-              status: newStatus,
-              items: updatedItems,
-              totalReceivedQty: totalReceived,
-              receivedBy,
-              receivedAt: new Date().toISOString(),
-            }
-          : t
-      )
-    );
+    const updatedTransfer: StockTransferOrder = {
+      ...target,
+      status: newStatus,
+      items: updatedItems,
+      totalReceivedQty: totalReceived,
+      receivedBy,
+      receivedAt: new Date().toISOString(),
+    };
+    const nextTransfers = stockTransfers.map((t) => (t.id === id ? updatedTransfer : t));
+    setStockTransfers(nextTransfers);
+    if (isSupabaseAutoSync) asyncSyncStockTransfer(updatedTransfer, nextTransfers);
 
     // Increment inventory stock for products received
     setProducts((prev) =>
@@ -1490,13 +1578,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [associateCommissions]);
 
   const updateAssociateCommission = (config: AssociateCommissionConfig) => {
-    setAssociateCommissions((prev) => {
-      const exists = prev.some((c) => c.associateName === config.associateName);
-      if (exists) {
-        return prev.map((c) => (c.associateName === config.associateName ? config : c));
-      }
-      return [...prev, config];
-    });
+    const exists = associateCommissions.some((c) => c.associateName === config.associateName);
+    const nextConfigs = exists
+      ? associateCommissions.map((c) => (c.associateName === config.associateName ? config : c))
+      : [...associateCommissions, config];
+    setAssociateCommissions(nextConfigs);
+    if (isSupabaseAutoSync) asyncSyncCommissionConfigs(nextConfigs);
   };
 
   const calculateAssociateCommissions = (monthPeriod: string): AssociateCommissionPayout[] => {
@@ -1783,6 +1870,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const deleteProduct = (id: string) => {
     setProducts((prev) => prev.filter((item) => item.id !== id));
+    if (isSupabaseAutoSync) asyncSyncDeleteProduct(id);
   };
 
   const adjustStock = (productId: string, adjustment: number) => {
@@ -1802,6 +1890,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const bulkDeleteProducts = (ids: string[]) => {
     const idSet = new Set(ids);
     setProducts((prev) => prev.filter((item) => !idSet.has(item.id)));
+    if (isSupabaseAutoSync) {
+      ids.forEach((id) => asyncSyncDeleteProduct(id));
+    }
   };
 
   const bulkUpdateProducts = (updates: BulkProductUpdate[]) => {
@@ -2124,10 +2215,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       totalCashPurchased: 0,
     };
     setVendors((prev) => [...prev, newVendor]);
+    if (isSupabaseAutoSync) asyncSyncVendor(newVendor);
   };
 
   const updateVendor = (v: Vendor) => {
     setVendors((prev) => prev.map((item) => (item.id === v.id ? v : item)));
+    if (isSupabaseAutoSync) asyncSyncVendor(v);
   };
 
   const recordPurchaseOrder = (orderData: Omit<PurchaseOrder, 'id'>): PurchaseOrder => {

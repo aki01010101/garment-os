@@ -17,6 +17,11 @@ import {
   GarmentMeasurementProfile,
   PromotionRule,
   CustomerCreditPayment,
+  StockAuditSession,
+  StockTransferOrder,
+  ParkedCart,
+  AssociateCommissionConfig,
+  WhatsAppCampaignTemplate,
 } from '../types';
 import {
   CustomerDisplayCustomConfig,
@@ -156,10 +161,19 @@ export async function signInWithGoogle(): Promise<{ error: Error | null }> {
   const supabase = getSupabase();
   if (!supabase) return { error: new Error('Supabase client not initialized') };
 
+  const redirectUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${window.location.pathname}`
+      : undefined;
+
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: window.location.origin,
+      redirectTo: redirectUrl,
+      queryParams: {
+        access_type: 'offline',
+        prompt: 'select_account',
+      },
     },
   });
   return { error };
@@ -280,6 +294,14 @@ export async function testSupabaseConnection(
 // DATA MAPPINGS: React camelCase <-> PostgreSQL snake_case FOR ALL PAGES
 // -----------------------------------------------------------------------------
 
+export function stripUserPrefix(val: any, userId?: string): string {
+  if (!val || typeof val !== 'string') return val || '';
+  if (userId && val.startsWith(`${userId}_`)) {
+    return val.slice(userId.length + 1);
+  }
+  return val;
+}
+
 // 1. COMPANIES (Store Profiles)
 export function mapCompanyToDb(c: Company, userId?: string) {
   return {
@@ -362,6 +384,7 @@ export function mapProductToDb(p: Product, userId?: string) {
     defective_stock: p.defectiveStock || 0,
     min_stock_alert: p.minStockAlert,
     tax_rate: p.taxRate,
+    tax_inclusive: p.taxInclusive ?? true,
     purchase_source: p.purchaseSource || null,
     description: p.description || null,
     updated_at: new Date().toISOString(),
@@ -370,10 +393,7 @@ export function mapProductToDb(p: Product, userId?: string) {
 }
 
 export function mapProductFromDb(row: any): Product {
-  const cleanId =
-    row.id && typeof row.id === 'string' && row.user_id && row.id.startsWith(row.user_id + '_')
-      ? row.id.slice(row.user_id.length + 1)
-      : row.id;
+  const cleanId = stripUserPrefix(row.id, row.user_id);
 
   return {
     id: cleanId,
@@ -391,6 +411,7 @@ export function mapProductFromDb(row: any): Product {
     defectiveStock: Number(row.defective_stock) || 0,
     minStockAlert: Number(row.min_stock_alert) || 5,
     taxRate: Number(row.tax_rate) || 5,
+    taxInclusive: row.tax_inclusive ?? true,
     purchaseSource: row.purchase_source || undefined,
     description: row.description || undefined,
   };
@@ -398,11 +419,19 @@ export function mapProductFromDb(row: any): Product {
 
 // 3. CUSTOMERS (CRM, Loyalty)
 export function mapCustomerToDb(c: Customer, userId?: string) {
-  const profileWithStamps = {
+  const profileWithExtras = {
     ...(c.profile || {}),
     loyaltyStamps: c.loyaltyStamps ?? c.profile?.loyaltyStamps ?? 0,
     stampCardCyclesCompleted: c.stampCardCyclesCompleted ?? c.profile?.stampCardCyclesCompleted ?? 0,
     stampHistory: c.stampHistory ?? c.profile?.stampHistory ?? [],
+    creditLimit: c.creditLimit,
+    outstandingCredit: c.outstandingCredit,
+    creditStatus: c.creditStatus,
+    oldestCreditDate: c.oldestCreditDate,
+    vipTier: c.vipTier,
+    lifetimeStamps: c.lifetimeStamps,
+    lastStampDate: c.lastStampDate,
+    stampRewardAvailable: c.stampRewardAvailable,
   };
 
   return {
@@ -419,7 +448,15 @@ export function mapCustomerToDb(c: Customer, userId?: string) {
     last_purchase_date: c.lastPurchaseDate || null,
     notes: c.notes || null,
     is_vip: c.isVip || false,
-    profile: profileWithStamps,
+    vip_tier: c.vipTier || 'Regular',
+    credit_limit: c.creditLimit || 0,
+    outstanding_credit: c.outstandingCredit || 0,
+    credit_status: c.creditStatus || 'good',
+    oldest_credit_date: c.oldestCreditDate || null,
+    lifetime_stamps: c.lifetimeStamps || 0,
+    last_stamp_date: c.lastStampDate || null,
+    stamp_reward_available: c.stampRewardAvailable || null,
+    profile: profileWithExtras,
     updated_at: new Date().toISOString(),
     ...(userId ? { user_id: userId } : {}),
   };
@@ -428,7 +465,7 @@ export function mapCustomerToDb(c: Customer, userId?: string) {
 export function mapCustomerFromDb(row: any): Customer {
   const prof = row.profile || {};
   return {
-    id: row.id,
+    id: stripUserPrefix(row.id, row.user_id),
     name: row.name,
     phone: row.phone,
     email: row.email || undefined,
@@ -442,6 +479,14 @@ export function mapCustomerFromDb(row: any): Customer {
     lastPurchaseDate: row.last_purchase_date || undefined,
     notes: row.notes || undefined,
     isVip: row.is_vip || false,
+    vipTier: row.vip_tier || prof.vipTier || undefined,
+    creditLimit: row.credit_limit !== undefined ? Number(row.credit_limit) : prof.creditLimit,
+    outstandingCredit: row.outstanding_credit !== undefined ? Number(row.outstanding_credit) : prof.outstandingCredit,
+    creditStatus: row.credit_status || prof.creditStatus || undefined,
+    oldestCreditDate: row.oldest_credit_date || prof.oldestCreditDate || undefined,
+    lifetimeStamps: row.lifetime_stamps !== undefined ? Number(row.lifetime_stamps) : prof.lifetimeStamps,
+    lastStampDate: row.last_stamp_date || prof.lastStampDate || undefined,
+    stampRewardAvailable: row.stamp_reward_available || prof.stampRewardAvailable || undefined,
     profile: row.profile || undefined,
   };
 }
@@ -468,6 +513,8 @@ export function mapSaleToDb(s: SaleTransaction, userId?: string) {
     loyalty_discount_amount: s.loyaltyDiscountAmount || 0,
     coupon_code_applied: s.couponCodeApplied || null,
     coupon_discount_amount: s.couponDiscountAmount || 0,
+    promo_discount_amount: s.promoDiscountAmount || 0,
+    promo_title_applied: s.promoTitleApplied || null,
     credit_note_code_applied: s.creditNoteCodeApplied || null,
     credit_note_discount_amount: s.creditNoteDiscountAmount || 0,
     tax_total: s.taxTotal || 0,
@@ -476,25 +523,41 @@ export function mapSaleToDb(s: SaleTransaction, userId?: string) {
     cash_tendered: s.cashTendered || null,
     change_due: s.changeDue || null,
     split_breakdown: s.splitBreakdown || null,
+    credit_amount: s.creditAmount || 0,
+    credit_remaining_balance: s.creditRemainingBalance || 0,
+    credit_due_date: s.creditDueDate || null,
+    credit_status: s.creditStatus || null,
+    customer_previous_balance: s.customerPreviousBalance || 0,
+    customer_new_balance: s.customerNewBalance || 0,
+    previous_khata_included: s.previousKhataIncluded || 0,
+    previous_khata_invoices: s.previousKhataInvoices || [],
+    customer_signature: s.customerSignature || null,
+    customer_signed_at: s.customerSignedAt || null,
+    stamps_earned_this_sale: s.stampsEarnedThisSale || 0,
+    stamps_balance_after_sale: s.stampsBalanceAfterSale ?? null,
+    stamp_card_cycle: s.stampCardCycle ?? null,
     notes: s.notes || null,
     cashier_name: s.cashierName,
     sales_associate: s.salesAssociate || null,
+    tax_inclusive: s.taxInclusive ?? true,
+    is_composition_scheme: s.isCompositionScheme ?? false,
+    google_review_url: s.googleReviewUrl || null,
     ...(userId ? { user_id: userId } : {}),
   };
 }
 
 export function mapSaleFromDb(row: any): SaleTransaction {
   return {
-    id: row.id,
+    id: stripUserPrefix(row.id, row.user_id),
     invoiceNumber: row.invoice_number,
-    companyId: row.company_id,
+    companyId: stripUserPrefix(row.company_id, row.user_id),
     companyName: row.company_name,
     companyTaxId: row.company_tax_id || '',
     companyAddress: row.company_address || '',
     companyPhone: row.company_phone || '',
     companyReturnPolicy: row.company_return_policy || '',
     date: row.date,
-    customerId: row.customer_id || undefined,
+    customerId: row.customer_id ? stripUserPrefix(row.customer_id, row.user_id) : undefined,
     customerName: row.customer_name || '',
     customerPhone: row.customer_phone || '',
     items: row.items || [],
@@ -504,6 +567,8 @@ export function mapSaleFromDb(row: any): SaleTransaction {
     loyaltyDiscountAmount: Number(row.loyalty_discount_amount) || 0,
     couponCodeApplied: row.coupon_code_applied || undefined,
     couponDiscountAmount: Number(row.coupon_discount_amount) || 0,
+    promoDiscountAmount: row.promo_discount_amount ? Number(row.promo_discount_amount) : undefined,
+    promoTitleApplied: row.promo_title_applied || undefined,
     creditNoteCodeApplied: row.credit_note_code_applied || undefined,
     creditNoteDiscountAmount: Number(row.credit_note_discount_amount) || 0,
     taxTotal: Number(row.tax_total) || 0,
@@ -512,9 +577,25 @@ export function mapSaleFromDb(row: any): SaleTransaction {
     cashTendered: row.cash_tendered ? Number(row.cash_tendered) : undefined,
     changeDue: row.change_due ? Number(row.change_due) : undefined,
     splitBreakdown: row.split_breakdown || undefined,
+    creditAmount: row.credit_amount ? Number(row.credit_amount) : undefined,
+    creditRemainingBalance: row.credit_remaining_balance !== undefined && row.credit_remaining_balance !== null ? Number(row.credit_remaining_balance) : undefined,
+    creditDueDate: row.credit_due_date || undefined,
+    creditStatus: row.credit_status || undefined,
+    customerPreviousBalance: row.customer_previous_balance ? Number(row.customer_previous_balance) : undefined,
+    customerNewBalance: row.customer_new_balance ? Number(row.customer_new_balance) : undefined,
+    previousKhataIncluded: row.previous_khata_included ? Number(row.previous_khata_included) : undefined,
+    previousKhataInvoices: Array.isArray(row.previous_khata_invoices) && row.previous_khata_invoices.length > 0 ? row.previous_khata_invoices : undefined,
+    customerSignature: row.customer_signature || undefined,
+    customerSignedAt: row.customer_signed_at || undefined,
+    stampsEarnedThisSale: row.stamps_earned_this_sale ? Number(row.stamps_earned_this_sale) : undefined,
+    stampsBalanceAfterSale: row.stamps_balance_after_sale !== undefined && row.stamps_balance_after_sale !== null ? Number(row.stamps_balance_after_sale) : undefined,
+    stampCardCycle: row.stamp_card_cycle !== undefined && row.stamp_card_cycle !== null ? Number(row.stamp_card_cycle) : undefined,
     notes: row.notes || undefined,
     cashierName: row.cashier_name || 'Cashier',
     salesAssociate: row.sales_associate || undefined,
+    taxInclusive: row.tax_inclusive ?? true,
+    isCompositionScheme: row.is_composition_scheme ?? false,
+    googleReviewUrl: row.google_review_url || undefined,
   };
 }
 
@@ -540,7 +621,7 @@ export function mapVendorToDb(v: Vendor, userId?: string) {
 
 export function mapVendorFromDb(row: any): Vendor {
   return {
-    id: row.id,
+    id: stripUserPrefix(row.id, row.user_id),
     name: row.name,
     contactPerson: row.contact_person || '',
     phone: row.phone || '',
@@ -580,10 +661,10 @@ export function mapPurchaseToDb(p: PurchaseOrder, userId?: string) {
 
 export function mapPurchaseFromDb(row: any): PurchaseOrder {
   return {
-    id: row.id,
-    vendorId: row.vendor_id || '',
+    id: stripUserPrefix(row.id, row.user_id),
+    vendorId: stripUserPrefix(row.vendor_id, row.user_id) || '',
     vendorName: row.vendor_name || '',
-    companyId: row.company_id || 'comp_billed',
+    companyId: stripUserPrefix(row.company_id, row.user_id) || 'comp_billed',
     companyName: row.company_id === 'comp_cash' ? 'Garment OS Counter' : 'Garment OS Apparel Pvt Ltd',
     purchaseType: row.invoice_type || 'billed',
     billOrVoucherNumber: row.purchase_number || '',
@@ -619,8 +700,8 @@ export function mapVendorPaymentToDb(v: VendorPaymentRecord, userId?: string) {
 
 export function mapVendorPaymentFromDb(row: any): VendorPaymentRecord {
   return {
-    id: row.id,
-    vendorId: row.vendor_id || '',
+    id: stripUserPrefix(row.id, row.user_id),
+    vendorId: stripUserPrefix(row.vendor_id, row.user_id) || '',
     vendorName: '',
     date: row.date || new Date().toISOString().split('T')[0],
     amount: Number(row.amount) || 0,
@@ -655,8 +736,8 @@ export function mapAlterationToDb(a: AlterationRecord, userId?: string) {
 
 export function mapAlterationFromDb(row: any): AlterationRecord {
   return {
-    id: row.id,
-    saleId: row.sale_id || '',
+    id: stripUserPrefix(row.id, row.user_id),
+    saleId: stripUserPrefix(row.sale_id, row.user_id) || '',
     invoiceNumber: row.invoice_number || '',
     customerName: row.customer_name || '',
     customerPhone: row.customer_phone || '',
@@ -696,10 +777,10 @@ export function mapCreditNoteToDb(cn: CreditNote, userId?: string) {
 
 export function mapCreditNoteFromDb(row: any): CreditNote {
   return {
-    id: row.id,
+    id: stripUserPrefix(row.id, row.user_id),
     code: row.code,
     originalInvoiceNumber: row.original_invoice_number || '',
-    companyId: row.company_id || '',
+    companyId: stripUserPrefix(row.company_id, row.user_id) || '',
     companyName: row.company_name || '',
     customerName: row.customer_name || '',
     customerPhone: row.customer_phone || '',
@@ -733,9 +814,9 @@ export function mapDayRegisterToDb(r: DayEndRegister, userId?: string) {
 
 export function mapDayRegisterFromDb(row: any): DayEndRegister {
   return {
-    id: row.id,
+    id: stripUserPrefix(row.id, row.user_id),
     date: row.date,
-    companyId: row.company_id,
+    companyId: stripUserPrefix(row.company_id, row.user_id),
     openingCash: Number(row.opening_cash) || 0,
     expenses: row.expenses || [],
     cashDrops: row.cash_drops || [],
@@ -764,7 +845,7 @@ export function mapStaffUserToDb(u: UserAccount, userId?: string) {
 
 export function mapStaffUserFromDb(row: any): UserAccount {
   return {
-    id: row.id,
+    id: stripUserPrefix(row.id, row.user_id),
     username: row.username,
     password: row.password,
     fullName: row.full_name || row.username,
@@ -798,7 +879,7 @@ export function mapGiftVoucherToDb(v: GiftVoucher, userId?: string) {
 
 export function mapGiftVoucherFromDb(row: any): GiftVoucher {
   return {
-    id: row.id,
+    id: stripUserPrefix(row.id, row.user_id),
     code: row.code,
     barcode: row.barcode,
     initialAmount: Number(row.initial_amount) || 0,
@@ -863,7 +944,7 @@ export function mapPromotionToDb(pr: PromotionRule, userId?: string) {
 
 export function mapPromotionFromDb(row: any): PromotionRule {
   return {
-    id: row.id,
+    id: stripUserPrefix(row.id, row.user_id),
     title: row.title,
     code: row.code || undefined,
     type: row.type,
@@ -955,6 +1036,178 @@ export function mapCustomerDisplayConfigFromDb(row: any): CustomerDisplayCustomC
   };
 }
 
+// 16. STOCK AUDITS
+export function mapStockAuditToDb(a: StockAuditSession, userId?: string) {
+  return {
+    id: a.id,
+    audit_number: a.auditNumber,
+    session_name: a.auditNumber,
+    audited_at: a.date || new Date().toISOString(),
+    auditor_name: a.auditorName,
+    status: a.status || 'completed',
+    category_filter: a.categoryFilter || 'All',
+    notes: a.notes || null,
+    total_expected_qty: a.totalExpected || 0,
+    total_counted_qty: a.totalScanned || 0,
+    net_variance: a.netVariance || 0,
+    discrepancy_cost: a.netCostImpact || 0,
+    items: a.items || [],
+    ...(userId ? { user_id: userId } : {}),
+  };
+}
+
+export function mapStockAuditFromDb(row: any): StockAuditSession {
+  return {
+    id: stripUserPrefix(row.id, row.user_id),
+    auditNumber: row.audit_number || row.session_name || '',
+    date: row.audited_at || new Date().toISOString(),
+    auditorName: row.auditor_name || '',
+    categoryFilter: row.category_filter || 'All',
+    items: row.items || [],
+    totalExpected: Number(row.total_expected_qty) || 0,
+    totalScanned: Number(row.total_counted_qty) || 0,
+    netVariance: Number(row.net_variance) || (Number(row.total_counted_qty) || 0) - (Number(row.total_expected_qty) || 0),
+    netCostImpact: Number(row.discrepancy_cost) || 0,
+    status: row.status || 'completed',
+    notes: row.notes || undefined,
+  };
+}
+
+// 17. STOCK TRANSFERS
+export function mapStockTransferToDb(t: StockTransferOrder, userId?: string) {
+  return {
+    id: t.id,
+    transfer_number: t.transferNumber,
+    date: t.date || new Date().toISOString(),
+    source_branch: t.sourceBranch,
+    destination_branch: t.destinationBranch,
+    dispatched_by: t.dispatchedBy,
+    received_by: t.receivedBy || null,
+    received_at: t.receivedAt || null,
+    status: t.status || 'in_transit',
+    total_dispatched_qty: t.totalDispatchedQty || 0,
+    total_received_qty: t.totalReceivedQty ?? null,
+    vehicle_or_challan_no: t.vehicleOrChallanNo || null,
+    notes: t.notes || null,
+    items: t.items || [],
+    ...(userId ? { user_id: userId } : {}),
+  };
+}
+
+export function mapStockTransferFromDb(row: any): StockTransferOrder {
+  return {
+    id: stripUserPrefix(row.id, row.user_id),
+    transferNumber: row.transfer_number || '',
+    date: row.date || new Date().toISOString(),
+    sourceBranch: row.source_branch || '',
+    destinationBranch: row.destination_branch || '',
+    dispatchedBy: row.dispatched_by || '',
+    receivedBy: row.received_by || undefined,
+    receivedAt: row.received_at || undefined,
+    status: row.status || 'in_transit',
+    items: row.items || [],
+    totalDispatchedQty: Number(row.total_dispatched_qty) || 0,
+    totalReceivedQty: row.total_received_qty !== null && row.total_received_qty !== undefined ? Number(row.total_received_qty) : undefined,
+    vehicleOrChallanNo: row.vehicle_or_challan_no || undefined,
+    notes: row.notes || undefined,
+  };
+}
+
+// 18. PARKED CARTS
+export function mapParkedCartToDb(pc: ParkedCart, userId?: string) {
+  return {
+    id: pc.id,
+    ticket_number: pc.ticketNumber,
+    label: pc.label || null,
+    parked_at: pc.parkedAt,
+    cashier_name: pc.cashierName,
+    customer_id: pc.customerId || null,
+    customer_name: pc.customerName || null,
+    customer_phone: pc.customerPhone || null,
+    items: pc.items || [],
+    selected_associate: pc.selectedAssociate || null,
+    applied_coupon: pc.appliedCoupon || null,
+    applied_credit_note: pc.appliedCreditNote || null,
+    redeemed_points: pc.redeemedPoints || 0,
+    subtotal: pc.subtotal || 0,
+    grand_total: pc.grandTotal || 0,
+    notes: pc.notes || null,
+    updated_at: new Date().toISOString(),
+    ...(userId ? { user_id: userId } : {}),
+  };
+}
+
+export function mapParkedCartFromDb(row: any): ParkedCart {
+  return {
+    id: stripUserPrefix(row.id, row.user_id),
+    ticketNumber: Number(row.ticket_number) || 1,
+    label: row.label || undefined,
+    parkedAt: row.parked_at || new Date().toISOString(),
+    cashierName: row.cashier_name || 'Cashier',
+    customerId: row.customer_id ? stripUserPrefix(row.customer_id, row.user_id) : undefined,
+    customerName: row.customer_name || undefined,
+    customerPhone: row.customer_phone || undefined,
+    items: row.items || [],
+    selectedAssociate: row.selected_associate || undefined,
+    appliedCoupon: row.applied_coupon || undefined,
+    appliedCreditNote: row.applied_credit_note || undefined,
+    redeemedPoints: Number(row.redeemed_points) || 0,
+    subtotal: Number(row.subtotal) || 0,
+    grandTotal: Number(row.grand_total) || 0,
+    notes: row.notes || undefined,
+  };
+}
+
+// 19. ASSOCIATE COMMISSIONS
+export function mapCommissionConfigToDb(c: AssociateCommissionConfig, userId?: string) {
+  return {
+    associate_name: userId ? `${userId}::${c.associateName}` : c.associateName,
+    monthly_sales_target: c.monthlySalesTarget || 150000,
+    base_commission_percent: c.baseCommissionPercent || 1.5,
+    bonus_commission_percent: c.bonusCommissionPercent || 2.5,
+    updated_at: new Date().toISOString(),
+    ...(userId ? { user_id: userId } : {}),
+  };
+}
+
+export function mapCommissionConfigFromDb(row: any): AssociateCommissionConfig {
+  const rawName = String(row.associate_name || '');
+  const cleanName =
+    row.user_id && rawName.startsWith(`${row.user_id}::`)
+      ? rawName.slice(row.user_id.length + 2)
+      : rawName;
+  return {
+    associateName: cleanName,
+    monthlySalesTarget: Number(row.monthly_sales_target) || 150000,
+    baseCommissionPercent: Number(row.base_commission_percent) || 1.5,
+    bonusCommissionPercent: row.bonus_commission_percent !== undefined ? Number(row.bonus_commission_percent) : 2.5,
+  };
+}
+
+// 20. CAMPAIGN TEMPLATES
+export function mapCampaignTemplateToDb(t: WhatsAppCampaignTemplate, userId?: string) {
+  return {
+    id: t.id,
+    name: t.name,
+    target_segment: t.targetSegment,
+    message_template: t.messageTemplate,
+    coupon_code: t.couponCode || null,
+    discount_text: t.discountText || null,
+    ...(userId ? { user_id: userId } : {}),
+  };
+}
+
+export function mapCampaignTemplateFromDb(row: any): WhatsAppCampaignTemplate {
+  return {
+    id: stripUserPrefix(row.id, row.user_id),
+    name: row.name || '',
+    targetSegment: row.target_segment || 'all',
+    messageTemplate: row.message_template || '',
+    couponCode: row.coupon_code || undefined,
+    discountText: row.discount_text || undefined,
+  };
+}
+
 // -----------------------------------------------------------------------------
 // RESILIENT POSTGREST UPSERT WITH SCHEMA AUTO-HEAL & RLS COLLISION RESOLUTION
 // -----------------------------------------------------------------------------
@@ -972,8 +1225,8 @@ export async function safeUpsert(
 
   let currentRecords = Array.isArray(records) ? [...records] : [{ ...records }];
 
-  // Max 6 attempts to strip missing columns or handle RLS re-scoping
-  for (let attempt = 0; attempt < 6; attempt++) {
+  // Max 10 attempts to strip missing columns or handle RLS/unique re-scoping
+  for (let attempt = 0; attempt < 10; attempt++) {
     const { error } = await supabase.from(table).upsert(currentRecords);
     if (!error) {
       return { success: true, count: currentRecords.length };
@@ -995,10 +1248,15 @@ export async function safeUpsert(
       continue;
     }
 
-    // 2. RLS policy violation on existing row (e.g. seed ID collision: comp_billed, prod_1)
-    if (error.message.includes('violates row-level security policy') || error.code === '42501') {
+    // 2. RLS policy violation or unique key collision on existing seed row
+    if (
+      error.message.includes('violates row-level security policy') ||
+      error.message.includes('duplicate key value') ||
+      error.code === '42501' ||
+      error.code === '23505'
+    ) {
       if (userId) {
-        console.warn(`[Auto-Heal] Table '${table}' RLS conflict on existing seed row. Re-scoping IDs with user prefix and retrying...`);
+        console.warn(`[Auto-Heal] Table '${table}' conflict (${error.code}). Re-scoping keys with user prefix and retrying...`);
         currentRecords = currentRecords.map((r) => {
           const copy = { ...r };
           if (copy.id && !String(copy.id).startsWith(userId)) {
@@ -1009,6 +1267,15 @@ export async function safeUpsert(
           }
           if (copy.code && !String(copy.code).startsWith(userId)) {
             copy.code = `${userId}_${copy.code}`;
+          }
+          if (error.code === '23505' && error.message.includes('username') && copy.username && !String(copy.username).includes(userId.slice(0, 6))) {
+            copy.username = `${copy.username}_${userId.slice(0, 6)}`;
+          }
+          if (error.code === '23505' && error.message.includes('invoice_number') && copy.invoice_number && !String(copy.invoice_number).startsWith(userId.slice(0, 6))) {
+            copy.invoice_number = `${userId.slice(0, 6)}-${copy.invoice_number}`;
+          }
+          if (error.code === '23505' && error.message.includes('phone') && copy.phone && !String(copy.phone).startsWith(userId.slice(0, 6))) {
+            copy.phone = `${userId.slice(0, 6)}_${copy.phone}`;
           }
           copy.user_id = userId;
           return copy;
@@ -1048,6 +1315,11 @@ export async function pushAllToSupabase(payload: {
   promotions?: PromotionRule[];
   creditPayments?: CustomerCreditPayment[];
   customerDisplayConfig?: CustomerDisplayCustomConfig;
+  stockAudits?: StockAuditSession[];
+  stockTransfers?: StockTransferOrder[];
+  parkedCarts?: ParkedCart[];
+  commissionConfigs?: AssociateCommissionConfig[];
+  campaignTemplates?: WhatsAppCampaignTemplate[];
 }, explicitUserId?: string): Promise<{ success: boolean; message: string; stats?: any }> {
   const supabase = getSupabase();
   if (!supabase) {
@@ -1230,6 +1502,76 @@ export async function pushAllToSupabase(payload: {
       }
     }
 
+    // 18. Stock Audits (Physical Stock Take)
+    if (payload.stockAudits && payload.stockAudits.length > 0) {
+      const res = await safeUpsert('stock_audits', payload.stockAudits.map((a) => mapStockAuditToDb(a, userId)), userId);
+      if (!res.success) {
+        const settingKey = userId ? `user_${userId}_stock_audits` : 'stock_audits';
+        await safeUpsert('app_settings', {
+          key: settingKey,
+          value: payload.stockAudits,
+          updated_at: new Date().toISOString(),
+          ...(userId ? { user_id: userId } : {}),
+        }, userId);
+      }
+    }
+
+    // 19. Stock Transfers (Multi-Branch STO)
+    if (payload.stockTransfers && payload.stockTransfers.length > 0) {
+      const res = await safeUpsert('stock_transfers', payload.stockTransfers.map((t) => mapStockTransferToDb(t, userId)), userId);
+      if (!res.success) {
+        const settingKey = userId ? `user_${userId}_stock_transfers` : 'stock_transfers';
+        await safeUpsert('app_settings', {
+          key: settingKey,
+          value: payload.stockTransfers,
+          updated_at: new Date().toISOString(),
+          ...(userId ? { user_id: userId } : {}),
+        }, userId);
+      }
+    }
+
+    // 20. Parked Carts (Held Bills)
+    if (payload.parkedCarts && payload.parkedCarts.length > 0) {
+      const res = await safeUpsert('parked_carts', payload.parkedCarts.map((pc) => mapParkedCartToDb(pc, userId)), userId);
+      if (!res.success) {
+        const settingKey = userId ? `user_${userId}_parked_carts` : 'parked_carts';
+        await safeUpsert('app_settings', {
+          key: settingKey,
+          value: payload.parkedCarts,
+          updated_at: new Date().toISOString(),
+          ...(userId ? { user_id: userId } : {}),
+        }, userId);
+      }
+    }
+
+    // 21. Associate Commission Configs
+    if (payload.commissionConfigs && payload.commissionConfigs.length > 0) {
+      try {
+        await safeUpsert('associate_commissions', payload.commissionConfigs.map((c) => mapCommissionConfigToDb(c, userId)), userId);
+      } catch {}
+      const settingKey = userId ? `user_${userId}_commission_configs` : 'commission_configs';
+      await safeUpsert('app_settings', {
+        key: settingKey,
+        value: payload.commissionConfigs,
+        updated_at: new Date().toISOString(),
+        ...(userId ? { user_id: userId } : {}),
+      }, userId);
+    }
+
+    // 22. Campaign Templates (WhatsApp CRM)
+    if (payload.campaignTemplates && payload.campaignTemplates.length > 0) {
+      try {
+        await safeUpsert('campaign_templates', payload.campaignTemplates.map((t) => mapCampaignTemplateToDb(t, userId)), userId);
+      } catch {}
+      const settingKey = userId ? `user_${userId}_campaign_templates` : 'campaign_templates';
+      await safeUpsert('app_settings', {
+        key: settingKey,
+        value: payload.campaignTemplates,
+        updated_at: new Date().toISOString(),
+        ...(userId ? { user_id: userId } : {}),
+      }, userId);
+    }
+
     if (errors.length > 0) {
       console.warn('pushAllToSupabase encountered errors on some tables:', errors);
       return {
@@ -1290,6 +1632,12 @@ export async function pullAllFromSupabase(): Promise<{
     promotions?: PromotionRule[];
     creditPayments?: CustomerCreditPayment[];
     customerDisplayConfig?: CustomerDisplayCustomConfig;
+    stockAudits?: StockAuditSession[];
+    stockTransfers?: StockTransferOrder[];
+    parkedCarts?: ParkedCart[];
+    commissionConfigs?: AssociateCommissionConfig[];
+    campaignTemplates?: WhatsAppCampaignTemplate[];
+    hasAnyCloudData?: boolean;
   };
 }> {
   const supabase = getSupabase();
@@ -1316,6 +1664,12 @@ export async function pullAllFromSupabase(): Promise<{
       giftVouchersRes,
       promotionsRes,
       customerDisplayRes,
+      staffUsersRes,
+      stockAuditsRes,
+      stockTransfersRes,
+      parkedCartsRes,
+      commissionsRes,
+      campaignsRes,
     ] = await Promise.all([
       supabase.from('companies').select('*'),
       supabase.from('products').select('*'),
@@ -1326,11 +1680,17 @@ export async function pullAllFromSupabase(): Promise<{
       supabase.from('vendor_payments').select('*'),
       supabase.from('alterations').select('*'),
       supabase.from('credit_notes').select('*'),
-      supabase.from('day_registers').select('*').order('date', { ascending: false }).limit(1),
+      supabase.from('day_registers').select('*').order('date', { ascending: false }).limit(20),
       supabase.from('app_settings').select('*'),
       supabase.from('gift_vouchers').select('*'),
       supabase.from('promotions').select('*'),
       supabase.from('customer_display_settings').select('*'),
+      supabase.from('staff_users').select('*'),
+      supabase.from('stock_audits').select('*'),
+      supabase.from('stock_transfers').select('*'),
+      supabase.from('parked_carts').select('*'),
+      supabase.from('associate_commissions').select('*'),
+      supabase.from('campaign_templates').select('*'),
     ]);
 
     // Helper: When logged in, strictly prioritize rows that belong to this user (user_id === userId)
@@ -1355,7 +1715,7 @@ export async function pullAllFromSupabase(): Promise<{
     let customerDisplayConfigFromDb: CustomerDisplayCustomConfig | undefined;
     if (customerDisplayRes && customerDisplayRes.data && customerDisplayRes.data.length > 0) {
       const userDisplayRows = filterByUser(customerDisplayRes.data);
-      const row = userDisplayRows[0] || customerDisplayRes.data[0];
+      const row = userId ? userDisplayRows[0] : (userDisplayRows[0] || customerDisplayRes.data[0]);
       if (row) {
         customerDisplayConfigFromDb = mapCustomerDisplayConfigFromDb(row);
       }
@@ -1367,6 +1727,12 @@ export async function pullAllFromSupabase(): Promise<{
     let loyaltyFromDb: LoyaltyConfig | undefined;
     let terminalSettings: Record<string, any> | undefined;
     let creditPaymentsFromDb: CustomerCreditPayment[] | undefined;
+    let stockAuditsFromSettings: StockAuditSession[] | undefined;
+    let stockTransfersFromSettings: StockTransferOrder[] | undefined;
+    let parkedCartsFromSettings: ParkedCart[] | undefined;
+    let commissionConfigsFromSettings: AssociateCommissionConfig[] | undefined;
+    let campaignTemplatesFromSettings: WhatsAppCampaignTemplate[] | undefined;
+    let hasUserSettings = false;
 
     if (settingsRes.data && settingsRes.data.length > 0) {
       const userSettings = userId
@@ -1374,10 +1740,12 @@ export async function pullAllFromSupabase(): Promise<{
             (r: any) => r.user_id === userId || (r.key && typeof r.key === 'string' && r.key.startsWith(`user_${userId}_`))
           )
         : [];
-      const unclaimedSettings = settingsRes.data.filter(
-        (r: any) => !r.user_id && !(r.key && typeof r.key === 'string' && r.key.startsWith('user_'))
-      );
-      // Merge unclaimed first, then user's specific settings overwrite
+      hasUserSettings = userSettings.length > 0;
+      const unclaimedSettings = userId
+        ? []
+        : settingsRes.data.filter(
+            (r: any) => !r.user_id && !(r.key && typeof r.key === 'string' && r.key.startsWith('user_'))
+          );
       const mergedList = [...unclaimedSettings, ...userSettings];
 
       mergedList.forEach((row: any) => {
@@ -1390,6 +1758,11 @@ export async function pullAllFromSupabase(): Promise<{
         if (cleanKey === 'coupons') couponsFromDb = row.value;
         if (cleanKey === 'loyalty_config') loyaltyFromDb = row.value;
         if (cleanKey === 'customer_credit_payments') creditPaymentsFromDb = row.value;
+        if (cleanKey === 'stock_audits') stockAuditsFromSettings = row.value;
+        if (cleanKey === 'stock_transfers') stockTransfersFromSettings = row.value;
+        if (cleanKey === 'parked_carts') parkedCartsFromSettings = row.value;
+        if (cleanKey === 'commission_configs') commissionConfigsFromSettings = row.value;
+        if (cleanKey === 'campaign_templates') campaignTemplatesFromSettings = row.value;
         if (cleanKey === 'customer_display_config' && !customerDisplayConfigFromDb) {
           customerDisplayConfigFromDb = row.value;
         }
@@ -1409,6 +1782,7 @@ export async function pullAllFromSupabase(): Promise<{
             'googleReviewPromptText',
             'enableReceiptReviewQr',
             'enableEReceiptQr',
+            'autoSendWhatsAppOnPrint',
           ].includes(cleanKey)
         ) {
           if (!terminalSettings) terminalSettings = {};
@@ -1428,6 +1802,31 @@ export async function pullAllFromSupabase(): Promise<{
     const filteredCreditNotes = filterByUser(creditNotesRes.data);
     const filteredGiftVouchers = filterByUser(giftVouchersRes.data);
     const filteredPromotions = filterByUser(promotionsRes.data);
+    const filteredDayRegs = filterByUser(dayRegRes.data);
+    const filteredStaffUsers = filterByUser(staffUsersRes.data);
+    const filteredStockAudits = filterByUser(stockAuditsRes.data);
+    const filteredStockTransfers = filterByUser(stockTransfersRes.data);
+    const filteredParkedCarts = filterByUser(parkedCartsRes.data);
+    const filteredCommissions = filterByUser(commissionsRes.data);
+    const filteredCampaigns = filterByUser(campaignsRes.data);
+
+    const resolvedUsers =
+      usersFromDb && usersFromDb.length > 0
+        ? usersFromDb
+        : filteredStaffUsers.length > 0
+          ? filteredStaffUsers.map(mapStaffUserFromDb)
+          : undefined;
+
+    const hasAnyCloudData = Boolean(
+      filteredCompanies.length > 0 ||
+        filteredProducts.length > 0 ||
+        filteredCustomers.length > 0 ||
+        filteredSales.length > 0 ||
+        filteredVendors.length > 0 ||
+        filteredDayRegs.length > 0 ||
+        (resolvedUsers && resolvedUsers.length > 0) ||
+        hasUserSettings
+    );
 
     const result = {
       companies: filteredCompanies.length > 0 ? filteredCompanies.map(mapCompanyFromDb) : undefined,
@@ -1440,8 +1839,8 @@ export async function pullAllFromSupabase(): Promise<{
       vendorPayments: filteredPayments.length > 0 ? filteredPayments.map(mapVendorPaymentFromDb) : undefined,
       alterations: filteredAlterations.length > 0 ? filteredAlterations.map(mapAlterationFromDb) : undefined,
       creditNotes: filteredCreditNotes.length > 0 ? filteredCreditNotes.map(mapCreditNoteFromDb) : undefined,
-      dayRegister: dayRegRes.data && dayRegRes.data.length > 0 ? mapDayRegisterFromDb(filterByUser(dayRegRes.data)[0] || dayRegRes.data[0]) : undefined,
-      users: usersFromDb,
+      dayRegister: filteredDayRegs.length > 0 ? mapDayRegisterFromDb(filteredDayRegs[0]) : undefined,
+      users: resolvedUsers,
       coupons: couponsFromDb,
       loyaltyConfig: loyaltyFromDb,
       settings: terminalSettings,
@@ -1449,6 +1848,27 @@ export async function pullAllFromSupabase(): Promise<{
       promotions: filteredPromotions.length > 0 ? filteredPromotions.map(mapPromotionFromDb) : undefined,
       creditPayments: creditPaymentsFromDb,
       customerDisplayConfig: customerDisplayConfigFromDb,
+      stockAudits:
+        filteredStockAudits.length > 0
+          ? filteredStockAudits.map(mapStockAuditFromDb)
+          : stockAuditsFromSettings,
+      stockTransfers:
+        filteredStockTransfers.length > 0
+          ? filteredStockTransfers.map(mapStockTransferFromDb)
+          : stockTransfersFromSettings,
+      parkedCarts:
+        filteredParkedCarts.length > 0
+          ? filteredParkedCarts.map(mapParkedCartFromDb)
+          : parkedCartsFromSettings,
+      commissionConfigs:
+        filteredCommissions.length > 0
+          ? filteredCommissions.map(mapCommissionConfigFromDb)
+          : commissionConfigsFromSettings,
+      campaignTemplates:
+        filteredCampaigns.length > 0
+          ? filteredCampaigns.map(mapCampaignTemplateFromDb)
+          : campaignTemplatesFromSettings,
+      hasAnyCloudData,
     };
 
     const now = new Date().toISOString();
@@ -1632,5 +2052,148 @@ export async function asyncSyncCustomerDisplayConfig(config: CustomerDisplayCust
     }
   } catch (err) {
     console.warn('Background customer display settings sync error:', err);
+  }
+}
+
+export async function asyncSyncVendor(vendor: Vendor) {
+  try {
+    const user = await getCloudUser();
+    await safeUpsert('vendors', mapVendorToDb(vendor, user?.id), user?.id);
+  } catch (err) {
+    console.warn('Background Supabase vendor sync error:', err);
+  }
+}
+
+export async function asyncSyncStaffUsers(users: UserAccount[]) {
+  try {
+    const user = await getCloudUser();
+    const userId = user?.id;
+    if (users.length > 0) {
+      await safeUpsert('staff_users', users.map((u) => mapStaffUserToDb(u, userId)), userId);
+    }
+    const settingKey = userId ? `user_${userId}_staff_users` : 'staff_users';
+    await safeUpsert(
+      'app_settings',
+      {
+        key: settingKey,
+        value: users,
+        updated_at: new Date().toISOString(),
+        ...(userId ? { user_id: userId } : {}),
+      },
+      userId
+    );
+  } catch (err) {
+    console.warn('Background Supabase staff users sync error:', err);
+  }
+}
+
+export async function asyncSyncDeleteProduct(productId: string) {
+  try {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    const user = await getCloudUser();
+    if (user?.id) {
+      await supabase.from('products').delete().eq('id', productId).eq('user_id', user.id);
+      await supabase.from('products').delete().eq('id', `${user.id}_${productId}`).eq('user_id', user.id);
+    } else {
+      await supabase.from('products').delete().eq('id', productId);
+    }
+  } catch (err) {
+    console.warn('Background Supabase product delete error:', err);
+  }
+}
+
+export async function asyncSyncStockAudit(audit: StockAuditSession, allAudits?: StockAuditSession[]) {
+  try {
+    const user = await getCloudUser();
+    const userId = user?.id;
+    const res = await safeUpsert('stock_audits', mapStockAuditToDb(audit, userId), userId);
+    if (!res.success && allAudits) {
+      const settingKey = userId ? `user_${userId}_stock_audits` : 'stock_audits';
+      await safeUpsert('app_settings', {
+        key: settingKey,
+        value: allAudits,
+        updated_at: new Date().toISOString(),
+        ...(userId ? { user_id: userId } : {}),
+      }, userId);
+    }
+  } catch (err) {
+    console.warn('Background Supabase stock audit sync error:', err);
+  }
+}
+
+export async function asyncSyncStockTransfer(transfer: StockTransferOrder, allTransfers?: StockTransferOrder[]) {
+  try {
+    const user = await getCloudUser();
+    const userId = user?.id;
+    const res = await safeUpsert('stock_transfers', mapStockTransferToDb(transfer, userId), userId);
+    if (!res.success && allTransfers) {
+      const settingKey = userId ? `user_${userId}_stock_transfers` : 'stock_transfers';
+      await safeUpsert('app_settings', {
+        key: settingKey,
+        value: allTransfers,
+        updated_at: new Date().toISOString(),
+        ...(userId ? { user_id: userId } : {}),
+      }, userId);
+    }
+  } catch (err) {
+    console.warn('Background Supabase stock transfer sync error:', err);
+  }
+}
+
+export async function asyncSyncParkedCarts(carts: ParkedCart[]) {
+  try {
+    const user = await getCloudUser();
+    const userId = user?.id;
+    const settingKey = userId ? `user_${userId}_parked_carts` : 'parked_carts';
+    await safeUpsert('app_settings', {
+      key: settingKey,
+      value: carts,
+      updated_at: new Date().toISOString(),
+      ...(userId ? { user_id: userId } : {}),
+    }, userId);
+    if (carts.length > 0) {
+      await safeUpsert('parked_carts', carts.map((pc) => mapParkedCartToDb(pc, userId)), userId);
+    }
+  } catch (err) {
+    console.warn('Background Supabase parked carts sync error:', err);
+  }
+}
+
+export async function asyncSyncCommissionConfigs(configs: AssociateCommissionConfig[]) {
+  try {
+    const user = await getCloudUser();
+    const userId = user?.id;
+    if (configs.length > 0) {
+      await safeUpsert('associate_commissions', configs.map((c) => mapCommissionConfigToDb(c, userId)), userId);
+    }
+    const settingKey = userId ? `user_${userId}_commission_configs` : 'commission_configs';
+    await safeUpsert('app_settings', {
+      key: settingKey,
+      value: configs,
+      updated_at: new Date().toISOString(),
+      ...(userId ? { user_id: userId } : {}),
+    }, userId);
+  } catch (err) {
+    console.warn('Background Supabase commission configs sync error:', err);
+  }
+}
+
+export async function asyncSyncCampaignTemplates(templates: WhatsAppCampaignTemplate[]) {
+  try {
+    const user = await getCloudUser();
+    const userId = user?.id;
+    if (templates.length > 0) {
+      await safeUpsert('campaign_templates', templates.map((t) => mapCampaignTemplateToDb(t, userId)), userId);
+    }
+    const settingKey = userId ? `user_${userId}_campaign_templates` : 'campaign_templates';
+    await safeUpsert('app_settings', {
+      key: settingKey,
+      value: templates,
+      updated_at: new Date().toISOString(),
+      ...(userId ? { user_id: userId } : {}),
+    }, userId);
+  } catch (err) {
+    console.warn('Background Supabase campaign templates sync error:', err);
   }
 }

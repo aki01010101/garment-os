@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "src/components/auth/LoginLockScreen.tsx": {
-    "mtime": 1794481581.107719,
-    "seen": 1794483855.4579399,
-    "ast_hash": "f9731961c256b98353ccc7d9944bef8d",
+    "mtime": 1796448756.1068666,
+    "seen": 1796448802.4945974,
+    "ast_hash": "95805edba2ebf04b4321946c06dfcc32",
     "semantic_hash": ""
   },
   "src/components/cash/DayRegisterManager.tsx": {
@@ -120,8 +120,8 @@
     "semantic_hash": ""
   },
   "src/components/crm/CustomerProfileModal.tsx": {
-    "mtime": 1795087917.135572,
-    "seen": 1795087943.8495839,
+    "mtime": 1795154311.168676,
+    "seen": 1796448802.4969692,
     "ast_hash": "512159e240c56baefeba80cddeeaa6ac",
     "semantic_hash": ""
   },
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "src/context/AppContext.tsx": {
-    "mtime": 1795085103.2905293,
-    "seen": 1795085576.4107583,
-    "ast_hash": "5185475733fb701e7ba13fa752bb8fef",
+    "mtime": 1796448710.4684362,
+    "seen": 1796448802.501257,
+    "ast_hash": "36ba9f4ff2a23d98603c6357b2642370",
     "semantic_hash": ""
   },
   "src/data/seedData.ts": {
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/services/supabase.ts": {
-    "mtime": 1795025391.6975296,
-    "seen": 1795025606.0258112,
-    "ast_hash": "874e20e227015f5c09656f185f15dd29",
+    "mtime": 1796448782.9738982,
+    "seen": 1796448802.5015893,
+    "ast_hash": "0b6a92c4d83f97304e3d7a3fbe8551e5",
     "semantic_hash": ""
   },
   "src/types.ts": {
@@ -516,9 +516,9 @@
     "semantic_hash": ""
   },
   "src/components/auth/CloudAuthModal.tsx": {
-    "mtime": 1794487713.263131,
-    "seen": 1794488069.7788439,
-    "ast_hash": "3560df3630b8e23b39988a023bf56393",
+    "mtime": 1796448747.2707343,
+    "seen": 1796448802.4945939,
+    "ast_hash": "0d1c2cebeed37d8144fd854199888288",
     "semantic_hash": ""
   },
   "src/utils/csvAutofill.ts": {

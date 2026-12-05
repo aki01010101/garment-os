@@ -558,3 +558,95 @@ BEGIN
     CREATE POLICY pos_customer_display_settings_all ON customer_display_settings FOR ALL USING (true) WITH CHECK (true);
   END IF;
 END $$;
+
+-- =============================================================================
+-- MULTI-ACCOUNT ISOLATION & SCHEMA UPGRADES (SAFE TO RE-RUN)
+-- Ensures every account (Google / Email) stores its own firms, settings,
+-- employees, inventory, sales, customers, vendors, audits, and transfers.
+-- =============================================================================
+
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS is_composition_scheme BOOLEAN DEFAULT FALSE;
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS user_id UUID;
+
+ALTER TABLE products ADD COLUMN IF NOT EXISTS user_id UUID;
+
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS credit_limit NUMERIC(12,2) DEFAULT 0;
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS outstanding_credit NUMERIC(12,2) DEFAULT 0;
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS credit_status TEXT DEFAULT 'good';
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS oldest_credit_date TEXT;
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS vip_tier TEXT DEFAULT 'Regular';
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS lifetime_stamps INT DEFAULT 0;
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS last_stamp_date TEXT;
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS stamp_reward_available TEXT;
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS user_id UUID;
+
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS is_composition_scheme BOOLEAN DEFAULT FALSE;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS promo_discount_amount NUMERIC(12,2) DEFAULT 0;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS promo_title_applied TEXT;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS credit_amount NUMERIC(12,2) DEFAULT 0;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS credit_remaining_balance NUMERIC(12,2) DEFAULT 0;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS credit_due_date TEXT;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS credit_status TEXT;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS customer_previous_balance NUMERIC(12,2) DEFAULT 0;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS customer_new_balance NUMERIC(12,2) DEFAULT 0;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS previous_khata_included NUMERIC(12,2) DEFAULT 0;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS previous_khata_invoices JSONB DEFAULT '[]'::jsonb;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS customer_signature TEXT;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS customer_signed_at TEXT;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS stamps_earned_this_sale INT DEFAULT 0;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS stamps_balance_after_sale INT DEFAULT 0;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS stamp_card_cycle INT DEFAULT 0;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS user_id UUID;
+
+ALTER TABLE vendors ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE purchases ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE vendor_payments ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE alterations ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE credit_notes ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE day_registers ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE staff_users ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE parked_carts ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE coupons ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE promotions ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE stock_audits ADD COLUMN IF NOT EXISTS audit_number TEXT;
+ALTER TABLE stock_audits ADD COLUMN IF NOT EXISTS net_variance INT DEFAULT 0;
+ALTER TABLE stock_audits ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE stock_transfers ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE associate_commissions ADD COLUMN IF NOT EXISTS id TEXT;
+ALTER TABLE associate_commissions ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE campaign_templates ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE gift_vouchers ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE customer_measurements ADD COLUMN IF NOT EXISTS user_id UUID;
+ALTER TABLE associate_commission_payouts ADD COLUMN IF NOT EXISTS user_id UUID;
+
+-- Drop single-column global unique constraints that could block two separate store accounts
+ALTER TABLE customers DROP CONSTRAINT IF EXISTS customers_phone_key;
+ALTER TABLE sales DROP CONSTRAINT IF EXISTS sales_invoice_number_key;
+ALTER TABLE credit_notes DROP CONSTRAINT IF EXISTS credit_notes_code_key;
+ALTER TABLE staff_users DROP CONSTRAINT IF EXISTS staff_users_username_key;
+ALTER TABLE stock_transfers DROP CONSTRAINT IF EXISTS stock_transfers_transfer_number_key;
+ALTER TABLE gift_vouchers DROP CONSTRAINT IF EXISTS gift_vouchers_code_key;
+
+-- Indexes for fast per-account lookups
+CREATE INDEX IF NOT EXISTS idx_companies_user_id ON companies (user_id);
+CREATE INDEX IF NOT EXISTS idx_products_user_id ON products (user_id);
+CREATE INDEX IF NOT EXISTS idx_customers_user_id ON customers (user_id);
+CREATE INDEX IF NOT EXISTS idx_sales_user_id ON sales (user_id);
+CREATE INDEX IF NOT EXISTS idx_vendors_user_id ON vendors (user_id);
+CREATE INDEX IF NOT EXISTS idx_purchases_user_id ON purchases (user_id);
+CREATE INDEX IF NOT EXISTS idx_vendor_payments_user_id ON vendor_payments (user_id);
+CREATE INDEX IF NOT EXISTS idx_alterations_user_id ON alterations (user_id);
+CREATE INDEX IF NOT EXISTS idx_credit_notes_user_id ON credit_notes (user_id);
+CREATE INDEX IF NOT EXISTS idx_day_registers_user_id ON day_registers (user_id);
+CREATE INDEX IF NOT EXISTS idx_staff_users_user_id ON staff_users (user_id);
+CREATE INDEX IF NOT EXISTS idx_parked_carts_user_id ON parked_carts (user_id);
+CREATE INDEX IF NOT EXISTS idx_app_settings_user_id ON app_settings (user_id);
+CREATE INDEX IF NOT EXISTS idx_promotions_user_id ON promotions (user_id);
+CREATE INDEX IF NOT EXISTS idx_stock_audits_user_id ON stock_audits (user_id);
+CREATE INDEX IF NOT EXISTS idx_stock_transfers_user_id ON stock_transfers (user_id);
+CREATE INDEX IF NOT EXISTS idx_associate_commissions_user_id ON associate_commissions (user_id);
+CREATE INDEX IF NOT EXISTS idx_campaign_templates_user_id ON campaign_templates (user_id);
+CREATE INDEX IF NOT EXISTS idx_gift_vouchers_user_id ON gift_vouchers (user_id);
+CREATE INDEX IF NOT EXISTS idx_customer_measurements_user_id ON customer_measurements (user_id);
+CREATE INDEX IF NOT EXISTS idx_customer_display_settings_user_id ON customer_display_settings (user_id);
