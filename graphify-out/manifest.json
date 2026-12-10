@@ -12,15 +12,15 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1796907556.326119,
-    "seen": 1796907688.0758505,
+    "mtime": 1796908489.5188558,
+    "seen": 1796908746.6793103,
     "ast_hash": "3086ec2d2c0fd2b1125c80d80e56d266",
     "semantic_hash": ""
   },
   "src/components/Navbar.tsx": {
-    "mtime": 1794481579.8803284,
-    "seen": 1794483855.4570017,
-    "ast_hash": "7cd12e04a1addadec2df1d3b6fd50704",
+    "mtime": 1796908711.888391,
+    "seen": 1796908746.679318,
+    "ast_hash": "f40771ac8aa9218f97afdb67cf353b43",
     "semantic_hash": ""
   },
   "src/components/Sidebar.tsx": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "src/components/auth/LoginLockScreen.tsx": {
-    "mtime": 1796451103.5513897,
-    "seen": 1796907688.076368,
-    "ast_hash": "95805edba2ebf04b4321946c06dfcc32",
+    "mtime": 1796908688.8193898,
+    "seen": 1796908746.6811106,
+    "ast_hash": "f1b4f6a8d8cae36a22dcfae94d92e451",
     "semantic_hash": ""
   },
   "src/components/cash/DayRegisterManager.tsx": {
@@ -204,8 +204,8 @@
     "semantic_hash": ""
   },
   "src/components/onboarding/FirstTimeSetupModal.tsx": {
-    "mtime": 1796907604.6871383,
-    "seen": 1796907688.0822244,
+    "mtime": 1796908489.7333286,
+    "seen": 1796908746.688072,
     "ast_hash": "d138a5818a088d473bdb5abd603917f0",
     "semantic_hash": ""
   },
@@ -306,8 +306,8 @@
     "semantic_hash": ""
   },
   "src/context/AppContext.tsx": {
-    "mtime": 1796907555.0553577,
-    "seen": 1796907688.0841646,
+    "mtime": 1796908490.0663755,
+    "seen": 1796908746.695051,
     "ast_hash": "f648f8a7e008cbd4cddd46fe32b73da0",
     "semantic_hash": ""
   },

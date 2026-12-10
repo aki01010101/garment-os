@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
 import { DEFAULT_USERS } from '../../data/seedData';
 import { UserRole } from '../../types';
@@ -26,6 +26,7 @@ export const LoginLockScreen: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const passwordInputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,20 +50,13 @@ export const LoginLockScreen: React.FC = () => {
     }
   };
 
-  const handleSelectDemoUser = (user: typeof users[0]) => {
+  const handleSelectUserForPassword = (user: typeof users[0]) => {
     setUsername(user.username);
-    setPassword(user.password);
+    setPassword('');
     setErrorMessage(null);
-  };
-
-  const handleDirectLogin = (user: typeof users[0]) => {
-    setUsername(user.username);
-    setPassword(user.password);
-    setErrorMessage(null);
-    const res = login(user.username, user.password);
-    if (!res.success) {
-      setErrorMessage(res.error || 'Failed to authenticate');
-    }
+    setTimeout(() => {
+      passwordInputRef.current?.focus();
+    }, 30);
   };
 
 
@@ -174,10 +168,11 @@ export const LoginLockScreen: React.FC = () => {
                 <KeyRound className="w-4 h-4" />
               </div>
               <input
+                ref={passwordInputRef}
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password"
+                placeholder={`Enter password for @${username || 'staff'}`}
                 className="w-full pl-9 pr-10 py-2.5 bg-slate-950/60 border border-slate-700 rounded-xl text-white text-xs font-mono font-medium placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
                 autoComplete="current-password"
                 autoFocus
@@ -197,14 +192,14 @@ export const LoginLockScreen: React.FC = () => {
           </button>
         </form>
 
-        {/* Demo Fast Account Switcher */}
+        {/* Fast Staff Switcher */}
         <div className="bg-slate-950/50 p-5 border-t border-slate-800 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
               <Sparkles className="w-3 h-3 text-indigo-400" />
-              <span>Fast Demo Staff Switcher (Click to fill)</span>
+              <span>Fast Staff Switcher (Select &amp; Enter Password)</span>
             </span>
-            <span className="text-[10px] text-slate-500">1-click test</span>
+            <span className="text-[10px] text-slate-500">Password required</span>
           </div>
 
           <div className="grid grid-cols-1 gap-2">
@@ -216,7 +211,7 @@ export const LoginLockScreen: React.FC = () => {
               return (
                 <div
                   key={user.id}
-                  onClick={() => handleDirectLogin(user)}
+                  onClick={() => handleSelectUserForPassword(user)}
                   className={`text-left p-2.5 rounded-xl border transition-all flex items-center justify-between cursor-pointer group ${
                     isCurrent
                       ? 'bg-slate-800/90 border-indigo-500/50 ring-1 ring-indigo-500/30'
@@ -235,7 +230,7 @@ export const LoginLockScreen: React.FC = () => {
                         </span>
                       </div>
                       <div className="text-[10px] text-slate-400 truncate">
-                        Pass: <code className="text-indigo-300 font-mono">{user.password}</code>
+                        {user.designation || badge.label}
                       </div>
                     </div>
                   </div>
@@ -254,11 +249,11 @@ export const LoginLockScreen: React.FC = () => {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleDirectLogin(user);
+                        handleSelectUserForPassword(user);
                       }}
-                      className="px-2 py-1 text-[10px] font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-md transition-colors shadow-2xs"
+                      className="px-2 py-1 text-[10px] font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-md transition-colors shadow-2xs cursor-pointer"
                     >
-                      Login →
+                      {isCurrent ? 'Enter Pass ↑' : 'Select →'}
                     </button>
                   </div>
                 </div>

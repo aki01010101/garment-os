@@ -1,17 +1,17 @@
 # Graph Report - Garment POS  (2026-12-10)
 
 ## Corpus Check
-- 91 files · ~214,023 words
+- 91 files · ~214,345 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: .example 1, (none) 1, .css 1)
 
 ## Summary
-- 626 nodes · 2197 edges · 26 communities (20 shown, 6 thin omitted)
+- 626 nodes · 2199 edges · 26 communities (20 shown, 6 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 109 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bbfd39be`
+- Built from commit: `a4e7583b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -64,8 +64,8 @@
   vite.config.ts → src/server/printerBridge.js
 - `registerPrinterRoutes()` --calls--> `printRawToWindowsPrinter()`  [EXTRACTED]
   vite.config.ts → src/server/printerBridge.js
-- `AppContent()` --calls--> `CustomerCRM()`  [EXTRACTED]
-  src/App.tsx → src/components/crm/CustomerCRM.tsx
+- `DigitalReceiptModalProps` --references--> `SaleTransaction`  [EXTRACTED]
+  src/components/pos/DigitalReceiptModal.tsx → src/types.ts
 
 ## Import Cycles
 - None detected.
