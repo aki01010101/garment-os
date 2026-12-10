@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "src/components/Navbar.tsx": {
-    "mtime": 1796908711.888391,
-    "seen": 1796908746.679318,
-    "ast_hash": "f40771ac8aa9218f97afdb67cf353b43",
+    "mtime": 1796911211.7425923,
+    "seen": 1796911257.5352077,
+    "ast_hash": "54a3d60abc3ea5c2bdfc932c28a10f31",
     "semantic_hash": ""
   },
   "src/components/Sidebar.tsx": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "src/components/auth/LoginLockScreen.tsx": {
-    "mtime": 1796908688.8193898,
-    "seen": 1796908746.6811106,
-    "ast_hash": "f1b4f6a8d8cae36a22dcfae94d92e451",
+    "mtime": 1796911196.1204243,
+    "seen": 1796911257.536225,
+    "ast_hash": "f547858bfd991323257adc265d77149c",
     "semantic_hash": ""
   },
   "src/components/cash/DayRegisterManager.tsx": {

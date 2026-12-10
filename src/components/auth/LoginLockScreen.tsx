@@ -1,24 +1,20 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { DEFAULT_USERS } from '../../data/seedData';
-import { UserRole } from '../../types';
 import { GarmentOsLogo } from '../common/GarmentOsLogo';
 import {
   Lock,
   Unlock,
-  ShieldCheck,
   User,
   KeyRound,
   Eye,
   EyeOff,
   AlertCircle,
   Clock,
-  Sparkles,
   Cloud,
 } from 'lucide-react';
 
 export const LoginLockScreen: React.FC = () => {
-  const { currentUser, lockReason, login, unlockScreen, users, cloudUser, setCloudAuthModalOpen, signInWithGoogleCloud } = useApp();
+  const { currentUser, lockReason, login, cloudUser, setCloudAuthModalOpen, signInWithGoogleCloud } = useApp();
 
 
   const [username, setUsername] = useState(currentUser.username);
@@ -26,7 +22,6 @@ export const LoginLockScreen: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const passwordInputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,36 +42,6 @@ export const LoginLockScreen: React.FC = () => {
     } else {
       setPassword('');
       setErrorMessage(null);
-    }
-  };
-
-  const handleSelectUserForPassword = (user: typeof users[0]) => {
-    setUsername(user.username);
-    setPassword('');
-    setErrorMessage(null);
-    setTimeout(() => {
-      passwordInputRef.current?.focus();
-    }, 30);
-  };
-
-
-  const getRoleBadge = (role: UserRole) => {
-    switch (role) {
-      case 'admin':
-        return {
-          label: 'Admin (Full Access)',
-          color: 'bg-purple-900/60 text-purple-200 border-purple-500/30',
-        };
-      case 'store_manager':
-        return {
-          label: 'Store Manager (Operations)',
-          color: 'bg-emerald-900/60 text-emerald-200 border-emerald-500/30',
-        };
-      case 'sales_cashier':
-        return {
-          label: 'Sales Cashier (POS Only)',
-          color: 'bg-amber-900/60 text-amber-200 border-amber-500/30',
-        };
     }
   };
 
@@ -168,11 +133,10 @@ export const LoginLockScreen: React.FC = () => {
                 <KeyRound className="w-4 h-4" />
               </div>
               <input
-                ref={passwordInputRef}
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={`Enter password for @${username || 'staff'}`}
+                placeholder="Enter password"
                 className="w-full pl-9 pr-10 py-2.5 bg-slate-950/60 border border-slate-700 rounded-xl text-white text-xs font-mono font-medium placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
                 autoComplete="current-password"
                 autoFocus
@@ -192,76 +156,9 @@ export const LoginLockScreen: React.FC = () => {
           </button>
         </form>
 
-        {/* Fast Staff Switcher */}
+        {/* Cloud Sync & Auto-Lock Footer */}
         <div className="bg-slate-950/50 p-5 border-t border-slate-800 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-              <Sparkles className="w-3 h-3 text-indigo-400" />
-              <span>Fast Staff Switcher (Select &amp; Enter Password)</span>
-            </span>
-            <span className="text-[10px] text-slate-500">Password required</span>
-          </div>
-
-          <div className="grid grid-cols-1 gap-2">
-            {users.map((user) => {
-              const badge = getRoleBadge(user.role);
-
-              const isCurrent = username.toLowerCase() === user.username.toLowerCase();
-
-              return (
-                <div
-                  key={user.id}
-                  onClick={() => handleSelectUserForPassword(user)}
-                  className={`text-left p-2.5 rounded-xl border transition-all flex items-center justify-between cursor-pointer group ${
-                    isCurrent
-                      ? 'bg-slate-800/90 border-indigo-500/50 ring-1 ring-indigo-500/30'
-                      : 'bg-slate-900/60 border-slate-800 hover:bg-slate-800/80 hover:border-slate-700'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-lg bg-indigo-950 text-indigo-300 font-bold text-xs flex items-center justify-center border border-indigo-700/50 shrink-0">
-                      {user.avatar}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-white truncate flex items-center gap-1.5">
-                        <span>{user.fullName}</span>
-                        <span className="text-[10px] text-slate-400 font-mono font-normal">
-                          (@{user.username})
-                        </span>
-                      </div>
-                      <div className="text-[10px] text-slate-400 truncate">
-                        {user.designation || badge.label}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border shrink-0 ${badge.color}`}
-                    >
-                      {user.role === 'admin'
-                        ? 'Admin'
-                        : user.role === 'store_manager'
-                        ? 'Manager'
-                        : 'Cashier'}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleSelectUserForPassword(user);
-                      }}
-                      className="px-2 py-1 text-[10px] font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-md transition-colors shadow-2xs cursor-pointer"
-                    >
-                      {isCurrent ? 'Enter Pass ↑' : 'Select →'}
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="pt-2.5 mt-2 border-t border-slate-800 space-y-2">
+          <div className="space-y-2">
             <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span className="flex items-center gap-1.5 truncate mr-2">
                 <Cloud className="w-3.5 h-3.5 text-indigo-400 shrink-0" />

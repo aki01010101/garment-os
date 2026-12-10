@@ -1,17 +1,17 @@
 # Graph Report - Garment POS  (2026-12-10)
 
 ## Corpus Check
-- 91 files · ~214,345 words
+- 91 files · ~213,642 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: .example 1, (none) 1, .css 1)
 
 ## Summary
-- 626 nodes · 2199 edges · 26 communities (20 shown, 6 thin omitted)
+- 626 nodes · 2193 edges · 26 communities (20 shown, 6 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 109 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a4e7583b`
+- Built from commit: `593e67a8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -161,7 +161,7 @@ Nodes (3): StoreCreditNotesModalProps, CreditNotePreviewModalProps, CreditNote
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `useApp` to `SaleTransaction`, `CustomerCRM.tsx`, `StockAuditModal.tsx`, `AppContext.tsx`, `CompanySettings.tsx`, `package.json`, `InventoryManager.tsx`, `dependencies`, `CustomerDisplayManager.tsx`, `escpos.ts`, `types.ts`, `StoreCreditNotesModal.tsx`?**
-  _High betweenness centrality (0.125) - this node is a cross-community bridge._
+  _High betweenness centrality (0.126) - this node is a cross-community bridge._
 - **What connects `INITIAL_ALTERATIONS`, `INITIAL_CREDIT_NOTES`, `INITIAL_PROMOTIONS` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `useApp` be split into smaller, more focused modules?**
