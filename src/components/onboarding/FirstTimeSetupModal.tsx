@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Company, UserRole, UserAccount } from '../../types';
 import { GarmentOsLogo } from '../common/GarmentOsLogo';
@@ -43,6 +43,7 @@ export const FirstTimeSetupModal: React.FC<FirstTimeSetupModalProps> = ({
     setStoreUpiName,
     qrPrintSize,
     setQrPrintSize,
+    markOnboardingCompleted,
   } = useApp();
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -76,6 +77,30 @@ export const FirstTimeSetupModal: React.FC<FirstTimeSetupModalProps> = ({
   // --- Step 3: UPI & Hardware State ---
   const [upiIdInput, setUpiIdInput] = useState(storeUpiId || 'garmentos@icici');
   const [upiNameInput, setUpiNameInput] = useState(storeUpiName || 'Garment OS Store');
+
+  // Re-sync wizard fields whenever the modal opens (e.g. right after Google / Email sign-in)
+  useEffect(() => {
+    if (!isOpen) return;
+    setStep(1);
+    const b = companies.find((c) => c.type === 'billed') || companies[0];
+    const c = companies.find((c) => c.type === 'cash') || companies[1] || companies[0];
+    if (b) {
+      setBilledName(b.name || '');
+      setBilledGstin(b.taxId || '');
+      setBilledAddress(b.address || '');
+      setBilledPhone(b.phone || '');
+      setBilledPrefix(b.invoicePrefix || 'INV-');
+    }
+    if (c) {
+      setCashName(c.name || '');
+      setCashAddress(c.address || '');
+      setCashPhone(c.phone || '');
+      setCashPrefix(c.invoicePrefix || 'CSH-');
+    }
+    setStaffList(users.map((u) => ({ ...u })));
+    setUpiIdInput(storeUpiId || 'garmentos@icici');
+    setUpiNameInput(storeUpiName || 'Garment OS Store');
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -158,18 +183,13 @@ export const FirstTimeSetupModal: React.FC<FirstTimeSetupModalProps> = ({
     setStoreUpiId(upiIdInput.trim() || 'garmentos@icici');
     setStoreUpiName(upiNameInput.trim() || 'Garment OS Store');
 
-    // Mark onboarding complete
-    try {
-      localStorage.setItem('garment_os_onboarding_completed', 'true');
-    } catch {}
-
+    // Mark onboarding complete locally & sync all entered details to Supabase
+    markOnboardingCompleted();
     onClose();
   };
 
   const handleSkip = () => {
-    try {
-      localStorage.setItem('garment_os_onboarding_completed', 'true');
-    } catch {}
+    markOnboardingCompleted();
     onClose();
   };
 

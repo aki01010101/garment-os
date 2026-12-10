@@ -322,6 +322,9 @@ interface AppContextType {
   setIsSupabaseAutoSync: (val: boolean) => void;
 
   // Cloud Multi-Terminal Auth & Cross-Device Sync
+  isOnboardingOpen: boolean;
+  setIsOnboardingOpen: (open: boolean) => void;
+  markOnboardingCompleted: () => void;
   cloudUser: CloudUser | null;
   isCloudLoading: boolean;
   cloudAuthModalOpen: boolean;
@@ -664,6 +667,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isCloudLoading, setIsCloudLoading] = useState<boolean>(true);
   const [cloudAuthModalOpen, setCloudAuthModalOpen] = useState<boolean>(false);
   const [cloudSyncState, setCloudSyncState] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('garment_os_onboarding_completed') !== 'true';
+    } catch {
+      return false;
+    }
+  });
 
   const saveSupabaseCreds = (url: string, key: string) => {
     saveSupabaseCredentials(url, key);
@@ -836,6 +846,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
         // Upload initial/local store data to the new account
         pushToSupabase().catch((err) => console.warn('Auto upload local data to new account:', err));
+        // Prompt user to fill in their Company & Employee details
+        try {
+          localStorage.removeItem('garment_os_onboarding_completed');
+        } catch {}
+        setIsOnboardingOpen(true);
+      }
+
+      // Also show setup popup if cloud account has not completed onboarding yet
+      // and still has default sample company names
+      if (res.data.hasAnyCloudData && currentCloudId) {
+        const cloudOnboardingDone = res.data.settings?.onboardingCompleted === true;
+        const fetchedCompanies = res.data.companies || [];
+        const stillHasDefaultCompany =
+          fetchedCompanies.length === 0 ||
+          fetchedCompanies.some((c) => c.name === 'Garment OS Apparel Pvt Ltd');
+
+        if (cloudOnboardingDone) {
+          try {
+            localStorage.setItem('garment_os_onboarding_completed', 'true');
+          } catch {}
+          setIsOnboardingOpen(false);
+        } else if (stillHasDefaultCompany) {
+          setIsOnboardingOpen(true);
+        }
       }
 
       if (currentCloudId) {
@@ -850,6 +884,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setCloudSyncState(res.success ? 'synced' : 'error');
     }
     return { success: res.success, message: res.message };
+  };
+
+  const markOnboardingCompleted = () => {
+    try {
+      localStorage.setItem('garment_os_onboarding_completed', 'true');
+    } catch {}
+    setIsOnboardingOpen(false);
+    if (isSupabaseAutoSync) {
+      asyncSyncSetting('onboardingCompleted', true);
+      // Persist all newly entered company & employee details to cloud immediately
+      setTimeout(() => {
+        pushToSupabase().catch((err) => console.warn('Post-onboarding sync error:', err));
+      }, 250);
+    }
   };
 
   const signInWithGoogleCloud = async (): Promise<{ error?: string }> => {
@@ -886,6 +934,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         provider: 'email',
       });
       await pushToSupabase();
+      try {
+        localStorage.removeItem('garment_os_onboarding_completed');
+      } catch {}
+      setIsOnboardingOpen(true);
       return {};
     } else {
       setCloudSyncState('error');
@@ -1080,24 +1132,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       .slice(0, 2) || 'ST';
     const created: UserAccount = {
       ...newUser,
-      id: `user_${Date.now()}`,
+      id: `user_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       avatar: newUser.avatar || initials,
       allowedTabs: newUser.allowedTabs || undefined,
     };
-    const nextUsers = [...users, created];
-    setUsers(nextUsers);
-    if (isSupabaseAutoSync) asyncSyncStaffUsers(nextUsers);
+    setUsers((prev) => {
+      const nextUsers = [...prev, created];
+      if (isSupabaseAutoSync) asyncSyncStaffUsers(nextUsers);
+      return nextUsers;
+    });
     return created;
   };
 
   const updateUser = (updated: UserAccount) => {
-    const nextUsers = users.map((u) => (u.id === updated.id ? updated : u));
-    setUsers(nextUsers);
+    setUsers((prev) => {
+      const nextUsers = prev.map((u) => (u.id === updated.id ? updated : u));
+      if (isSupabaseAutoSync) asyncSyncStaffUsers(nextUsers);
+      return nextUsers;
+    });
     if (currentUser.id === updated.id) {
       setCurrentUser(updated);
       localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(updated));
     }
-    if (isSupabaseAutoSync) asyncSyncStaffUsers(nextUsers);
   };
 
   const deleteUser = (userId: string) => {
@@ -3700,6 +3756,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         isSupabaseAutoSync,
         setIsSupabaseAutoSync,
         // Cloud Multi-Terminal Auth & Cross-Device Sync
+        isOnboardingOpen,
+        setIsOnboardingOpen,
+        markOnboardingCompleted,
         cloudUser,
         isCloudLoading,
         cloudAuthModalOpen,

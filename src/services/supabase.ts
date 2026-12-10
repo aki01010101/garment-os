@@ -1783,6 +1783,7 @@ export async function pullAllFromSupabase(): Promise<{
             'enableReceiptReviewQr',
             'enableEReceiptQr',
             'autoSendWhatsAppOnPrint',
+            'onboardingCompleted',
           ].includes(cleanKey)
         ) {
           if (!terminalSettings) terminalSettings = {};

@@ -37,13 +37,6 @@ const AppContent: React.FC = () => {
   const [currentTab, setCurrentTab] = useState<string>('pos');
   const [isPrinterGuideOpen, setIsPrinterGuideOpen] = useState(false);
   const [accessDeniedNotice, setAccessDeniedNotice] = useState<string | null>(null);
-  const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('garment_os_onboarding_completed') !== 'true';
-    } catch {
-      return false;
-    }
-  });
 
   // Sidebar collapse & mobile drawer states
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
@@ -72,6 +65,8 @@ const AppContent: React.FC = () => {
     isLocked,
     currentUser,
     hasPermission,
+    isOnboardingOpen,
+    setIsOnboardingOpen,
   } = useApp();
 
   // Route protection guard: if role loses access to active tab, redirect to POS

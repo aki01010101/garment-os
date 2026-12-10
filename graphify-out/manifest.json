@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1794644885.0648265,
-    "seen": 1794652056.4054174,
-    "ast_hash": "9ce761238e143cf9ff03b921616746d9",
+    "mtime": 1796907556.326119,
+    "seen": 1796907688.0758505,
+    "ast_hash": "3086ec2d2c0fd2b1125c80d80e56d266",
     "semantic_hash": ""
   },
   "src/components/Navbar.tsx": {
@@ -48,8 +48,8 @@
     "semantic_hash": ""
   },
   "src/components/auth/LoginLockScreen.tsx": {
-    "mtime": 1796448756.1068666,
-    "seen": 1796448802.4945974,
+    "mtime": 1796451103.5513897,
+    "seen": 1796907688.076368,
     "ast_hash": "95805edba2ebf04b4321946c06dfcc32",
     "semantic_hash": ""
   },
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "src/components/onboarding/FirstTimeSetupModal.tsx": {
-    "mtime": 1793707967.7681813,
-    "seen": 1794298521.7564204,
-    "ast_hash": "81e59301fd1558905c444521d2761a73",
+    "mtime": 1796907604.6871383,
+    "seen": 1796907688.0822244,
+    "ast_hash": "d138a5818a088d473bdb5abd603917f0",
     "semantic_hash": ""
   },
   "src/components/pos/DigitalReceiptModal.tsx": {
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "src/context/AppContext.tsx": {
-    "mtime": 1796448710.4684362,
-    "seen": 1796448802.501257,
-    "ast_hash": "36ba9f4ff2a23d98603c6357b2642370",
+    "mtime": 1796907555.0553577,
+    "seen": 1796907688.0841646,
+    "ast_hash": "f648f8a7e008cbd4cddd46fe32b73da0",
     "semantic_hash": ""
   },
   "src/data/seedData.ts": {
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/services/supabase.ts": {
-    "mtime": 1796448782.9738982,
-    "seen": 1796448802.5015893,
-    "ast_hash": "0b6a92c4d83f97304e3d7a3fbe8551e5",
+    "mtime": 1796907502.1451747,
+    "seen": 1796907688.0844238,
+    "ast_hash": "c4e63399427051e9d5152cf3412f1d3e",
     "semantic_hash": ""
   },
   "src/types.ts": {
@@ -516,8 +516,8 @@
     "semantic_hash": ""
   },
   "src/components/auth/CloudAuthModal.tsx": {
-    "mtime": 1796448747.2707343,
-    "seen": 1796448802.4945939,
+    "mtime": 1796451103.4230056,
+    "seen": 1796907688.0763662,
     "ast_hash": "0d1c2cebeed37d8144fd854199888288",
     "semantic_hash": ""
   },
