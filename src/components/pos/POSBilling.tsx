@@ -49,6 +49,7 @@ import {
   Ruler,
   Gift,
   Award,
+  Star,
 } from 'lucide-react';
 import { LoyaltyStampCard } from '../loyalty/LoyaltyStampCard';
 import { CameraBarcodeScannerModal } from '../common/CameraBarcodeScannerModal';
@@ -169,6 +170,14 @@ export const POSBilling: React.FC = () => {
   const [newCustName, setNewCustName] = useState('');
   const [newCustPhone, setNewCustPhone] = useState('');
   const [scanFeedback, setScanFeedback] = useState<string | null>(null);
+  const [showQrOnCustomerScreen, setShowQrOnCustomerScreen] = useState(false);
+  const [isPosQrModalOpen, setIsPosQrModalOpen] = useState(false);
+  const [customerDisplayNotice, setCustomerDisplayNotice] = useState<string | null>(null);
+
+  const flashCustomerDisplayNotice = (msg: string) => {
+    setCustomerDisplayNotice(msg);
+    setTimeout(() => setCustomerDisplayNotice(null), 3500);
+  };
 
   // Anti-Theft RBAC Manager PIN Override Guard
   const [managerOverrideConfig, setManagerOverrideConfig] = useState<{
@@ -866,6 +875,10 @@ export const POSBilling: React.FC = () => {
     const effectiveEarnedStamps = isStampOverrideActive ? stampsOverrideVal : (autoEarned + refEarned);
 
     if (cart.length === 0) {
+      if (lastCompletedSale) {
+        // Keep showing Thank You Card & Google Review QR until cashier starts next sale
+        return;
+      }
       broadcastCustomerDisplay({
         state: 'idle',
         companyName: activeCompany.name,
@@ -930,7 +943,7 @@ export const POSBilling: React.FC = () => {
       cartSummary.creditNoteDiscountAmount;
 
     broadcastCustomerDisplay({
-      state: isUpiPayment ? 'payment' : 'cart',
+      state: isUpiPayment || showQrOnCustomerScreen ? 'payment' : 'cart',
       companyName: activeCompany.name,
       companyTagline: activeCompany.tagline,
       companyPhone: activeCompany.phone,
@@ -980,7 +993,47 @@ export const POSBilling: React.FC = () => {
     effectiveKhataToAdd,
     customerUnpaidKhataSales,
     includePreviousKhata,
+    showQrOnCustomerScreen,
+    lastCompletedSale,
   ]);
+
+  const broadcastCompletedToCustomerScreen = (sale: typeof lastCompletedSale, settledKhataAmtOverride?: number) => {
+    if (!sale) return;
+    const settledAmt = settledKhataAmtOverride ?? sale.previousKhataIncluded ?? 0;
+    broadcastCustomerDisplay({
+      state: 'completed',
+      companyName: activeCompany.name,
+      companyTagline: activeCompany.tagline,
+      companyPhone: activeCompany.phone,
+      companyAddress: activeCompany.address,
+      companyLogoUrl: activeCompany.logoUrl,
+      companyLogoDisplayMode: activeCompany.logoDisplayMode,
+      companyCustomerScreenLogoDisplayMode: activeCompany.customerScreenLogoDisplayMode,
+      items: [],
+      subtotal: sale.subtotal,
+      discountTotal:
+        sale.itemDiscountsTotal +
+        (sale.promoDiscountAmount || 0) +
+        sale.loyaltyDiscountAmount +
+        (sale.couponDiscountAmount || 0) +
+        (sale.creditNoteDiscountAmount || 0),
+      taxTotal: sale.taxTotal,
+      grandTotal: sale.grandTotal,
+      customerName: sale.customerName,
+      customerPhone: sale.customerPhone,
+      invoiceNumber: sale.invoiceNumber,
+      googleReviewUrl: activeCompany.googleReviewUrl || storeGoogleReviewUrl,
+      customerStamps: sale.stampsBalanceAfterSale,
+      customerStampCycles: sale.stampCardCycle,
+      stampsEarnedThisSale: sale.stampsEarnedThisSale,
+      stampConfig: loyaltyConfig?.stampCard,
+      showStampCardModal: false,
+      customerKhataBalance: Math.max(0, customerKhataBalance - settledAmt),
+      previousKhataIncluded: settledAmt,
+      settledKhataInvoices: settledAmt > 0 ? customerUnpaidKhataSales : undefined,
+      timestamp: Date.now(),
+    });
+  };
 
   const executeCheckout = (sigToUse?: string, khataAmountOverride?: number) => {
     try {
@@ -1085,39 +1138,9 @@ export const POSBilling: React.FC = () => {
       }
 
       // Broadcast completed state with invoice number and review QR to Customer Display
-      broadcastCustomerDisplay({
-        state: 'completed',
-        companyName: activeCompany.name,
-        companyTagline: activeCompany.tagline,
-        companyPhone: activeCompany.phone,
-        companyAddress: activeCompany.address,
-        companyLogoUrl: activeCompany.logoUrl,
-        companyLogoDisplayMode: activeCompany.logoDisplayMode,
-        companyCustomerScreenLogoDisplayMode: activeCompany.customerScreenLogoDisplayMode,
-        items: [],
-        subtotal: createdSale.subtotal,
-        discountTotal:
-          createdSale.itemDiscountsTotal +
-          (createdSale.promoDiscountAmount || 0) +
-          createdSale.loyaltyDiscountAmount +
-          (createdSale.couponDiscountAmount || 0) +
-          (createdSale.creditNoteDiscountAmount || 0),
-        taxTotal: createdSale.taxTotal,
-        grandTotal: createdSale.grandTotal,
-        customerName: createdSale.customerName,
-        customerPhone: createdSale.customerPhone,
-        invoiceNumber: createdSale.invoiceNumber,
-        googleReviewUrl: activeCompany.googleReviewUrl || storeGoogleReviewUrl,
-        customerStamps: createdSale.stampsBalanceAfterSale,
-        customerStampCycles: createdSale.stampCardCycle,
-        stampsEarnedThisSale: createdSale.stampsEarnedThisSale,
-        stampConfig: loyaltyConfig?.stampCard,
-        showStampCardModal: false,
-        customerKhataBalance: Math.max(0, customerKhataBalance - settledKhataAmt),
-        previousKhataIncluded: settledKhataAmt,
-        settledKhataInvoices: settledKhataAmt > 0 ? customerUnpaidKhataSales : undefined,
-        timestamp: Date.now(),
-      });
+      setShowQrOnCustomerScreen(false);
+      setIsPosQrModalOpen(false);
+      broadcastCompletedToCustomerScreen(createdSale, settledKhataAmt);
 
       setCashTendered('');
       setSplitCash('');
@@ -1362,7 +1385,19 @@ export const POSBilling: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  broadcastCompletedToCustomerScreen(lastCompletedSale);
+                  flashCustomerDisplayNotice('Thank You Card & Google Review QR shown on Customer Screen ✓');
+                }}
+                className="px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                title="Show Thank You Card & Request Google Review QR on Customer Screen"
+              >
+                <Star className="w-4 h-4 text-amber-500 fill-amber-400" />
+                <span>Thank You &amp; Review QR</span>
+              </button>
               <button
                 onClick={() => setIsDigitalReceiptModalOpen(true)}
                 className="px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
@@ -3416,6 +3451,56 @@ export const POSBilling: React.FC = () => {
                   );
                 })}
               </div>
+
+              {/* Dedicated Show QR Code & Confirm Payment Controls */}
+              {cart.length > 0 && (
+                <div className="mt-2.5 flex flex-col sm:flex-row gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowQrOnCustomerScreen(true);
+                      setIsPosQrModalOpen(true);
+                      flashCustomerDisplayNotice('UPI Payment QR Code displayed on Customer Screen 📱');
+                    }}
+                    className={`flex-1 py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs ${
+                      showQrOnCustomerScreen || paymentMode === 'UPI'
+                        ? 'bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700'
+                        : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+                    }`}
+                    title="Show dynamic UPI Payment QR Code in POS and on Customer Screen"
+                  >
+                    <QrCode className="w-4 h-4 shrink-0" />
+                    <span>{showQrOnCustomerScreen ? 'QR Shown on Customer Screen' : 'Show QR Code'}</span>
+                  </button>
+
+                  {(showQrOnCustomerScreen || paymentMode === 'UPI') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (paymentMode !== 'UPI' && paymentMode !== 'Split') {
+                          setPaymentMode('UPI');
+                        }
+                        setShowQrOnCustomerScreen(false);
+                        setIsPosQrModalOpen(false);
+                        handleCheckout();
+                        flashCustomerDisplayNotice('Payment confirmed! Thank You Card & Google Review QR sent to Customer Screen ✓');
+                      }}
+                      className="flex-1 py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                      title="Confirm payment received, complete sale, and show Thank You + Google Review QR on Customer Screen"
+                    >
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>Payment Completed</span>
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {customerDisplayNotice && (
+                <div className="mt-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-center gap-1.5 animate-in fade-in">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>{customerDisplayNotice}</span>
+                </div>
+              )}
             </div>
 
             {/* Cash Calculator if mode is Cash */}
@@ -3911,6 +3996,17 @@ export const POSBilling: React.FC = () => {
                 >
                   <Printer className="w-3.5 h-3.5 text-slate-600" />
                   <span>Reprint Last Bill ({lastCompletedSale.invoiceNumber})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    broadcastCompletedToCustomerScreen(lastCompletedSale);
+                    flashCustomerDisplayNotice('Thank You Card & Google Review QR shown on Customer Screen ✓');
+                  }}
+                  className="w-full py-2 px-3 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-xs rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
+                  <span>Show Thank You &amp; Google Review QR on Screen</span>
                 </button>
               </div>
             ) : (
@@ -4770,6 +4866,88 @@ export const POSBilling: React.FC = () => {
                   )
                 </span>
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* POS Payment QR Code & Confirm Payment Modal */}
+      {isPosQrModalOpen && cart.length > 0 && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 no-print"
+          onClick={() => setIsPosQrModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-slate-900 text-white p-4 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center">
+                  <QrCode className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold leading-tight">Scan &amp; Pay via UPI QR</h3>
+                  <p className="text-[11px] text-emerald-300 font-medium">
+                    Also displayed live on Customer Screen
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsPosQrModalOpen(false)}
+                className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <UpiPaymentQr
+                upiId={storeUpiId}
+                payeeName={storeUpiName || activeCompany.name}
+                amount={finalPayableTotal}
+                transactionNote={`${activeCompany.name} Bill`}
+                size={210}
+                className="w-full"
+              />
+
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between">
+                <span className="font-semibold">Amount to Collect:</span>
+                <span className="font-mono font-black text-base text-emerald-700">
+                  ₹{finalPayableTotal.toFixed(2)}
+                </span>
+              </div>
+
+              <div className="space-y-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (paymentMode !== 'UPI' && paymentMode !== 'Split') {
+                      setPaymentMode('UPI');
+                    }
+                    setShowQrOnCustomerScreen(false);
+                    setIsPosQrModalOpen(false);
+                    handleCheckout();
+                    flashCustomerDisplayNotice('Payment confirmed! Thank You Card & Google Review QR sent to Customer Screen ✓');
+                  }}
+                  className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold text-xs rounded-xl shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                >
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>Confirm Payment Completed · Show Thank You &amp; Google Review QR</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowQrOnCustomerScreen(false);
+                    setIsPosQrModalOpen(false);
+                  }}
+                  className="w-full py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition-colors cursor-pointer"
+                >
+                  Hide QR &amp; Return to Cart
+                </button>
+              </div>
             </div>
           </div>
         </div>
