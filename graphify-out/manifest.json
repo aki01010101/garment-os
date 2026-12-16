@@ -228,8 +228,8 @@
     "semantic_hash": ""
   },
   "src/components/pos/ThermalReceipt.tsx": {
-    "mtime": 1797416190.555545,
-    "seen": 1797416218.6716204,
+    "mtime": 1797416943.1387556,
+    "seen": 1797417316.5096347,
     "ast_hash": "d7887b76c1003a693d2dc3828e9aae83",
     "semantic_hash": ""
   },
@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "src/components/pos/CustomerDisplay.tsx": {
-    "mtime": 1795026909.9114304,
-    "seen": 1795027898.333179,
-    "ast_hash": "77eea847d8723f94bf58faaa38d8f70e",
+    "mtime": 1797417284.7380102,
+    "seen": 1797417316.508211,
+    "ast_hash": "fc7cd9db20a7e070d45a10e08fe8c698",
     "semantic_hash": ""
   },
   "src/components/pos/GiftVouchersModal.tsx": {

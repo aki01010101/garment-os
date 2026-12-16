@@ -472,3 +472,55 @@
     display: none !important;
   }
 }
+
+/* Customer Display: Smooth Continuous Announcements Marquee */
+@keyframes customer-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: inline-flex;
+  width: max-content;
+  animation: customer-marquee 24s linear infinite;
+}
+
+.animate-marquee-slow {
+  display: inline-flex;
+  width: max-content;
+  animation: customer-marquee 38s linear infinite;
+}
+
+.animate-marquee-fast {
+  display: inline-flex;
+  width: max-content;
+  animation: customer-marquee 14s linear infinite;
+}
+
+/* Customer Display: Christmas Falling Snow Effect */
+@keyframes customer-snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(28px, 108vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.animate-snowfall {
+  animation-name: customer-snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
