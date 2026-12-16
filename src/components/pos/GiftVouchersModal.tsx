@@ -402,9 +402,11 @@ export const GiftVouchersModal: React.FC<GiftVouchersModalProps> = ({
                         </label>
                         <input
                           type="tel"
+                          inputMode="numeric"
+                          maxLength={10}
                           required
                           value={issuedToPhone}
-                          onChange={(e) => setIssuedToPhone(e.target.value)}
+                          onChange={(e) => setIssuedToPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                           placeholder="e.g. 9876543210"
                           className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono"
                         />

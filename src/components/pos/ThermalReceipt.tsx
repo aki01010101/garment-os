@@ -1588,8 +1588,10 @@ ${receipt.customerSignature ? `*Customer Signature:* Digitally Signed by ${recei
                 <div className="flex items-center gap-2">
                   <input
                     type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
                     value={whatsAppPhone || (receipt.customerPhone !== 'N/A' ? receipt.customerPhone : '')}
-                    onChange={(e) => setWhatsAppPhone(e.target.value)}
+                    onChange={(e) => setWhatsAppPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                     placeholder="Enter 10-digit mobile number"
                     className="flex-1 px-3 py-2 text-xs bg-white border border-emerald-300 rounded-xl font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />

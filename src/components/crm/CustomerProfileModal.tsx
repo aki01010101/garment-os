@@ -940,8 +940,10 @@ export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
                     </label>
                     <input
                       type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
                       value={familyForm.phone}
-                      onChange={(e) => setFamilyForm({ ...familyForm, phone: e.target.value })}
+                      onChange={(e) => setFamilyForm({ ...familyForm, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
                       placeholder="e.g. 9812345678"
                       className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg font-mono"
                     />
@@ -1305,8 +1307,10 @@ export const CustomerProfileModal: React.FC<CustomerProfileModalProps> = ({
                   <label className="block font-semibold text-slate-700 mb-1">Alternate Contact Phone</label>
                   <input
                     type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
                     value={profile.alternatePhone || ''}
-                    onChange={(e) => setProfile({ ...profile, alternatePhone: e.target.value })}
+                    onChange={(e) => setProfile({ ...profile, alternatePhone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
                     placeholder="e.g. 9812000000"
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-mono"
                   />

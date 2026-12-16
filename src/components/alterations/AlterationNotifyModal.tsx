@@ -163,8 +163,10 @@ Thank you for choosing ${activeCompany.name || 'our store'}!
               <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
               <input
                 type="tel"
+                inputMode="numeric"
+                maxLength={10}
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                 placeholder="10-digit mobile number"
                 className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-semibold focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
               />

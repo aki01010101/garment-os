@@ -1066,9 +1066,11 @@ export const VendorPurchaseManager: React.FC = () => {
                   <label className="block font-semibold text-slate-700 mb-1">Phone *</label>
                   <input
                     type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
                     required
                     value={newVendorForm.phone}
-                    onChange={(e) => setNewVendorForm({ ...newVendorForm, phone: e.target.value })}
+                    onChange={(e) => setNewVendorForm({ ...newVendorForm, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
                     placeholder="e.g. 9812345678"
                     className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg"
                   />
