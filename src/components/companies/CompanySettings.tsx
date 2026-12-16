@@ -112,6 +112,8 @@ export const CompanySettings: React.FC = () => {
         ...prev,
         logoUrl: result,
         logoDisplayMode: prev.logoDisplayMode === 'name_only' ? 'logo_and_name' : (prev.logoDisplayMode || 'logo_and_name'),
+        receiptLogoDisplayMode: prev.receiptLogoDisplayMode === 'name_only' ? 'logo_and_name' : (prev.receiptLogoDisplayMode || 'logo_and_name'),
+        customerScreenLogoDisplayMode: prev.customerScreenLogoDisplayMode === 'name_only' ? 'logo_and_name' : (prev.customerScreenLogoDisplayMode || 'logo_and_name'),
       }));
     };
     reader.readAsDataURL(file);
@@ -122,6 +124,8 @@ export const CompanySettings: React.FC = () => {
       ...prev,
       logoUrl: '',
       logoDisplayMode: 'name_only',
+      receiptLogoDisplayMode: 'name_only',
+      customerScreenLogoDisplayMode: 'name_only',
     }));
   };
 

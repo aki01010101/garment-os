@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import QRCode from 'qrcode';
 import { CustomerDisplayPayload } from '../../types';
+import { useApp } from '../../context/AppContext';
 import {
   listenCustomerDisplay,
   getCurrentCustomerDisplay,
@@ -59,14 +60,18 @@ import {
 } from '../../utils/customerDisplayConfig';
 
 export const CustomerDisplay: React.FC = () => {
+  const { activeCompany } = useApp();
   const [config, setConfig] = useState<CustomerDisplayCustomConfig>(() => loadCustomerDisplayConfig());
 
   const [payload, setPayload] = useState<CustomerDisplayPayload>(() => {
     return (
       getCurrentCustomerDisplay() || {
         state: 'idle',
-        companyName: 'Fantasy Outfits',
-        companyTagline: 'Premium Apparel & Ethnic Fashion Store',
+        companyName: activeCompany?.name || 'Fantasy Outfits',
+        companyTagline: activeCompany?.tagline || 'Premium Apparel & Ethnic Fashion Store',
+        companyLogoUrl: activeCompany?.logoUrl,
+        companyLogoDisplayMode: activeCompany?.logoDisplayMode,
+        companyCustomerScreenLogoDisplayMode: activeCompany?.customerScreenLogoDisplayMode,
         items: [],
         subtotal: 0,
         discountTotal: 0,
@@ -283,8 +288,15 @@ export const CustomerDisplay: React.FC = () => {
     return config.promoCards && config.promoCards.length > 0 ? config.promoCards : DEFAULT_PROMOS;
   }, [config.promoCards]);
   const activePromo = promoNotifications[activePromoIndex % promoNotifications.length] || promoNotifications[0];
-  const effectiveBrandName = config.brandNameOverride || payload.companyName || 'Fashion Boutique';
-  const effectiveBrandTagline = config.brandTaglineOverride || payload.companyTagline || 'Apparel & Ethnic Fashion Boutique';
+  const effectiveBrandName = config.brandNameOverride || payload.companyName || activeCompany?.name || 'Fashion Boutique';
+  const effectiveBrandTagline = config.brandTaglineOverride || payload.companyTagline || activeCompany?.tagline || 'Apparel & Ethnic Fashion Boutique';
+  const effectiveLogoUrl = payload.companyLogoUrl || activeCompany?.logoUrl;
+  const effectiveLogoMode =
+    payload.companyCustomerScreenLogoDisplayMode ||
+    payload.companyLogoDisplayMode ||
+    activeCompany?.customerScreenLogoDisplayMode ||
+    activeCompany?.logoDisplayMode ||
+    (effectiveLogoUrl ? 'logo_and_name' : 'name_only');
 
   const formatDisplayPhone = (phone?: string) => {
     if (!phone) return '';
@@ -369,17 +381,14 @@ export const CustomerDisplay: React.FC = () => {
       >
         {/* Brand Logo & Store Header (Based on Display Mode) */}
         <div className="flex items-center gap-3 sm:gap-4">
-          {payload.companyLogoUrl &&
-          ((payload.companyCustomerScreenLogoDisplayMode || payload.companyLogoDisplayMode) === 'logo_and_name' ||
-            (payload.companyCustomerScreenLogoDisplayMode || payload.companyLogoDisplayMode) === 'logo_only') ? (
+          {effectiveLogoUrl && (effectiveLogoMode === 'logo_and_name' || effectiveLogoMode === 'logo_only') ? (
             <div className="flex items-center gap-3">
               <img
-                src={payload.companyLogoUrl}
+                src={effectiveLogoUrl}
                 alt={effectiveBrandName}
                 className="h-12 sm:h-14 max-w-[160px] sm:max-w-[200px] object-contain rounded-xl p-1 bg-white shadow-xs border border-slate-200/60"
               />
-              {(payload.companyCustomerScreenLogoDisplayMode || payload.companyLogoDisplayMode || 'logo_and_name') ===
-                'logo_and_name' && (
+              {effectiveLogoMode === 'logo_and_name' && (
                 <div>
                   <div className="flex items-center gap-2">
                     <h1
@@ -400,7 +409,7 @@ export const CustomerDisplay: React.FC = () => {
                   </p>
                 </div>
               )}
-              {(payload.companyCustomerScreenLogoDisplayMode || payload.companyLogoDisplayMode) === 'logo_only' &&
+              {effectiveLogoMode === 'logo_only' &&
                 effectiveBrandTagline && (
                   <p className={`hidden md:block text-xs font-medium tracking-wide ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
                     {effectiveBrandTagline}

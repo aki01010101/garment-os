@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "src/components/companies/CompanySettings.tsx": {
-    "mtime": 1795025659.286471,
-    "seen": 1795026497.8366973,
-    "ast_hash": "2685eaafb44e522258487f792e061441",
+    "mtime": 1797425465.6847377,
+    "seen": 1797425504.1121416,
+    "ast_hash": "708cd3c6457f92c4ceab990e98b2bb26",
     "semantic_hash": ""
   },
   "src/components/crm/CustomerCRM.tsx": {
@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "src/components/pos/CustomerDisplay.tsx": {
-    "mtime": 1797417284.7380102,
-    "seen": 1797417316.508211,
-    "ast_hash": "fc7cd9db20a7e070d45a10e08fe8c698",
+    "mtime": 1797425465.359166,
+    "seen": 1797425504.1157675,
+    "ast_hash": "4c86f70ca29d460eced00547c613d04c",
     "semantic_hash": ""
   },
   "src/components/pos/GiftVouchersModal.tsx": {
