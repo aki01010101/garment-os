@@ -216,8 +216,8 @@
     "semantic_hash": ""
   },
   "src/components/pos/POSBilling.tsx": {
-    "mtime": 1797415149.161512,
-    "seen": 1797415181.9852502,
+    "mtime": 1797415231.8091369,
+    "seen": 1797416218.6714804,
     "ast_hash": "3f91a41891dbe321de4d8d9050805828",
     "semantic_hash": ""
   },
@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "src/components/pos/ThermalReceipt.tsx": {
-    "mtime": 1795087457.7243576,
-    "seen": 1795087943.8510098,
-    "ast_hash": "4d9e7f703ab5a628ed067ddc590fed2d",
+    "mtime": 1797416190.555545,
+    "seen": 1797416218.6716204,
+    "ast_hash": "d7887b76c1003a693d2dc3828e9aae83",
     "semantic_hash": ""
   },
   "src/components/printer/PrinterGuideModal.tsx": {

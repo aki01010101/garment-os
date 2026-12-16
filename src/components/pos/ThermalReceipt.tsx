@@ -517,11 +517,6 @@ export const ThermalReceipt: React.FC<ThermalReceiptProps> = ({
         ? receipt.customerNewBalance
         : prevBal + thisCredit;
 
-    const digitalReceiptUrl =
-      typeof window !== 'undefined' && window.location?.origin
-        ? `${window.location.origin}/receipt/${encodeURIComponent(receipt.invoiceNumber)}`
-        : `https://garment-pos.app/receipt/${encodeURIComponent(receipt.invoiceNumber)}`;
-
     const hasStampCard =
       (receipt.stampsBalanceAfterSale !== undefined ||
         (receipt.stampsEarnedThisSale && receipt.stampsEarnedThisSale > 0)) &&
@@ -553,10 +548,7 @@ ${receipt.customerSignature ? `*Customer Signature:* Digitally Signed by ${recei
 🎁 5th Visit: ${loyaltyConfig?.stampCard?.milestone5GiftText || 'Small Gift (Rs. 200-300 item)'}
 🎉 10th Visit: ${loyaltyConfig?.stampCard?.milestone10GiftText || 'Free Shirt/Top (Rs. 400-500 item)'}
 --------------------------------
-` : ''}${hasAlterations ? '*Alteration in Progress:* Check delivery date with store.\n--------------------------------\n' : ''}View your digital bill & warranty:
-${digitalReceiptUrl}
-${effectiveReviewUrl ? `\nRate us 5 stars on Google: ${effectiveReviewUrl}\n` : ''}
-*Return Policy:* ${receipt.companyReturnPolicy}
+` : ''}${hasAlterations ? '*Alteration in Progress:* Check delivery date with store.\n--------------------------------\n' : ''}${effectiveReviewUrl ? `Rate us 5 stars on Google: ${effectiveReviewUrl}\n` : ''}*Return Policy:* ${receipt.companyReturnPolicy}
 *Thank you for shopping with us!*
 *Visit Again · ${receipt.companyName || 'Store'}*
 ================================
