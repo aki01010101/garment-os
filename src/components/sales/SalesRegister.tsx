@@ -35,6 +35,7 @@ export const SalesRegister: React.FC = () => {
     activeCompany,
     setActiveReceipt,
     setIsReceiptModalOpen,
+    updateSale,
   } = useApp();
 
   // Filters
@@ -51,6 +52,10 @@ export const SalesRegister: React.FC = () => {
   // Edit Sale modal state
   const [editingSale, setEditingSale] = useState<SaleTransaction | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  // Inline Invoice Number edit state
+  const [editingInvoiceSaleId, setEditingInvoiceSaleId] = useState<string | null>(null);
+  const [editingInvoiceValue, setEditingInvoiceValue] = useState<string>('');
 
   // Calculate Date Boundaries
   const dateBounds = useMemo(() => {
@@ -531,9 +536,54 @@ export const SalesRegister: React.FC = () => {
                               {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                             </button>
                             <div>
-                              <span className="font-extrabold text-slate-900 font-mono text-xs">
-                                {sale.invoiceNumber}
-                              </span>
+                              {editingInvoiceSaleId === sale.id ? (
+                                <div className="flex items-center gap-1">
+                                  <input
+                                    type="text"
+                                    value={editingInvoiceValue}
+                                    onChange={(e) => setEditingInvoiceValue(e.target.value)}
+                                    autoFocus
+                                    className="w-28 px-1.5 py-0.5 text-xs font-mono font-bold bg-white border border-indigo-400 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-900"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const trimmed = editingInvoiceValue.trim();
+                                      if (trimmed) {
+                                        updateSale({ ...sale, invoiceNumber: trimmed });
+                                      }
+                                      setEditingInvoiceSaleId(null);
+                                    }}
+                                    className="px-1.5 py-0.5 text-[10px] font-bold bg-indigo-600 text-white rounded hover:bg-indigo-700 cursor-pointer"
+                                  >
+                                    Save
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingInvoiceSaleId(null)}
+                                    className="px-1 py-0.5 text-[10px] font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+                                  >
+                                    ×
+                                  </button>
+                                </div>
+                              ) : (
+                                <div className="flex items-center gap-1">
+                                  <span className="font-extrabold text-slate-900 font-mono text-xs">
+                                    {sale.invoiceNumber}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingInvoiceSaleId(sale.id);
+                                      setEditingInvoiceValue(sale.invoiceNumber);
+                                    }}
+                                    title="Edit Invoice / Bill No."
+                                    className="p-0.5 text-slate-400 hover:text-indigo-600 rounded hover:bg-slate-200/60 transition-colors cursor-pointer"
+                                  >
+                                    <Edit className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              )}
                               <div className="text-[10px] text-slate-500 font-medium">
                                 {new Date(sale.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })} · {new Date(sale.date).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                               </div>

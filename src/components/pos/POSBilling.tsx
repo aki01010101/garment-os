@@ -173,6 +173,8 @@ export const POSBilling: React.FC = () => {
   const [showQrOnCustomerScreen, setShowQrOnCustomerScreen] = useState(false);
   const [isPosQrModalOpen, setIsPosQrModalOpen] = useState(false);
   const [customerDisplayNotice, setCustomerDisplayNotice] = useState<string | null>(null);
+  const [customInvoiceNumber, setCustomInvoiceNumber] = useState<string>('');
+  const [isEditingInvoiceNo, setIsEditingInvoiceNo] = useState<boolean>(false);
 
   const flashCustomerDisplayNotice = (msg: string) => {
     setCustomerDisplayNotice(msg);
@@ -1088,7 +1090,8 @@ export const POSBilling: React.FC = () => {
               milestoneClaimed,
             }
           : undefined,
-        khataSettlement
+        khataSettlement,
+        customInvoiceNumber.trim() || undefined
       );
 
       // Record Khata settlement payment if previous Khata was included
@@ -1158,6 +1161,8 @@ export const POSBilling: React.FC = () => {
       setMilestoneClaimed(false);
       setIncludePreviousKhata(false);
       setIsKhataDetailsOpen(false);
+      setCustomInvoiceNumber('');
+      setIsEditingInvoiceNo(false);
     } catch (err: any) {
       alert(err.message || 'Error checking out sale');
     }
@@ -3420,6 +3425,69 @@ export const POSBilling: React.FC = () => {
                 )}
               </div>
             )}
+
+            {/* Editable Invoice / Bill Number */}
+            <div className="pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
+                <span className="font-semibold text-slate-600 shrink-0">Bill / Invoice No:</span>
+                {isEditingInvoiceNo ? (
+                  <div className="flex items-center gap-1.5 flex-1 justify-end">
+                    <input
+                      type="text"
+                      value={customInvoiceNumber}
+                      onChange={(e) => setCustomInvoiceNumber(e.target.value)}
+                      placeholder={`${activeCompany.invoicePrefix}${activeCompany.currentInvoiceNumber}`}
+                      autoFocus
+                      className="w-32 px-2 py-0.5 text-xs font-mono font-bold bg-white border border-indigo-400 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-900"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingInvoiceNo(false)}
+                      className="px-2 py-0.5 text-[10px] font-bold bg-indigo-600 text-white rounded hover:bg-indigo-700 cursor-pointer"
+                    >
+                      Done
+                    </button>
+                    {customInvoiceNumber && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomInvoiceNumber('');
+                          setIsEditingInvoiceNo(false);
+                        }}
+                        className="px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer"
+                        title="Reset to auto-generated bill number"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-mono font-extrabold text-slate-900">
+                      {customInvoiceNumber.trim() || `${activeCompany.invoicePrefix}${activeCompany.currentInvoiceNumber}`}
+                    </span>
+                    {customInvoiceNumber.trim() && (
+                      <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-200">
+                        Manual
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!customInvoiceNumber) {
+                          setCustomInvoiceNumber(`${activeCompany.invoicePrefix}${activeCompany.currentInvoiceNumber}`);
+                        }
+                        setIsEditingInvoiceNo(true);
+                      }}
+                      className="p-1 text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded transition-colors cursor-pointer"
+                      title="Manually edit Invoice / Bill No."
+                    >
+                      <PenTool className="w-3 h-3" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
 
             {/* Payment Mode Selector */}
             <div className="pt-2 border-t border-slate-100">

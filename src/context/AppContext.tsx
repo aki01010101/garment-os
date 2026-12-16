@@ -221,7 +221,8 @@ interface AppContextType {
         date?: string;
         amount: number;
       }>;
-    }
+    },
+    customInvoiceNumber?: string
   ) => SaleTransaction;
 
   // Sales History & Receipts
@@ -2762,12 +2763,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         date?: string;
         amount: number;
       }>;
-    }
+    },
+    customInvoiceNumber?: string
   ): SaleTransaction => {
     if (cart.length === 0) throw new Error('Cart is empty');
 
     const company = activeCompany;
-    const invoiceNumber = `${company.invoicePrefix}${company.currentInvoiceNumber}`;
+    const defaultInvoiceNumber = `${company.invoicePrefix}${company.currentInvoiceNumber}`;
+    const invoiceNumber = customInvoiceNumber?.trim() ? customInvoiceNumber.trim() : defaultInvoiceNumber;
     const defaultInclusive = taxInclusive !== undefined ? taxInclusive : (company.taxInclusive !== false);
 
     let subtotal = 0;
@@ -3014,14 +3017,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return updated;
     });
 
-    // 2. Increment Company Invoice Counter
-    setCompanies((prev) =>
-      prev.map((c) =>
-        c.id === company.id
-          ? { ...c, currentInvoiceNumber: c.currentInvoiceNumber + 1 }
-          : c
-      )
-    );
+    // 2. Increment Company Invoice Counter (only when auto-generated sequence was used)
+    if (invoiceNumber === defaultInvoiceNumber) {
+      setCompanies((prev) =>
+        prev.map((c) =>
+          c.id === company.id
+            ? { ...c, currentInvoiceNumber: c.currentInvoiceNumber + 1 }
+            : c
+        )
+      );
+    }
 
     // 3. Update customer CRM
     if (selectedCustomer) {

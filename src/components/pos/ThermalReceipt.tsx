@@ -72,6 +72,8 @@ export const ThermalReceipt: React.FC<ThermalReceiptProps> = ({
 
   useEffect(() => {
     setCurrentReceipt(initialReceipt);
+    setIsEditingInvoiceNo(false);
+    setEditedInvoiceNo(initialReceipt?.invoiceNumber || '');
   }, [initialReceipt]);
 
   const receipt = currentReceipt || initialReceipt;
@@ -115,6 +117,8 @@ export const ThermalReceipt: React.FC<ThermalReceiptProps> = ({
   const [copied, setCopied] = useState(false);
   const [whatsAppPhone, setWhatsAppPhone] = useState<string>('');
   const [skipWhatsAppForThisPrint, setSkipWhatsAppForThisPrint] = useState<boolean>(false);
+  const [isEditingInvoiceNo, setIsEditingInvoiceNo] = useState<boolean>(false);
+  const [editedInvoiceNo, setEditedInvoiceNo] = useState<string>('');
   const [includeUpiQr, setIncludeUpiQr] = useState<boolean>(true);
   const [includeReviewQr, setIncludeReviewQr] = useState<boolean>(() => {
     return enableReceiptReviewQr !== false;
@@ -581,11 +585,61 @@ ${receipt.customerSignature ? `*Customer Signature:* Digitally Signed by ${recei
               <CheckCircle className="w-4 h-4" />
             </span>
             <div>
-              <div className="flex items-center gap-1.5 sm:gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                 <h3 className="text-sm font-extrabold text-slate-900">Sale Completed</h3>
-                <span className="text-[10px] sm:text-[11px] font-mono font-bold px-1.5 sm:px-2 py-0.5 rounded bg-slate-200 text-slate-800">
-                  {receipt.invoiceNumber}
-                </span>
+                {isEditingInvoiceNo ? (
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="text"
+                      value={editedInvoiceNo}
+                      onChange={(e) => setEditedInvoiceNo(e.target.value)}
+                      autoFocus
+                      className="w-28 px-1.5 py-0.5 text-[11px] font-mono font-bold bg-white border border-indigo-400 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-900"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const trimmed = editedInvoiceNo.trim();
+                        if (trimmed && receipt) {
+                          const updated = { ...receipt, invoiceNumber: trimmed };
+                          setCurrentReceipt(updated);
+                          updateSale(updated);
+                        }
+                        setIsEditingInvoiceNo(false);
+                      }}
+                      className="px-2 py-0.5 text-[10px] font-bold bg-indigo-600 text-white rounded hover:bg-indigo-700 cursor-pointer"
+                    >
+                      Save
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditedInvoiceNo(receipt.invoiceNumber);
+                        setIsEditingInvoiceNo(false);
+                      }}
+                      className="px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1">
+                    <span className="text-[10px] sm:text-[11px] font-mono font-bold px-1.5 sm:px-2 py-0.5 rounded bg-slate-200 text-slate-800">
+                      {receipt.invoiceNumber}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditedInvoiceNo(receipt.invoiceNumber);
+                        setIsEditingInvoiceNo(true);
+                      }}
+                      title="Edit Invoice / Bill No."
+                      className="p-1 text-slate-400 hover:text-indigo-600 rounded hover:bg-slate-200/60 transition-colors cursor-pointer"
+                    >
+                      <PenTool className="w-3 h-3" />
+                    </button>
+                  </div>
+                )}
               </div>
               <p className="text-[10px] sm:text-[11px] text-slate-500 truncate max-w-[200px] sm:max-w-none">
                 {receipt.companyName} • {formattedDate} {formattedTime}

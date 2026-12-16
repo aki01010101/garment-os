@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "src/components/pos/POSBilling.tsx": {
-    "mtime": 1797415231.8091369,
-    "seen": 1797416218.6714804,
-    "ast_hash": "3f91a41891dbe321de4d8d9050805828",
+    "mtime": 1797425596.257538,
+    "seen": 1797425684.9947593,
+    "ast_hash": "60eb1d4ae76e272f2159550f42b64197",
     "semantic_hash": ""
   },
   "src/components/pos/StoreCreditNotesModal.tsx": {
@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "src/components/pos/ThermalReceipt.tsx": {
-    "mtime": 1797416943.1387556,
-    "seen": 1797417316.5096347,
-    "ast_hash": "d7887b76c1003a693d2dc3828e9aae83",
+    "mtime": 1797425626.4848833,
+    "seen": 1797425684.9949985,
+    "ast_hash": "3837e40b6991fc2ee5d33c2653448a32",
     "semantic_hash": ""
   },
   "src/components/printer/PrinterGuideModal.tsx": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "src/components/sales/SalesRegister.tsx": {
-    "mtime": 1793902149.1113021,
-    "seen": 1794298521.7564447,
-    "ast_hash": "c3347166cb04fa68c673f8d3d172f06d",
+    "mtime": 1797425627.585371,
+    "seen": 1797425684.9969625,
+    "ast_hash": "8c16b7aa05f31344d732b84f2fb05d52",
     "semantic_hash": ""
   },
   "src/components/settings/PromotionsManager.tsx": {
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "src/context/AppContext.tsx": {
-    "mtime": 1796908490.0663755,
-    "seen": 1796908746.695051,
-    "ast_hash": "f648f8a7e008cbd4cddd46fe32b73da0",
+    "mtime": 1797425566.4113955,
+    "seen": 1797425684.9992821,
+    "ast_hash": "af145cafe5273bf3ce1ab1750bb392eb",
     "semantic_hash": ""
   },
   "src/data/seedData.ts": {
@@ -480,8 +480,8 @@
     "semantic_hash": ""
   },
   "src/components/pos/CustomerDisplay.tsx": {
-    "mtime": 1797425465.359166,
-    "seen": 1797425504.1157675,
+    "mtime": 1797425677.6486864,
+    "seen": 1797425684.9938948,
     "ast_hash": "4c86f70ca29d460eced00547c613d04c",
     "semantic_hash": ""
   },
