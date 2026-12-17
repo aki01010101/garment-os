@@ -277,11 +277,11 @@ export const LoyaltyStampCard: React.FC<LoyaltyStampCardProps> = ({
 
         <div className="mt-1.5 pt-1 border-t border-dashed border-neutral-400 text-[6.5px] space-y-0.5 leading-tight text-neutral-800">
           <div className="font-bold flex items-center justify-between">
-            <span>5th Visit: Small Gift (Rs.200-300 item)</span>
+            <span>5th Visit: Small Gift (Rs.200 item free)</span>
             <span>{has5thGift ? '[ UNLOCKED ]' : '[ Pending ]'}</span>
           </div>
           <div className="font-bold flex items-center justify-between">
-            <span>10th Visit: Free Shirt/Top (Rs.400-500 item)</span>
+            <span>10th Visit: Free Shirt/Top (Rs.400 item free)</span>
             <span>{has10thGift ? '[ COMPLETED ]' : '[ Pending ]'}</span>
           </div>
           <div className="text-neutral-600 text-[6px]">

@@ -727,13 +727,13 @@ export function formatSaleToEscPos(receipt: SaleTransaction, options: EscPosOpti
       builder
         .bold(true)
         .line('*** 10th VISIT REWARD UNLOCKED! ***')
-        .line('Free Shirt / Top (Rs.400 - Rs.500)')
+        .line('Free Shirt / Top (Rs.400 item free)')
         .bold(false);
     } else if (bal >= 5 || receipt.stampMilestoneReached === 'small_gift') {
       builder
         .bold(true)
         .line('*** 5th VISIT REWARD UNLOCKED! ***')
-        .line('Small Gift (Rs.200 - Rs.300 item)')
+        .line('Small Gift (Rs.200 item free)')
         .bold(false);
     } else {
       const needed = 5 - (bal % 5 || 0);
