@@ -252,14 +252,14 @@
     "semantic_hash": ""
   },
   "src/components/returns/CreditNotePreviewModal.tsx": {
-    "mtime": 1797505004.145546,
-    "seen": 1797505036.1937559,
+    "mtime": 1797505107.0780857,
+    "seen": 1797505194.4181893,
     "ast_hash": "d36293756319211b06e27736abee3d84",
     "semantic_hash": ""
   },
   "src/components/returns/ReturnsExchangeManager.tsx": {
-    "mtime": 1797505004.212213,
-    "seen": 1797505036.193759,
+    "mtime": 1797505107.1772282,
+    "seen": 1797505194.4181912,
     "ast_hash": "e89069928acbdcc393bf265797c59ba7",
     "semantic_hash": ""
   },
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "src/components/pos/GiftVouchersModal.tsx": {
-    "mtime": 1797426230.3787768,
-    "seen": 1797426286.3296525,
-    "ast_hash": "e178e453bd17493de38396ef5fd44e46",
+    "mtime": 1797505179.0349288,
+    "seen": 1797505194.4178495,
+    "ast_hash": "3a123d9667dfbe47a5674927b5381716",
     "semantic_hash": ""
   },
   "src/components/vendors/InvoiceInwardingModal.tsx": {
@@ -549,6 +549,12 @@
     "mtime": 1797504893.5074866,
     "seen": 1797505036.191093,
     "ast_hash": "779dc229dc154c7e9d8a7f97a0aeb5c7",
+    "semantic_hash": ""
+  },
+  "src/utils/giftVoucherImage.ts": {
+    "mtime": 1797505156.287314,
+    "seen": 1797505194.419404,
+    "ast_hash": "4191f83d0a8d9d4738016be4b0f5c2ad",
     "semantic_hash": ""
   },
   "package-lock.json": {
