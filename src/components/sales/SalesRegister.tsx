@@ -26,6 +26,7 @@ import {
   Banknote,
   QrCode,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
 
 export const SalesRegister: React.FC = () => {
@@ -36,7 +37,17 @@ export const SalesRegister: React.FC = () => {
     setActiveReceipt,
     setIsReceiptModalOpen,
     updateSale,
+    deleteSale,
   } = useApp();
+
+  const handleDeleteSale = (sale: SaleTransaction) => {
+    const confirmed = window.confirm(
+      `Delete bill #${sale.invoiceNumber} (₹${sale.grandTotal.toLocaleString('en-IN')})?\n\nThis will restore item stock and permanently remove the bill.`
+    );
+    if (confirmed) {
+      deleteSale(sale.id);
+    }
+  };
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -680,6 +691,14 @@ export const SalesRegister: React.FC = () => {
                             >
                               <Share2 className="w-4 h-4" />
                             </button>
+
+                            <button
+                              onClick={() => handleDeleteSale(sale)}
+                              title="Delete Bill"
+                              className="p-1.5 text-slate-600 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -859,6 +878,14 @@ export const SalesRegister: React.FC = () => {
                         className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-lg transition-colors cursor-pointer"
                       >
                         <Edit className="w-3.5 h-3.5" />
+                      </button>
+
+                      <button
+                        onClick={() => handleDeleteSale(sale)}
+                        title="Delete Bill"
+                        className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>

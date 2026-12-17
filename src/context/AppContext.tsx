@@ -99,6 +99,7 @@ import {
   asyncSyncVendor,
   asyncSyncStaffUsers,
   asyncSyncDeleteProduct,
+  asyncSyncDeleteSale,
   asyncSyncStockAudit,
   asyncSyncStockTransfer,
   asyncSyncParkedCarts,
@@ -235,6 +236,7 @@ interface AppContextType {
   setLastCompletedSale: (sale: SaleTransaction | null) => void;
   startNextSale: () => void;
   updateSale: (updatedSale: SaleTransaction) => void;
+  deleteSale: (saleId: string) => void;
 
   // Alterations / Tailoring
   alterations: AlterationRecord[];
@@ -1840,6 +1842,64 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         asyncSyncSale(updatedSale);
       } catch (err) {
         console.warn('Background Supabase updateSale error:', err);
+      }
+    }
+  };
+
+  const deleteSale = (saleId: string) => {
+    const saleToDelete = sales.find((s) => s.id === saleId);
+    if (!saleToDelete) return;
+
+    // 1. Restore product stock
+    setProducts((prev) => {
+      const updatedProducts = [...prev];
+      saleToDelete.items.forEach((item) => {
+        const idx = updatedProducts.findIndex((p) => p.id === item.productId);
+        if (idx !== -1) {
+          updatedProducts[idx] = {
+            ...updatedProducts[idx],
+            stock: updatedProducts[idx].stock + item.qty,
+          };
+        }
+      });
+      return updatedProducts;
+    });
+
+    // 2. Adjust customer spend, visits, and credit if applicable
+    if (saleToDelete.customerId) {
+      setCustomers((prev) =>
+        prev.map((c) => {
+          if (c.id !== saleToDelete.customerId) return c;
+          const creditReduction =
+            saleToDelete.paymentMode === 'Credit' ? saleToDelete.grandTotal : 0;
+          return {
+            ...c,
+            totalSpend: Math.max(0, c.totalSpend - saleToDelete.grandTotal),
+            totalVisits: Math.max(0, (c.totalVisits || 0) - 1),
+            outstandingCredit: Math.max(0, (c.outstandingCredit || 0) - creditReduction),
+          };
+        })
+      );
+    }
+
+    // 3. Remove sale from state
+    setSales((prev) => prev.filter((s) => s.id !== saleId));
+
+    // Clear active receipt / lastCompletedSale if it was this bill
+    if (activeReceipt?.id === saleId) {
+      setActiveReceipt(null);
+      setIsReceiptModalOpen(false);
+    }
+    if (lastCompletedSale?.id === saleId) {
+      setLastCompletedSale(null);
+    }
+
+    // 4. Background Supabase sync
+    if (isSupabaseAutoSync) {
+      try {
+        asyncSyncDeleteSale(saleId);
+      } catch (err) {
+        console.warn('Background Supabase deleteSale error:', err);
       }
     }
   };
@@ -3692,6 +3752,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setLastCompletedSale,
         startNextSale,
         updateSale,
+        deleteSale,
         alterations,
         addAlteration,
         updateAlterationStatus,

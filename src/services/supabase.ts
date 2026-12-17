@@ -2104,6 +2104,22 @@ export async function asyncSyncDeleteProduct(productId: string) {
   }
 }
 
+export async function asyncSyncDeleteSale(saleId: string) {
+  try {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    const user = await getCloudUser();
+    if (user?.id) {
+      await supabase.from('sales').delete().eq('id', saleId).eq('user_id', user.id);
+      await supabase.from('sales').delete().eq('id', `${user.id}_${saleId}`).eq('user_id', user.id);
+    } else {
+      await supabase.from('sales').delete().eq('id', saleId);
+    }
+  } catch (err) {
+    console.warn('Background Supabase sale delete error:', err);
+  }
+}
+
 export async function asyncSyncStockAudit(audit: StockAuditSession, allAudits?: StockAuditSession[]) {
   try {
     const user = await getCloudUser();

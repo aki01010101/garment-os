@@ -114,8 +114,8 @@
     "semantic_hash": ""
   },
   "src/components/crm/CustomerCRM.tsx": {
-    "mtime": 1797504583.1052547,
-    "seen": 1797504638.5624223,
+    "mtime": 1797504893.421203,
+    "seen": 1797505036.1889133,
     "ast_hash": "cbaf5e10ff7bf207cdd484c7e0e84fd3",
     "semantic_hash": ""
   },
@@ -228,8 +228,8 @@
     "semantic_hash": ""
   },
   "src/components/pos/ThermalReceipt.tsx": {
-    "mtime": 1797504582.696048,
-    "seen": 1797504638.5656192,
+    "mtime": 1797504893.6660523,
+    "seen": 1797505036.1933675,
     "ast_hash": "5ea78bf120cd626eeb6037af69bd264a",
     "semantic_hash": ""
   },
@@ -252,15 +252,15 @@
     "semantic_hash": ""
   },
   "src/components/returns/CreditNotePreviewModal.tsx": {
-    "mtime": 1793969911.8513727,
-    "seen": 1794298521.756436,
-    "ast_hash": "304ddee1361d9fc5c60d53d952bf256f",
+    "mtime": 1797505004.145546,
+    "seen": 1797505036.1937559,
+    "ast_hash": "d36293756319211b06e27736abee3d84",
     "semantic_hash": ""
   },
   "src/components/returns/ReturnsExchangeManager.tsx": {
-    "mtime": 1793969912.1380754,
-    "seen": 1794298521.7564402,
-    "ast_hash": "b97bc1426e888b62c9973210732b7188",
+    "mtime": 1797505004.212213,
+    "seen": 1797505036.193759,
+    "ast_hash": "e89069928acbdcc393bf265797c59ba7",
     "semantic_hash": ""
   },
   "src/components/sales/EditSaleModal.tsx": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "src/components/sales/SalesRegister.tsx": {
-    "mtime": 1797426190.8202083,
-    "seen": 1797426286.3314266,
-    "ast_hash": "8c16b7aa05f31344d732b84f2fb05d52",
+    "mtime": 1797504983.0986435,
+    "seen": 1797505036.1938944,
+    "ast_hash": "10600844c75596d59b5811641666b486",
     "semantic_hash": ""
   },
   "src/components/settings/PromotionsManager.tsx": {
@@ -306,14 +306,14 @@
     "semantic_hash": ""
   },
   "src/context/AppContext.tsx": {
-    "mtime": 1797426191.121976,
-    "seen": 1797426286.335523,
-    "ast_hash": "af145cafe5273bf3ce1ab1750bb392eb",
+    "mtime": 1797505017.764951,
+    "seen": 1797505036.1946263,
+    "ast_hash": "dc88cb7ece40797489d3584bc18e2121",
     "semantic_hash": ""
   },
   "src/data/seedData.ts": {
-    "mtime": 1797504582.5365908,
-    "seen": 1797504638.5675578,
+    "mtime": 1797504893.8131557,
+    "seen": 1797505036.1946287,
     "ast_hash": "a0c72371df4ca219dd415db1d12400c2",
     "semantic_hash": ""
   },
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/services/supabase.ts": {
-    "mtime": 1796907502.1451747,
-    "seen": 1796907688.0844238,
-    "ast_hash": "c4e63399427051e9d5152cf3412f1d3e",
+    "mtime": 1797504970.7101107,
+    "seen": 1797505036.194906,
+    "ast_hash": "bd0be50b4bc46d75b0a0bf2e25d04f38",
     "semantic_hash": ""
   },
   "src/types.ts": {
@@ -366,8 +366,8 @@
     "semantic_hash": ""
   },
   "src/utils/escpos.ts": {
-    "mtime": 1797504598.3253045,
-    "seen": 1797504638.5691307,
+    "mtime": 1797504894.0344915,
+    "seen": 1797505036.1958237,
     "ast_hash": "2c23d1cde7b60d1d56fc88cf382b6273",
     "semantic_hash": ""
   },
@@ -546,8 +546,8 @@
     "semantic_hash": ""
   },
   "src/components/loyalty/LoyaltyStampCard.tsx": {
-    "mtime": 1797504598.091899,
-    "seen": 1797504638.564729,
+    "mtime": 1797504893.5074866,
+    "seen": 1797505036.191093,
     "ast_hash": "779dc229dc154c7e9d8a7f97a0aeb5c7",
     "semantic_hash": ""
   },

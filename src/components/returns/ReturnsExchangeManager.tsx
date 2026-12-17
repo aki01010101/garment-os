@@ -15,6 +15,7 @@ import {
   ArrowRight,
   ShieldAlert,
   Camera,
+  Share2,
 } from 'lucide-react';
 import { CameraBarcodeScannerModal } from '../common/CameraBarcodeScannerModal';
 
@@ -38,6 +39,40 @@ export const ReturnsExchangeManager: React.FC = () => {
   }>({});
 
   const [returnNotes, setReturnNotes] = useState('Size mismatch exchange - Credit voucher issued');
+
+  const handleShareCreditNoteWhatsApp = (cn: CreditNote) => {
+    const voucherText = [
+      '================================',
+      '*STORE CREDIT VOUCHER*',
+      `*${cn.companyName.toUpperCase()}*`,
+      '================================',
+      `Voucher Code: *${cn.code}*`,
+      `*Credit Amount: Rs. ${cn.amount}.00*`,
+      `Remaining Balance: Rs. ${cn.remainingAmount}.00`,
+      `Issued Date: ${cn.issuedDate}`,
+      `Valid Until: ${cn.expiryDate}`,
+      `Original Invoice: ${cn.originalInvoiceNumber}`,
+      `Customer: ${cn.customerName} (${cn.customerPhone})`,
+      '--------------------------------',
+      '*RETURNED ITEMS:*',
+      ...cn.itemsReturned.map(
+        (i) => `* ${i.qty}x ${i.productName} [${i.size}] (Rs. ${i.amount.toFixed(2)})`
+      ),
+      '--------------------------------',
+      '*Terms:* Present this voucher code at checkout to redeem against any clothing purchase. Non-refundable for cash.',
+      `*${cn.companyName.toUpperCase()} STORE CREDIT*`,
+      '================================',
+    ].join('\n');
+
+    const digits = (cn.customerPhone || '').replace(/\D/g, '');
+    const cleanPhone = digits.length >= 10 ? digits.slice(-10) : '';
+    const encodedText = encodeURIComponent(voucherText);
+    const url =
+      cleanPhone.length === 10
+        ? `https://wa.me/91${cleanPhone}?text=${encodedText}`
+        : `https://wa.me/?text=${encodedText}`;
+    window.open(url, '_blank');
+  };
 
   const executeInvoiceLookup = (query: string) => {
     const q = query.trim().toLowerCase();
@@ -447,13 +482,22 @@ export const ReturnsExchangeManager: React.FC = () => {
                     </span>
                   </td>
                   <td className="py-3 px-4 text-right">
-                    <button
-                      onClick={() => handlePrintCreditNote(cn)}
-                      className="p-1.5 text-slate-500 hover:text-slate-900 rounded hover:bg-slate-100 cursor-pointer"
-                      title="Print 58mm Credit Note Slip"
-                    >
-                      <Printer className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="flex items-center justify-end gap-1">
+                      <button
+                        onClick={() => handleShareCreditNoteWhatsApp(cn)}
+                        className="p-1.5 text-slate-500 hover:text-emerald-600 rounded hover:bg-emerald-50 cursor-pointer"
+                        title="Share Credit Note on WhatsApp"
+                      >
+                        <Share2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => handlePrintCreditNote(cn)}
+                        className="p-1.5 text-slate-500 hover:text-slate-900 rounded hover:bg-slate-100 cursor-pointer"
+                        title="Print 58mm Credit Note Slip"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

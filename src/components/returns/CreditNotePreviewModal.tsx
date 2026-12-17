@@ -21,6 +21,7 @@ import {
   Loader2,
   CheckCircle,
   AlertCircle,
+  Share2,
 } from 'lucide-react';
 
 interface CreditNotePreviewModalProps {
@@ -36,6 +37,7 @@ export const CreditNotePreviewModal: React.FC<CreditNotePreviewModalProps> = ({
 }) => {
   const receiptRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
+  const [whatsappPhone, setWhatsappPhone] = useState('');
   const [printMethod, setPrintMethod] = useState<'usb' | 'bluetooth' | 'browser'>(() => {
     return (localStorage.getItem('default_printer_type') as any) || 'usb';
   });
@@ -51,6 +53,13 @@ export const CreditNotePreviewModal: React.FC<CreditNotePreviewModalProps> = ({
       setDetectedHardware(hw);
     });
   }, []);
+
+  useEffect(() => {
+    if (isOpen && creditNote) {
+      const digits = (creditNote.customerPhone || '').replace(/\D/g, '');
+      setWhatsappPhone(digits.length >= 10 ? digits.slice(-10) : digits);
+    }
+  }, [isOpen, creditNote]);
 
   const setAndSavePrintMethod = (method: 'usb' | 'bluetooth' | 'browser') => {
     setPrintMethod(method);
@@ -128,6 +137,16 @@ ${creditNote.itemsReturned.map((i) => `* ${i.qty}x ${i.productName} [${i.size}] 
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });
+  };
+
+  const handleShareWhatsApp = () => {
+    const cleanPhone = whatsappPhone.replace(/\D/g, '').slice(0, 10);
+    const encodedText = encodeURIComponent(generateVoucherText());
+    const url =
+      cleanPhone.length === 10
+        ? `https://wa.me/91${cleanPhone}?text=${encodedText}`
+        : `https://wa.me/?text=${encodedText}`;
+    window.open(url, '_blank');
   };
 
   return (
@@ -355,7 +374,28 @@ ${creditNote.itemsReturned.map((i) => `* ${i.qty}x ${i.productName} [${i.size}] 
         </div>
 
         {/* Modal Actions */}
-        <div className="px-5 py-3 border-t border-slate-200 bg-white flex items-center justify-between gap-3">
+        <div className="px-5 py-3 border-t border-slate-200 bg-white space-y-2.5">
+          <div className="flex items-center gap-2">
+            <input
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
+              value={whatsappPhone}
+              onChange={(e) => setWhatsappPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+              placeholder="10-digit WhatsApp no. (optional)"
+              className="flex-1 px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
+            />
+            <button
+              onClick={handleShareWhatsApp}
+              className="px-3.5 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer shrink-0"
+              title="Share Credit Note on WhatsApp"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span>Share WhatsApp</span>
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
           <button
             onClick={handleCopyText}
             className="px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -406,6 +446,7 @@ ${creditNote.itemsReturned.map((i) => `* ${i.qty}x ${i.productName} [${i.size}] 
                   : `Print (${printMethod === 'usb' ? 'USB' : printMethod === 'bluetooth' ? 'Bluetooth' : 'Dialog'})`}
               </span>
             </button>
+          </div>
           </div>
         </div>
       </div>
