@@ -68,6 +68,27 @@ export const SalesRegister: React.FC = () => {
   const [editingInvoiceSaleId, setEditingInvoiceSaleId] = useState<string | null>(null);
   const [editingInvoiceValue, setEditingInvoiceValue] = useState<string>('');
 
+  // Inline Invoice Date edit state
+  const [editingDateSaleId, setEditingDateSaleId] = useState<string | null>(null);
+  const [editingDateValue, setEditingDateValue] = useState<string>('');
+
+  const toLocalDateTimeInput = (isoDate: string) => {
+    const d = new Date(isoDate);
+    if (isNaN(d.getTime())) return '';
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  const handleSaveInvoiceDate = (sale: SaleTransaction) => {
+    if (editingDateValue) {
+      const parsed = new Date(editingDateValue);
+      if (!isNaN(parsed.getTime())) {
+        updateSale({ ...sale, date: parsed.toISOString() });
+      }
+    }
+    setEditingDateSaleId(null);
+  };
+
   // Calculate Date Boundaries
   const dateBounds = useMemo(() => {
     const now = new Date();
@@ -595,9 +616,48 @@ export const SalesRegister: React.FC = () => {
                                   </button>
                                 </div>
                               )}
-                              <div className="text-[10px] text-slate-500 font-medium">
-                                {new Date(sale.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })} · {new Date(sale.date).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
-                              </div>
+                              {editingDateSaleId === sale.id ? (
+                                <div className="flex items-center gap-1 mt-1">
+                                  <input
+                                    type="datetime-local"
+                                    value={editingDateValue}
+                                    onChange={(e) => setEditingDateValue(e.target.value)}
+                                    autoFocus
+                                    className="px-1.5 py-0.5 text-[10px] font-mono bg-white border border-indigo-400 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-900"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSaveInvoiceDate(sale)}
+                                    className="px-1.5 py-0.5 text-[10px] font-bold bg-indigo-600 text-white rounded hover:bg-indigo-700 cursor-pointer"
+                                  >
+                                    Save
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingDateSaleId(null)}
+                                    className="px-1 py-0.5 text-[10px] font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+                                  >
+                                    ×
+                                  </button>
+                                </div>
+                              ) : (
+                                <div className="flex items-center gap-1 mt-0.5">
+                                  <span className="text-[10px] text-slate-500 font-medium">
+                                    {new Date(sale.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })} · {new Date(sale.date).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingDateSaleId(sale.id);
+                                      setEditingDateValue(toLocalDateTimeInput(sale.date));
+                                    }}
+                                    title="Edit Invoice Date & Time"
+                                    className="p-0.5 text-slate-400 hover:text-indigo-600 rounded hover:bg-slate-200/60 transition-colors cursor-pointer"
+                                  >
+                                    <Edit className="w-2.5 h-2.5" />
+                                  </button>
+                                </div>
+                              )}
                             </div>
                           </div>
                         </td>
@@ -786,9 +846,48 @@ export const SalesRegister: React.FC = () => {
                         {comp?.name || sale.companyName}
                       </span>
                     </div>
-                    <span className="text-[10px] text-slate-400 font-medium">
-                      {new Date(sale.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })} · {new Date(sale.date).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
-                    </span>
+                    {editingDateSaleId === sale.id ? (
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="datetime-local"
+                          value={editingDateValue}
+                          onChange={(e) => setEditingDateValue(e.target.value)}
+                          autoFocus
+                          className="px-1.5 py-0.5 text-[10px] font-mono bg-white border border-indigo-400 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-900"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleSaveInvoiceDate(sale)}
+                          className="px-1.5 py-0.5 text-[10px] font-bold bg-indigo-600 text-white rounded hover:bg-indigo-700 cursor-pointer"
+                        >
+                          Save
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingDateSaleId(null)}
+                          className="px-1 py-0.5 text-[10px] font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-1">
+                        <span className="text-[10px] text-slate-400 font-medium">
+                          {new Date(sale.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })} · {new Date(sale.date).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingDateSaleId(sale.id);
+                            setEditingDateValue(toLocalDateTimeInput(sale.date));
+                          }}
+                          title="Edit Invoice Date & Time"
+                          className="p-0.5 text-slate-400 hover:text-indigo-600 rounded hover:bg-slate-200/60 transition-colors cursor-pointer"
+                        >
+                          <Edit className="w-2.5 h-2.5" />
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   {/* Customer Row */}

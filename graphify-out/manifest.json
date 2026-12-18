@@ -114,8 +114,8 @@
     "semantic_hash": ""
   },
   "src/components/crm/CustomerCRM.tsx": {
-    "mtime": 1797591645.6245618,
-    "seen": 1797591669.3259068,
+    "mtime": 1797591734.1833076,
+    "seen": 1797592145.2080271,
     "ast_hash": "7d2476ceac7059888db0d72523d7349a",
     "semantic_hash": ""
   },
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "src/components/sales/SalesRegister.tsx": {
-    "mtime": 1797504983.0986435,
-    "seen": 1797505036.1938944,
-    "ast_hash": "10600844c75596d59b5811641666b486",
+    "mtime": 1797592125.5441532,
+    "seen": 1797592145.2136009,
+    "ast_hash": "8fc40b85a00975fc4a070c170a09df67",
     "semantic_hash": ""
   },
   "src/components/settings/PromotionsManager.tsx": {
