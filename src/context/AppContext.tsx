@@ -847,9 +847,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (isSwitchingAccount) {
           resetToSampleData();
         }
-        // Upload initial/local store data to the new account
-        pushToSupabase().catch((err) => console.warn('Auto upload local data to new account:', err));
-        // Prompt user to fill in their Company & Employee details
+        // Prompt user to fill in their Company & Employee details (do NOT auto-push sample data before onboarding/manual push)
         try {
           localStorage.removeItem('garment_os_onboarding_completed');
         } catch {}
@@ -968,6 +966,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Cloud Auth Session Listener & Real-Time Sync Subscription
   useEffect(() => {
     let isMounted = true;
+    let lastAutoPulledUserId: string | null = null;
     const initAuth = async () => {
       try {
         setIsCloudLoading(true);
@@ -990,6 +989,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             provider: (session.user.app_metadata?.provider as any) || 'email',
           };
           setCloudUser(u);
+          lastAutoPulledUserId = session.user.id;
           // Pull from cloud so this terminal is immediately up to date
           pullFromSupabase().catch((err) => console.warn('Auto pull on session init:', err));
         }
@@ -1008,10 +1008,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               provider: (session.user.app_metadata?.provider as any) || 'email',
             };
             setCloudUser(u);
-            if (event === 'SIGNED_IN') {
+            if (event === 'SIGNED_IN' && lastAutoPulledUserId !== session.user.id) {
+              lastAutoPulledUserId = session.user.id;
               pullFromSupabase().catch((err) => console.warn('Auto pull on SIGNED_IN:', err));
             }
           } else {
+            lastAutoPulledUserId = null;
             setCloudUser(null);
           }
         });

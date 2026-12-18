@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "src/context/AppContext.tsx": {
-    "mtime": 1797505017.764951,
-    "seen": 1797505036.1946263,
-    "ast_hash": "dc88cb7ece40797489d3584bc18e2121",
+    "mtime": 1797587246.851562,
+    "seen": 1797587359.209943,
+    "ast_hash": "887da167d07913e1e76d7ad4c960355c",
     "semantic_hash": ""
   },
   "src/data/seedData.ts": {
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/services/supabase.ts": {
-    "mtime": 1797504970.7101107,
-    "seen": 1797505036.194906,
-    "ast_hash": "bd0be50b4bc46d75b0a0bf2e25d04f38",
+    "mtime": 1797587246.726438,
+    "seen": 1797587359.2103984,
+    "ast_hash": "324ca4b0c68c88ca066c265de8de0a7b",
     "semantic_hash": ""
   },
   "src/types.ts": {

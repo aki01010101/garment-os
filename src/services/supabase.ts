@@ -1225,6 +1225,18 @@ export async function safeUpsert(
 
   let currentRecords = Array.isArray(records) ? [...records] : [{ ...records }];
 
+  // Always isolate per-user rows by scoping primary key `id` with `userId_` when authenticated
+  // (prevents accounts with default IDs like `comp_billed`, `prod_1`, `user_admin` from colliding)
+  if (userId && table !== 'app_settings') {
+    currentRecords = currentRecords.map((r) => {
+      const copy = { ...r, user_id: userId };
+      if (copy.id && !String(copy.id).startsWith(`${userId}_`)) {
+        copy.id = `${userId}_${copy.id}`;
+      }
+      return copy;
+    });
+  }
+
   // Max 10 attempts to strip missing columns or handle RLS/unique re-scoping
   for (let attempt = 0; attempt < 10; attempt++) {
     const { error } = await supabase.from(table).upsert(currentRecords);
