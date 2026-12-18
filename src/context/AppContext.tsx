@@ -846,12 +846,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         // If switching from another account, reset to clean starter data so previous account's data never leaks!
         if (isSwitchingAccount) {
           resetToSampleData();
+          try {
+            localStorage.removeItem('garment_os_onboarding_completed');
+          } catch {}
+          setIsOnboardingOpen(true);
+        } else {
+          // Check if this browser already has real store data (e.g. customized company or created sales/products)
+          const hasRealLocalData =
+            companies.some((c) => c.name && c.name !== 'Garment OS Apparel Pvt Ltd' && c.name !== 'Garment OS Counter') ||
+            sales.some((s) => !s.id.startsWith('sale_208') && !s.id.startsWith('sale_104') && !s.id.startsWith('sale_credit_')) ||
+            products.some((p) => !/^prod_\d{1,2}$/.test(p.id));
+
+          if (hasRealLocalData) {
+            // Automatically upload & bind existing local store data to the newly linked Gmail account
+            pushToSupabase().catch((err) => console.warn('Auto upload local data to linked Gmail:', err));
+          } else {
+            // Fresh device with sample data only: prompt onboarding without polluting cloud with sample data
+            try {
+              localStorage.removeItem('garment_os_onboarding_completed');
+            } catch {}
+            setIsOnboardingOpen(true);
+          }
         }
-        // Prompt user to fill in their Company & Employee details (do NOT auto-push sample data before onboarding/manual push)
-        try {
-          localStorage.removeItem('garment_os_onboarding_completed');
-        } catch {}
-        setIsOnboardingOpen(true);
       }
 
       // Also show setup popup if cloud account has not completed onboarding yet
