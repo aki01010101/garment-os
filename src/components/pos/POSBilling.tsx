@@ -1474,8 +1474,10 @@ export const POSBilling: React.FC = () => {
         </div>
       )}
 
-      {/* 2. CUSTOMER DETAILS & LOYALTY (Directly above search bar & below active company) */}
-      <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs">
+      {/* 2 & 3. CUSTOMER DETAILS & PRODUCT SEARCH BAR (Same line when no customer is selected) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+      {/* 2. CUSTOMER DETAILS & LOYALTY */}
+      <div className={`${selectedCustomer ? 'lg:col-span-12' : 'lg:col-span-5'} bg-white p-3 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-center`}>
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Customer Attachment Zone */}
           <div className="flex-1">
@@ -1968,7 +1970,7 @@ export const POSBilling: React.FC = () => {
                       setIsCustomerSearchOpen(true);
                     }}
                     placeholder="Attach Customer: Search by mobile number or name (or press F8)..."
-                    className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                    className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
                   />
 
                   {/* Customer Quick Search Dropdown */}
@@ -2020,7 +2022,7 @@ export const POSBilling: React.FC = () => {
 
                 <button
                   onClick={() => setIsNewCustomerModalOpen(true)}
-                  className="px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg flex items-center gap-1.5 border border-indigo-200 shrink-0 cursor-pointer"
+                  className="px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg flex items-center gap-1.5 border border-indigo-200 shrink-0 cursor-pointer"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
                   <span>+ New Customer</span>
@@ -2032,7 +2034,7 @@ export const POSBilling: React.FC = () => {
       </div>
 
       {/* 3. PRODUCT SEARCH & BARCODE SCANNER BAR */}
-      <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs relative">
+      <div className={`${selectedCustomer ? 'lg:col-span-12' : 'lg:col-span-7'} bg-white p-3 rounded-xl border border-slate-200 shadow-xs relative flex flex-col justify-center`}>
         <div className="flex items-center gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
@@ -2199,6 +2201,7 @@ export const POSBilling: React.FC = () => {
             </button>
           </div>
         )}
+      </div>
       </div>
 
       {/* 4. MAIN WORKSPACE: ADDED STOCK TABLE (LEFT 8 COLS) + CHECKOUT / TOTALS (RIGHT 4 COLS) */}
