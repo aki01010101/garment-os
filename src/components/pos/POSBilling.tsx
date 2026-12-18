@@ -1474,10 +1474,10 @@ export const POSBilling: React.FC = () => {
         </div>
       )}
 
-      {/* 2 & 3. CUSTOMER DETAILS & PRODUCT SEARCH BAR (Same line when no customer is selected) */}
+      {/* 2 & 3. CUSTOMER DETAILS, PRODUCT SEARCH & BILL/INVOICE NO. BAR */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
       {/* 2. CUSTOMER DETAILS & LOYALTY */}
-      <div className={`${selectedCustomer ? 'lg:col-span-12' : 'lg:col-span-5'} bg-white p-3 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-center`}>
+      <div className={`${selectedCustomer ? 'lg:col-span-12' : 'lg:col-span-4'} bg-white p-3 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-center`}>
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Customer Attachment Zone */}
           <div className="flex-1">
@@ -2034,7 +2034,7 @@ export const POSBilling: React.FC = () => {
       </div>
 
       {/* 3. PRODUCT SEARCH & BARCODE SCANNER BAR */}
-      <div className={`${selectedCustomer ? 'lg:col-span-12' : 'lg:col-span-7'} bg-white p-3 rounded-xl border border-slate-200 shadow-xs relative flex flex-col justify-center`}>
+      <div className={`${selectedCustomer ? 'lg:col-span-9' : 'lg:col-span-5'} bg-white p-3 rounded-xl border border-slate-200 shadow-xs relative flex flex-col justify-center`}>
         <div className="flex items-center gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
@@ -2198,6 +2198,67 @@ export const POSBilling: React.FC = () => {
               <span className="text-[10px] font-mono bg-white border border-indigo-200 text-indigo-700 px-1.5 py-0.5 rounded font-bold">
                 Enter / F7
               </span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* 3B. EDITABLE BILL / INVOICE NO. (Right of search line) */}
+      <div className="lg:col-span-3 bg-white p-3 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between gap-2 text-xs">
+        <span className="font-semibold text-slate-600 shrink-0">Bill / Inv No:</span>
+        {isEditingInvoiceNo ? (
+          <div className="flex items-center gap-1 flex-1 justify-end min-w-0">
+            <input
+              type="text"
+              value={customInvoiceNumber}
+              onChange={(e) => setCustomInvoiceNumber(e.target.value)}
+              placeholder={`${activeCompany.invoicePrefix}${activeCompany.currentInvoiceNumber}`}
+              autoFocus
+              className="w-full min-w-[80px] max-w-[130px] px-2 py-1.5 text-xs font-mono font-bold bg-slate-50 border border-indigo-400 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-900"
+            />
+            <button
+              type="button"
+              onClick={() => setIsEditingInvoiceNo(false)}
+              className="px-2 py-1.5 text-[11px] font-bold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 cursor-pointer shrink-0"
+            >
+              Done
+            </button>
+            {customInvoiceNumber && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCustomInvoiceNumber('');
+                  setIsEditingInvoiceNo(false);
+                }}
+                className="px-1.5 py-1.5 text-[11px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer shrink-0"
+                title="Reset to auto-generated bill number"
+              >
+                Reset
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="font-mono font-extrabold text-slate-900 truncate">
+              {customInvoiceNumber.trim() || `${activeCompany.invoicePrefix}${activeCompany.currentInvoiceNumber}`}
+            </span>
+            {customInvoiceNumber.trim() && (
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
+                Manual
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                if (!customInvoiceNumber) {
+                  setCustomInvoiceNumber(`${activeCompany.invoicePrefix}${activeCompany.currentInvoiceNumber}`);
+                }
+                setIsEditingInvoiceNo(true);
+              }}
+              className="p-1.5 text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer shrink-0"
+              title="Manually edit Invoice / Bill No."
+            >
+              <PenTool className="w-3.5 h-3.5" />
             </button>
           </div>
         )}
@@ -3428,69 +3489,6 @@ export const POSBilling: React.FC = () => {
                 )}
               </div>
             )}
-
-            {/* Editable Invoice / Bill Number */}
-            <div className="pt-2 border-t border-slate-100">
-              <div className="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
-                <span className="font-semibold text-slate-600 shrink-0">Bill / Invoice No:</span>
-                {isEditingInvoiceNo ? (
-                  <div className="flex items-center gap-1.5 flex-1 justify-end">
-                    <input
-                      type="text"
-                      value={customInvoiceNumber}
-                      onChange={(e) => setCustomInvoiceNumber(e.target.value)}
-                      placeholder={`${activeCompany.invoicePrefix}${activeCompany.currentInvoiceNumber}`}
-                      autoFocus
-                      className="w-32 px-2 py-0.5 text-xs font-mono font-bold bg-white border border-indigo-400 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-900"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setIsEditingInvoiceNo(false)}
-                      className="px-2 py-0.5 text-[10px] font-bold bg-indigo-600 text-white rounded hover:bg-indigo-700 cursor-pointer"
-                    >
-                      Done
-                    </button>
-                    {customInvoiceNumber && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCustomInvoiceNumber('');
-                          setIsEditingInvoiceNo(false);
-                        }}
-                        className="px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer"
-                        title="Reset to auto-generated bill number"
-                      >
-                        Reset
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-mono font-extrabold text-slate-900">
-                      {customInvoiceNumber.trim() || `${activeCompany.invoicePrefix}${activeCompany.currentInvoiceNumber}`}
-                    </span>
-                    {customInvoiceNumber.trim() && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-200">
-                        Manual
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!customInvoiceNumber) {
-                          setCustomInvoiceNumber(`${activeCompany.invoicePrefix}${activeCompany.currentInvoiceNumber}`);
-                        }
-                        setIsEditingInvoiceNo(true);
-                      }}
-                      className="p-1 text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded transition-colors cursor-pointer"
-                      title="Manually edit Invoice / Bill No."
-                    >
-                      <PenTool className="w-3 h-3" />
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
 
             {/* Payment Mode Selector */}
             <div className="pt-2 border-t border-slate-100">
