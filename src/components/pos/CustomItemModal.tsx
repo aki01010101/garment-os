@@ -52,7 +52,7 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
   const [quantity, setQuantity] = useState<number>(1);
   const [category, setCategory] = useState<ClothingCategory>('Accessories');
   const [size, setSize] = useState<ClothingSize>('Free Size');
-  const [saveToCatalog, setSaveToCatalog] = useState(false);
+  const [saveToCatalog, setSaveToCatalog] = useState(true);
   const [showMoreOptions, setShowMoreOptions] = useState(true);
 
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -65,7 +65,7 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
       setQuantity(1);
       setCategory('Accessories');
       setSize('Free Size');
-      setSaveToCatalog(false);
+      setSaveToCatalog(true);
       setShowMoreOptions(true);
 
       // Focus management: if initialName is provided, focus price; otherwise focus name
