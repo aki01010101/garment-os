@@ -113,6 +113,41 @@ export const CustomerCRM: React.FC = () => {
 
   // Loyalty Config Modal
   const [isLoyaltyConfigOpen, setIsLoyaltyConfigOpen] = useState(false);
+
+  // Inline Rename / Change Mobile No. state
+  const [isEditingCustomerInfo, setIsEditingCustomerInfo] = useState(false);
+  const [editCustomerName, setEditCustomerName] = useState('');
+  const [editCustomerPhone, setEditCustomerPhone] = useState('');
+  const [editCustomerError, setEditCustomerError] = useState<string | null>(null);
+
+  const startEditingCustomerInfo = (cust: Customer) => {
+    setEditCustomerName(cust.name || '');
+    setEditCustomerPhone((cust.phone || '').replace(/\D/g, '').slice(0, 10));
+    setEditCustomerError(null);
+    setIsEditingCustomerInfo(true);
+  };
+
+  const handleSaveCustomerInfo = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedCustomer) return;
+    const trimmedName = editCustomerName.trim();
+    const cleanPhone = editCustomerPhone.replace(/\D/g, '').slice(0, 10);
+    if (!trimmedName) {
+      setEditCustomerError('Customer name cannot be empty.');
+      return;
+    }
+    if (cleanPhone.length !== 10) {
+      setEditCustomerError('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    updateCustomer({
+      ...selectedCustomer,
+      name: trimmedName,
+      phone: cleanPhone,
+    });
+    setIsEditingCustomerInfo(false);
+    setEditCustomerError(null);
+  };
   const [configForm, setConfigForm] = useState(loyaltyConfig);
 
   // Stamp Adjustment Modal
@@ -637,48 +672,118 @@ export const CustomerCRM: React.FC = () => {
               </button>
 
               {/* Profile Card Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    {/* Clickable Customer Name: triggers past purchases modal */}
-                    <button
-                      type="button"
-                      onClick={() => openPurchasesModal(selectedCustomer)}
-                      className="text-lg font-bold text-slate-900 hover:text-indigo-600 hover:underline flex items-center gap-1.5 transition-colors text-left"
-                      title="Click customer name to open full purchase history"
-                    >
-                      <span>{selectedCustomer.name}</span>
-                      <History className="w-4 h-4 text-slate-400 hover:text-indigo-600" />
-                    </button>
+              <div className="flex flex-col gap-3.5 pb-4 border-b border-slate-100">
+                <div className="space-y-1.5 min-w-0">
+                  {isEditingCustomerInfo ? (
+                    <form onSubmit={handleSaveCustomerInfo} className="p-3 bg-indigo-50/70 border border-indigo-200 rounded-xl space-y-2.5">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                        <div className="flex-1 min-w-0">
+                          <label className="block text-[10px] font-bold text-slate-600 uppercase mb-1">
+                            Customer Name *
+                          </label>
+                          <input
+                            type="text"
+                            value={editCustomerName}
+                            onChange={(e) => setEditCustomerName(e.target.value)}
+                            placeholder="Customer Name"
+                            autoFocus
+                            className="w-full px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900"
+                          />
+                        </div>
+                        <div className="w-full sm:w-44">
+                          <label className="block text-[10px] font-bold text-slate-600 uppercase mb-1">
+                            Mobile Number (10 Digits) *
+                          </label>
+                          <input
+                            type="tel"
+                            inputMode="numeric"
+                            maxLength={10}
+                            value={editCustomerPhone}
+                            onChange={(e) =>
+                              setEditCustomerPhone(e.target.value.replace(/\D/g, '').slice(0, 10))
+                            }
+                            placeholder="9876543210"
+                            className="w-full px-3 py-1.5 text-xs font-mono font-semibold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900"
+                          />
+                        </div>
+                        <div className="flex items-center gap-1.5 sm:pt-4">
+                          <button
+                            type="submit"
+                            className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg flex items-center gap-1 cursor-pointer"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Save</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsEditingCustomerInfo(false);
+                              setEditCustomerError(null);
+                            }}
+                            className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold rounded-lg border border-slate-200 cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                      {editCustomerError && (
+                        <p className="text-[11px] font-semibold text-rose-600">{editCustomerError}</p>
+                      )}
+                    </form>
+                  ) : (
+                    <>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        {/* Clickable Customer Name: triggers past purchases modal */}
+                        <button
+                          type="button"
+                          onClick={() => openPurchasesModal(selectedCustomer)}
+                          className="text-lg font-bold text-slate-900 hover:text-indigo-600 hover:underline flex items-center gap-1.5 transition-colors text-left cursor-pointer"
+                          title="Click customer name to open full purchase history"
+                        >
+                          <span>{selectedCustomer.name}</span>
+                          <History className="w-4 h-4 text-slate-400 hover:text-indigo-600" />
+                        </button>
 
-                    {selectedMetrics.isVip ? (
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950 flex items-center gap-1 shadow-2xs ring-1 ring-amber-300">
-                        <Crown className="w-3.5 h-3.5 fill-current" />
-                        <span>👑 VIP Client (₹5k+ Monthly)</span>
-                      </span>
-                    ) : (
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
-                        Regular Member
-                      </span>
-                    )}
-                  </div>
+                        {selectedMetrics.isVip ? (
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950 inline-flex items-center gap-1 shadow-2xs ring-1 ring-amber-300 whitespace-nowrap">
+                            <Crown className="w-3.5 h-3.5 fill-current shrink-0" />
+                            <span>VIP Client (₹5k+ Monthly)</span>
+                          </span>
+                        ) : (
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+                            Regular Member
+                          </span>
+                        )}
 
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-mono">
-                    <span className="flex items-center gap-1 font-sans">
-                      <Phone className="w-3.5 h-3.5 text-slate-400" />
-                      +91 {selectedCustomer.phone}
-                    </span>
-                    {selectedCustomer.email && (
-                      <>
+                        <button
+                          type="button"
+                          onClick={() => startEditingCustomerInfo(selectedCustomer)}
+                          className="px-2 py-0.5 text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-md inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                          title="Rename customer or change mobile number"
+                        >
+                          <Edit2 className="w-3 h-3" />
+                          <span>Edit Name / Mobile</span>
+                        </button>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 font-mono">
+                        <span className="flex items-center gap-1 font-sans">
+                          <Phone className="w-3.5 h-3.5 text-slate-400" />
+                          +91 {selectedCustomer.phone}
+                        </span>
+                        {selectedCustomer.email && (
+                          <>
+                            <span>·</span>
+                            <span className="font-sans">{selectedCustomer.email}</span>
+                          </>
+                        )}
                         <span>·</span>
-                        <span className="font-sans">{selectedCustomer.email}</span>
-                      </>
-                    )}
-                    <span>·</span>
-                    <span className="font-sans text-slate-400">
-                      Member since {new Date(selectedCustomer.createdAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
-                    </span>
-                  </div>
+                        <span className="font-sans text-slate-400">
+                          Member since {new Date(selectedCustomer.createdAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
+                        </span>
+                      </div>
+                    </>
+                  )}
 
                   {selectedCustomer.notes && (
                     <p className="text-[11px] text-slate-500 italic bg-amber-50/60 border border-amber-100 px-2.5 py-1 rounded-md mt-1.5 max-w-md">
@@ -687,7 +792,7 @@ export const CustomerCRM: React.FC = () => {
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => {
                       setProfileModalInitialTab('family');
