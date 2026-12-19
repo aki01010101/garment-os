@@ -1405,7 +1405,7 @@ export const DEFAULT_STAMP_CARD_CONFIG: import('../types').LoyaltyStampCardConfi
     'Stamp Validity: Minimum Purchase of ₹1000',
     'Bring a friend & get a stamp if they shop above ₹1000',
     'Card must be presented at time of purchase to receive points',
-    'Get a small gift on completing 5th purchase and Shirt/Top on completing 10th purchase',
+    'Get a small gift on completing 5th purchase and Free Gift on completing 10th purchase',
     'For inquiries or concerns please call +91-9416109928',
   ],
 };

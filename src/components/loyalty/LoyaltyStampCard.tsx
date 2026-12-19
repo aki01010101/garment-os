@@ -452,7 +452,11 @@ export const LoyaltyStampCard: React.FC<LoyaltyStampCardProps> = ({
                   <Sparkles className="w-3 h-3 text-amber-500" />
                   <span>10th Visit Reward:</span>
                 </div>
-                <div className="text-[9.5px] mt-0.5">{config.milestone10GiftText}</div>
+                <div className="text-[9.5px] mt-0.5">
+                  {(config.milestone10GiftText || '')
+                    .replace(/Free Shirt\s*\/\s*Top/gi, 'Free Gift')
+                    .replace(/\bShirt\s*\/\s*Top\b/gi, 'Free Gift')}
+                </div>
                 <div className="text-[8.5px] mt-0.5 font-bold">
                   {has10thGift ? '🎉 READY TO CLAIM!' : `${Math.max(0, 10 - currentStamps)} visits left`}
                 </div>
@@ -486,7 +490,11 @@ export const LoyaltyStampCard: React.FC<LoyaltyStampCardProps> = ({
                 {config.termsAndConditions.map((term, idx) => (
                   <li key={idx} className="flex items-start gap-1.5">
                     <span className="text-blue-600 font-bold">•</span>
-                    <span>{term}</span>
+                    <span>
+                      {term
+                        .replace(/Free Shirt\s*\/\s*Top/gi, 'Free Gift')
+                        .replace(/\bShirt\s*\/\s*Top\b/gi, 'Free Gift')}
+                    </span>
                   </li>
                 ))}
               </ul>
