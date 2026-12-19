@@ -124,7 +124,7 @@ export function clearSupabaseCredentials(): void {
     localStorage.removeItem(SUPABASE_STORAGE_KEYS.URL);
     localStorage.removeItem(SUPABASE_STORAGE_KEYS.ANON_KEY);
     localStorage.removeItem(SUPABASE_STORAGE_KEYS.LAST_SYNC);
-  } catch {}
+  } catch { }
   cachedClient = null;
   lastKnownUrl = '';
   lastKnownKey = '';
@@ -1411,7 +1411,7 @@ export async function pushAllToSupabase(payload: {
     if (payload.users && payload.users.length > 0) {
       try {
         await safeUpsert('staff_users', payload.users.map((u) => mapStaffUserToDb(u, userId)), userId);
-      } catch {}
+      } catch { }
       const settingKey = userId ? `user_${userId}_staff_users` : 'staff_users';
       await safeUpsert('app_settings', {
         key: settingKey,
@@ -1437,7 +1437,7 @@ export async function pushAllToSupabase(payload: {
           })),
           userId
         );
-      } catch {}
+      } catch { }
       const settingKey = userId ? `user_${userId}_coupons` : 'coupons';
       await safeUpsert('app_settings', {
         key: settingKey,
@@ -1564,7 +1564,7 @@ export async function pushAllToSupabase(payload: {
     if (payload.commissionConfigs && payload.commissionConfigs.length > 0) {
       try {
         await safeUpsert('associate_commissions', payload.commissionConfigs.map((c) => mapCommissionConfigToDb(c, userId)), userId);
-      } catch {}
+      } catch { }
       const settingKey = userId ? `user_${userId}_commission_configs` : 'commission_configs';
       await safeUpsert('app_settings', {
         key: settingKey,
@@ -1578,7 +1578,7 @@ export async function pushAllToSupabase(payload: {
     if (payload.campaignTemplates && payload.campaignTemplates.length > 0) {
       try {
         await safeUpsert('campaign_templates', payload.campaignTemplates.map((t) => mapCampaignTemplateToDb(t, userId)), userId);
-      } catch {}
+      } catch { }
       const settingKey = userId ? `user_${userId}_campaign_templates` : 'campaign_templates';
       await safeUpsert('app_settings', {
         key: settingKey,
@@ -1599,7 +1599,7 @@ export async function pushAllToSupabase(payload: {
     const now = new Date().toISOString();
     try {
       localStorage.setItem(SUPABASE_STORAGE_KEYS.LAST_SYNC, now);
-    } catch {}
+    } catch { }
 
     return {
       success: true,
@@ -1723,8 +1723,8 @@ export async function pullAllFromSupabase(): Promise<{
 
     const hasUserScopedCompanies = Boolean(
       userId &&
-        companiesRes.data &&
-        companiesRes.data.some((r: any) => r.user_id === userId || (r.id && typeof r.id === 'string' && r.id.startsWith(userId + '_')))
+      companiesRes.data &&
+      companiesRes.data.some((r: any) => r.user_id === userId || (r.id && typeof r.id === 'string' && r.id.startsWith(userId + '_')))
     );
 
     // Parse Customer Display Settings (try dedicated customer_display_settings table first)
@@ -1753,15 +1753,15 @@ export async function pullAllFromSupabase(): Promise<{
     if (settingsRes.data && settingsRes.data.length > 0) {
       const userSettings = userId
         ? settingsRes.data.filter(
-            (r: any) => r.user_id === userId || (r.key && typeof r.key === 'string' && r.key.startsWith(`user_${userId}_`))
-          )
+          (r: any) => r.user_id === userId || (r.key && typeof r.key === 'string' && r.key.startsWith(`user_${userId}_`))
+        )
         : [];
       hasUserSettings = userSettings.length > 0;
       const unclaimedSettings = userId
         ? []
         : settingsRes.data.filter(
-            (r: any) => !r.user_id && !(r.key && typeof r.key === 'string' && r.key.startsWith('user_'))
-          );
+          (r: any) => !r.user_id && !(r.key && typeof r.key === 'string' && r.key.startsWith('user_'))
+        );
       const mergedList = [...unclaimedSettings, ...userSettings];
 
       mergedList.forEach((row: any) => {
@@ -1836,13 +1836,13 @@ export async function pullAllFromSupabase(): Promise<{
 
     const hasAnyCloudData = Boolean(
       filteredCompanies.length > 0 ||
-        filteredProducts.length > 0 ||
-        filteredCustomers.length > 0 ||
-        filteredSales.length > 0 ||
-        filteredVendors.length > 0 ||
-        filteredDayRegs.length > 0 ||
-        (resolvedUsers && resolvedUsers.length > 0) ||
-        hasUserSettings
+      filteredProducts.length > 0 ||
+      filteredCustomers.length > 0 ||
+      filteredSales.length > 0 ||
+      filteredVendors.length > 0 ||
+      filteredDayRegs.length > 0 ||
+      (resolvedUsers && resolvedUsers.length > 0) ||
+      hasUserSettings
     );
 
     const result = {
@@ -1891,7 +1891,7 @@ export async function pullAllFromSupabase(): Promise<{
     const now = new Date().toISOString();
     try {
       localStorage.setItem(SUPABASE_STORAGE_KEYS.LAST_SYNC, now);
-    } catch {}
+    } catch { }
 
     return {
       success: true,
@@ -2304,7 +2304,19 @@ export async function fetchStorePortalConfig(storeUserId?: string): Promise<Stor
   if (!supabase) return DEFAULT_STORE_PORTAL_CONFIG;
 
   try {
-    const uid = storeUserId || (await getCloudUser())?.id;
+    let uid = storeUserId || (await getCloudUser())?.id;
+    if (!uid) {
+      // Fallback: if /store is opened without ?store=, resolve the most recently configured portal's user_id
+      const { data: latestPortal } = await supabase
+        .from('app_settings')
+        .select('user_id, value')
+        .like('key', 'user_%_store_portal_config')
+        .order('updated_at', { ascending: false })
+        .limit(1);
+      if (latestPortal && latestPortal.length > 0 && latestPortal[0].user_id) {
+        uid = latestPortal[0].user_id;
+      }
+    }
     if (!uid) return DEFAULT_STORE_PORTAL_CONFIG;
 
     // 1. Try dedicated store_portal_configs table
@@ -2325,7 +2337,7 @@ export async function fetchStorePortalConfig(storeUserId?: string): Promise<Stor
       .eq('key', settingKey)
       .limit(1);
     if (settingRows && settingRows.length > 0 && settingRows[0]?.value) {
-      return { ...DEFAULT_STORE_PORTAL_CONFIG, ...settingRows[0].value };
+      return { ...DEFAULT_STORE_PORTAL_CONFIG, ...settingRows[0].value, userId: uid };
     }
 
     // 3. Fallback to companies table so brand name, logo, phone, address auto-populate
@@ -2502,7 +2514,7 @@ export async function fetchCustomerRequirements(
     if (!error && data) {
       return data.map(mapRequirementFromDb);
     }
-  } catch {}
+  } catch { }
 
   // Fallback to app_settings
   try {
@@ -2536,7 +2548,7 @@ export async function updateCustomerRequirementStatus(
       .update({ status })
       .eq('id', id);
     if (!error) return true;
-  } catch {}
+  } catch { }
 
   try {
     const settingKey = uid ? `user_${uid}_customer_requirements` : 'customer_requirements';
@@ -2556,6 +2568,53 @@ export async function updateCustomerRequirementStatus(
     return !error;
   } catch {
     return false;
+  }
+}
+
+export async function registerCustomerForPortal(
+  payload: { name: string; phone: string; email?: string; birthday?: string },
+  storeUserId?: string
+): Promise<{ success: boolean; customer?: Customer; error?: string }> {
+  const supabase = getSupabase();
+  if (!supabase) return { success: false, error: 'Cloud database not connected.' };
+
+  const cleanPhone = payload.phone.replace(/\D/g, '').slice(-10);
+  const cleanName = payload.name.trim();
+  if (!cleanName) return { success: false, error: 'Please enter your full name.' };
+  if (cleanPhone.length !== 10) return { success: false, error: 'Please enter a valid 10-digit mobile number.' };
+
+  const uid = storeUserId || (await getCloudUser())?.id;
+  if (!uid) return { success: false, error: 'Store link missing. Please open using your store QR/link.' };
+
+  try {
+    // Check if customer already exists for this store
+    const { customer: existing } = await lookupCustomerForPortal(cleanPhone, uid);
+    if (existing) {
+      return { success: true, customer: existing };
+    }
+
+    const newCustomer: Customer = {
+      id: `cust_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      name: cleanName,
+      phone: cleanPhone,
+      email: payload.email?.trim() || undefined,
+      loyaltyPoints: 0,
+      totalSpend: 0,
+      totalVisits: 0,
+      createdAt: new Date().toISOString(),
+      loyaltyStamps: 0,
+      stampCardCyclesCompleted: 0,
+      lifetimeStamps: 0,
+      profile: payload.birthday ? { birthday: payload.birthday } : undefined,
+    };
+
+    const res = await safeUpsert('customers', mapCustomerToDb(newCustomer, uid), uid);
+    if (!res.success) {
+      return { success: false, error: res.error || 'Could not create customer account.' };
+    }
+    return { success: true, customer: newCustomer };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Registration failed.' };
   }
 }
 
@@ -2641,7 +2700,7 @@ export async function sendStoreNotification(
       created_at: notification.createdAt,
     });
     if (!error) savedToTable = true;
-  } catch {}
+  } catch { }
 
   try {
     const settingKey = uid ? `user_${uid}_store_notifications` : 'store_notifications';
@@ -2712,7 +2771,7 @@ export async function fetchStoreNotifications(
       }));
       return filterForCustomer(mapped);
     }
-  } catch {}
+  } catch { }
 
   try {
     const settingKey = `user_${uid}_store_notifications`;
@@ -2750,7 +2809,7 @@ export async function savePushSubscription(
       created_at: new Date().toISOString(),
     });
     if (!error) return true;
-  } catch {}
+  } catch { }
 
   try {
     const settingKey = uid ? `user_${uid}_push_subscriptions` : 'push_subscriptions';
@@ -2787,7 +2846,7 @@ export async function fetchPushSubscriptionsCount(storeUserId?: string): Promise
     if (uid) query = query.eq('user_id', uid);
     const { data, error } = await query;
     if (!error && data) return data.length;
-  } catch {}
+  } catch { }
 
   try {
     const settingKey = uid ? `user_${uid}_push_subscriptions` : 'push_subscriptions';

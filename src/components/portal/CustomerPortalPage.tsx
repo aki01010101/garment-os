@@ -47,6 +47,7 @@ import {
   fetchStorePortalConfig,
   getSupabase,
   lookupCustomerForPortal,
+  registerCustomerForPortal,
   savePushSubscription,
   submitCustomerRequirement,
 } from '../../services/supabase';
@@ -104,7 +105,8 @@ export const CustomerPortalPage: React.FC = () => {
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [portalQrDataUrl, setPortalQrDataUrl] = useState<string>('');
 
-  // Customer Sign-In & Check-In Card
+  // Customer Sign-In / Sign-Up & Check-In Card
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [loginPhone, setLoginPhone] = useState<string>(() => {
     try {
       return localStorage.getItem(PORTAL_CUSTOMER_PHONE_KEY) || '';
@@ -112,6 +114,9 @@ export const CustomerPortalPage: React.FC = () => {
       return '';
     }
   });
+  const [signupName, setSignupName] = useState('');
+  const [signupPhone, setSignupPhone] = useState('');
+  const [signupEmail, setSignupEmail] = useState('');
   const [signedInCustomer, setSignedInCustomer] = useState<Customer | null>(null);
   const [loyaltyConfig, setLoyaltyConfig] = useState<LoyaltyConfig | undefined>(undefined);
   const [isSigningIn, setIsSigningIn] = useState(false);
@@ -171,12 +176,12 @@ export const CustomerPortalPage: React.FC = () => {
     };
   }, [storeUserId]);
 
-  // Auto sign-in if phone saved in localStorage
+  // Auto sign-in if phone saved in localStorage once portalConfig resolves store userId
   useEffect(() => {
-    if (loginPhone && loginPhone.length === 10 && !signedInCustomer) {
+    if (loginPhone && loginPhone.length === 10 && !signedInCustomer && (storeUserId || portalConfig.userId)) {
       handleCustomerSignIn(loginPhone, true);
     }
-  }, []);
+  }, [storeUserId, portalConfig.userId]);
 
   // PWA Install Event Listener
   useEffect(() => {
@@ -352,10 +357,11 @@ export const CustomerPortalPage: React.FC = () => {
       return;
     }
 
+    const targetUid = storeUserId || portalConfig.userId;
     setIsSigningIn(true);
     setSignInError(null);
     try {
-      const { customer, loyaltyConfig: lCfg } = await lookupCustomerForPortal(cleanPhone, storeUserId);
+      const { customer, loyaltyConfig: lCfg } = await lookupCustomerForPortal(cleanPhone, targetUid);
       if (customer) {
         setSignedInCustomer(customer);
         if (lCfg) setLoyaltyConfig(lCfg);
@@ -365,20 +371,62 @@ export const CustomerPortalPage: React.FC = () => {
           localStorage.setItem(PORTAL_CUSTOMER_PHONE_KEY, cleanPhone);
         } catch {}
         const [reqs, dash] = await Promise.all([
-          fetchCustomerRequirements(storeUserId, cleanPhone),
-          fetchCustomerPortalDashboardData(customer, storeUserId),
+          fetchCustomerRequirements(targetUid, cleanPhone),
+          fetchCustomerPortalDashboardData(customer, targetUid),
         ]);
         setCustomerRequirements(reqs);
         setDashboardData(dash);
       } else {
         if (!silent) {
           setSignInError(
-            'No check-in card found for this mobile number yet. Visit our store or submit a requirement below to get started!'
+            'No account found for this mobile number yet. Tap "Sign Up" to create your Loyalty & Check-in Card!'
           );
+          setSignupPhone(cleanPhone);
         }
       }
     } catch {
       if (!silent) setSignInError('Unable to check your card right now. Please try again.');
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleCustomerSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const targetUid = storeUserId || portalConfig.userId;
+    const cleanPhone = signupPhone.replace(/\D/g, '').slice(0, 10);
+    if (!signupName.trim()) {
+      setSignInError('Please enter your full name.');
+      return;
+    }
+    if (cleanPhone.length !== 10) {
+      setSignInError('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    setIsSigningIn(true);
+    setSignInError(null);
+    try {
+      const res = await registerCustomerForPortal(
+        { name: signupName.trim(), phone: cleanPhone, email: signupEmail.trim() || undefined },
+        targetUid
+      );
+      if (res.success && res.customer) {
+        setSignedInCustomer(res.customer);
+        setLoginPhone(cleanPhone);
+        setReqName(res.customer.name);
+        setReqPhone(cleanPhone);
+        try {
+          localStorage.setItem(PORTAL_CUSTOMER_PHONE_KEY, cleanPhone);
+        } catch {}
+        const [reqs, dash] = await Promise.all([
+          fetchCustomerRequirements(targetUid, cleanPhone),
+          fetchCustomerPortalDashboardData(res.customer, targetUid),
+        ]);
+        setCustomerRequirements(reqs);
+        setDashboardData(dash);
+      } else {
+        setSignInError(res.error || 'Unable to sign up right now.');
+      }
     } finally {
       setIsSigningIn(false);
     }
@@ -592,6 +640,22 @@ export const CustomerPortalPage: React.FC = () => {
               <QrCode className="w-3.5 h-3.5" style={{ color: activeTheme.accentColor }} />
               <span>Show Page QR</span>
             </button>
+            {!signedInCustomer && (
+              <button
+                type="button"
+                onClick={() =>
+                  document.getElementById('customer-auth-card')?.scrollIntoView({ behavior: 'smooth' })
+                }
+                className={`px-3.5 py-2 text-xs font-bold ${btnRadius} flex items-center gap-1.5 cursor-pointer transition-colors border ${
+                  isDark
+                    ? 'bg-white/10 hover:bg-white/20 text-white border-white/15'
+                    : 'bg-white/80 hover:bg-white text-slate-900 border-slate-300'
+                }`}
+              >
+                <LogIn className="w-3.5 h-3.5" style={{ color: activeTheme.accentColor }} />
+                <span>Sign In / Sign Up</span>
+              </button>
+            )}
           </div>
           {notifStatusMsg && (
             <p className="text-[11px] text-emerald-400 font-medium">{notifStatusMsg}</p>
@@ -685,7 +749,7 @@ export const CustomerPortalPage: React.FC = () => {
 
         {/* Customer Sign-In & Check-In Card Section */}
         {(portalConfig.showCheckInCard ?? true) && (
-        <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-4">
+        <section id="customer-auth-card" className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Award className="w-4 h-4 text-amber-400" />
@@ -706,46 +770,139 @@ export const CustomerPortalPage: React.FC = () => {
           </div>
 
           {!signedInCustomer ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleCustomerSignIn();
-              }}
-              className="space-y-3"
-            >
-              <p className="text-xs text-slate-300">
-                Sign in with your registered 10-digit mobile number to view your{' '}
-                <strong className="text-amber-300">Fantasy Check-in Card</strong>, stamp history, and reward gifts.
-              </p>
-              <div className="flex items-center gap-2">
-                <input
-                  type="tel"
-                  inputMode="numeric"
-                  maxLength={10}
-                  value={loginPhone}
-                  onChange={(e) => setLoginPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                  placeholder="Enter 10-digit mobile no."
-                  className="flex-1 px-3.5 py-2.5 text-sm font-mono bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
+            <div className="space-y-3">
+              {/* Sign In / Sign Up Tabs */}
+              <div className="grid grid-cols-2 gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-white/10 text-xs">
                 <button
-                  type="submit"
-                  disabled={isSigningIn}
-                  className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer shrink-0"
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('signin');
+                    setSignInError(null);
+                  }}
+                  className={`py-2 rounded-lg font-bold transition-colors cursor-pointer ${
+                    authMode === 'signin'
+                      ? 'bg-indigo-600 text-white shadow'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
                 >
-                  {isSigningIn ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <LogIn className="w-4 h-4" />
-                  )}
-                  <span>Sign In</span>
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('signup');
+                    setSignInError(null);
+                  }}
+                  className={`py-2 rounded-lg font-bold transition-colors cursor-pointer ${
+                    authMode === 'signup'
+                      ? 'bg-indigo-600 text-white shadow'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  Sign Up (New)
                 </button>
               </div>
-              {signInError && (
-                <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-400/20 rounded-lg p-2.5">
-                  {signInError}
-                </p>
+
+              {authMode === 'signin' ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleCustomerSignIn();
+                  }}
+                  className="space-y-3"
+                >
+                  <p className="text-xs text-slate-300">
+                    Sign in with your 10-digit mobile number to view your{' '}
+                    <strong className="text-amber-300">Fantasy Check-in Card</strong>, previous bills, credit notes, and rewards.
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      value={loginPhone}
+                      onChange={(e) => setLoginPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                      placeholder="Enter 10-digit mobile no."
+                      className="flex-1 px-3.5 py-2.5 text-sm font-mono bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                    <button
+                      type="submit"
+                      disabled={isSigningIn}
+                      className={`px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 text-white text-xs font-bold ${btnRadius} flex items-center gap-1.5 cursor-pointer shrink-0`}
+                    >
+                      {isSigningIn ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <LogIn className="w-4 h-4" />
+                      )}
+                      <span>Sign In</span>
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <form onSubmit={handleCustomerSignUp} className="space-y-2.5 text-xs">
+                  <p className="text-slate-300">
+                    Join our Loyalty Club to get your digital{' '}
+                    <strong className="text-amber-300">Fantasy Check-in Card</strong> and track bills & offers!
+                  </p>
+                  <input
+                    type="text"
+                    required
+                    value={signupName}
+                    onChange={(e) => setSignupName(e.target.value)}
+                    placeholder="Your Full Name *"
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    required
+                    value={signupPhone}
+                    onChange={(e) => setSignupPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                    placeholder="10-Digit Mobile Number *"
+                    className="w-full px-3.5 py-2.5 font-mono bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <input
+                    type="email"
+                    value={signupEmail}
+                    onChange={(e) => setSignupEmail(e.target.value)}
+                    placeholder="Email (optional)"
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isSigningIn}
+                    className={`w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 text-white text-xs font-bold ${btnRadius} flex items-center justify-center gap-1.5 cursor-pointer`}
+                  >
+                    {isSigningIn ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <LogIn className="w-4 h-4" />
+                    )}
+                    <span>Create My Check-in Card</span>
+                  </button>
+                </form>
               )}
-            </form>
+
+              {signInError && (
+                <div className="text-xs text-amber-300 bg-amber-500/10 border border-amber-400/20 rounded-lg p-2.5 space-y-1.5">
+                  <p>{signInError}</p>
+                  {authMode === 'signin' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode('signup');
+                        setSignInError(null);
+                      }}
+                      className="text-amber-200 underline font-bold cursor-pointer"
+                    >
+                      Switch to Sign Up →
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           ) : (
             <div className="space-y-4">
               {/* Customer Profile Summary */}
