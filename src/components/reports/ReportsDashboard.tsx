@@ -16,6 +16,7 @@ import {
   Award,
 } from 'lucide-react';
 import { AssociateCommissionReport } from './AssociateCommissionReport';
+import { CustomerRequirementsInbox } from '../crm/CustomerRequirementsInbox';
 import {
   ResponsiveContainer,
   LineChart,
@@ -834,6 +835,9 @@ export const ReportsDashboard: React.FC = () => {
       </div>
       </>
       )}
+
+      {/* Customer App Submitted Requirements Live on Dashboard */}
+      <CustomerRequirementsInbox />
     </div>
   );
 };

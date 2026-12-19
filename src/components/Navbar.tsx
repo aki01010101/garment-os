@@ -1,7 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { GarmentOsLogo } from './common/GarmentOsLogo';
 import { OfflineSyncIndicator } from './common/OfflineSyncIndicator';
+import { CustomerRequirement } from '../types';
+import {
+  fetchCustomerRequirements,
+  getSupabase,
+  updateCustomerRequirementStatus,
+} from '../services/supabase';
 import {
   RotateCcw,
   HelpCircle,
@@ -12,6 +18,10 @@ import {
   PanelLeftOpen,
   Sparkles,
   Cloud,
+  ClipboardList,
+  Phone,
+  MessageCircle,
+  Check,
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -45,6 +55,37 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const [isCompanyDropdownOpen, setIsCompanyDropdownOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isReqMenuOpen, setIsReqMenuOpen] = useState(false);
+  const [pendingReqs, setPendingReqs] = useState<CustomerRequirement[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadReqs = async () => {
+      const list = await fetchCustomerRequirements(cloudUser?.id);
+      if (mounted) {
+        setPendingReqs(list.filter((r) => r.status === 'pending'));
+      }
+    };
+    loadReqs();
+    const timer = setInterval(loadReqs, 25000);
+    const supabase = getSupabase();
+    const channel = supabase
+      ? supabase
+          .channel('navbar_customer_reqs')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'customer_requirements' },
+            loadReqs
+          )
+          .subscribe()
+      : null;
+
+    return () => {
+      mounted = false;
+      clearInterval(timer);
+      if (channel && supabase) supabase.removeChannel(channel);
+    };
+  }, [cloudUser?.id]);
 
   const handleReset = () => {
     if (
@@ -235,6 +276,95 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <span>Lock &amp; Switch Staff</span>
                   </button>
                 </div>
+              </div>
+            )}
+          </div>
+
+          {/* Live Customer Requirements Inbox Bell */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setIsReqMenuOpen((p) => !p)}
+              title="Customer Requirements submitted from Customer App"
+              className="relative min-h-[36px] px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5 cursor-pointer"
+            >
+              <ClipboardList className="w-3.5 h-3.5 text-indigo-600" />
+              <span className="hidden md:inline">Requests</span>
+              {pendingReqs.length > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">
+                  {pendingReqs.length}
+                </span>
+              )}
+            </button>
+
+            {isReqMenuOpen && (
+              <div className="absolute right-0 mt-1.5 w-80 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden">
+                <div className="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
+                  <span className="font-extrabold text-slate-900">
+                    Pending Customer Requests ({pendingReqs.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsReqMenuOpen(false);
+                      onTabChange('crm');
+                    }}
+                    className="text-indigo-600 hover:underline font-bold cursor-pointer"
+                  >
+                    Open CRM
+                  </button>
+                </div>
+                {pendingReqs.length === 0 ? (
+                  <div className="p-4 text-center text-xs text-slate-400">
+                    No pending customer requests.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto">
+                    {pendingReqs.slice(0, 6).map((req) => (
+                      <div key={req.id} className="p-3 text-xs space-y-1.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="font-bold text-slate-900">{req.requirementTitle}</div>
+                            <div className="text-[11px] text-slate-500">
+                              {req.customerName} · <span className="font-mono">{req.customerPhone}</span>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              setPendingReqs((p) => p.filter((x) => x.id !== req.id));
+                              await updateCustomerRequirementStatus(req.id, 'contacted', cloudUser?.id);
+                            }}
+                            title="Mark as Contacted"
+                            className="p-1 text-emerald-600 hover:bg-emerald-50 rounded cursor-pointer"
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                        <div className="flex items-center gap-2 pt-0.5">
+                          <a
+                            href={`tel:${req.customerPhone}`}
+                            className="px-2 py-1 bg-indigo-50 text-indigo-700 font-bold rounded text-[10px] flex items-center gap-1"
+                          >
+                            <Phone className="w-2.5 h-2.5" />
+                            <span>Call</span>
+                          </a>
+                          <a
+                            href={`https://wa.me/91${req.customerPhone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(
+                              `Hi ${req.customerName}, regarding your requirement "${req.requirementTitle}"...`
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2 py-1 bg-emerald-50 text-emerald-700 font-bold rounded text-[10px] flex items-center gap-1"
+                          >
+                            <MessageCircle className="w-2.5 h-2.5" />
+                            <span>WhatsApp</span>
+                          </a>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>

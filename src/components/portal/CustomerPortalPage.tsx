@@ -138,6 +138,7 @@ export const CustomerPortalPage: React.FC = () => {
   const [reqNotes, setReqNotes] = useState('');
   const [isSubmittingReq, setIsSubmittingReq] = useState(false);
   const [reqSuccessMsg, setReqSuccessMsg] = useState<string | null>(null);
+  const [reqWhatsAppUrl, setReqWhatsAppUrl] = useState<string | null>(null);
   const [reqErrorMsg, setReqErrorMsg] = useState<string | null>(null);
   const [customerRequirements, setCustomerRequirements] = useState<CustomerRequirement[]>([]);
 
@@ -501,6 +502,7 @@ export const CustomerPortalPage: React.FC = () => {
     e.preventDefault();
     setReqErrorMsg(null);
     setReqSuccessMsg(null);
+    setReqWhatsAppUrl(null);
 
     const effectiveName = (signedInCustomer?.name || reqName).trim();
     const cleanPhone = (signedInCustomer?.phone || reqPhone).replace(/\D/g, '').slice(-10);
@@ -538,7 +540,30 @@ export const CustomerPortalPage: React.FC = () => {
       );
 
       if (res.success && res.requirement) {
-        setReqSuccessMsg('Your requirement has been sent to our store team! We will contact you shortly.');
+        const reqItem = res.requirement;
+        const ownerPhone = (portalConfig.whatsappPhone || portalConfig.callPhone || '')
+          .replace(/\D/g, '')
+          .slice(-10);
+        const waLines = [
+          `🛍️ *NEW CUSTOMER REQUIREMENT*`,
+          `Store: *${portalConfig.brandName}*`,
+          `Customer: *${reqItem.customerName}* (+91 ${reqItem.customerPhone})`,
+          `Looking for: *${reqItem.requirementTitle}*`,
+          reqItem.category ? `Category: ${reqItem.category}` : '',
+          reqItem.preferredSize ? `Size: ${reqItem.preferredSize}` : '',
+          reqItem.budget ? `Budget: ₹${reqItem.budget}` : '',
+          reqItem.notes ? `Notes: ${reqItem.notes}` : '',
+        ]
+          .filter(Boolean)
+          .join('\n');
+        const waUrl =
+          ownerPhone.length === 10
+            ? `https://wa.me/91${ownerPhone}?text=${encodeURIComponent(waLines)}`
+            : `https://wa.me/?text=${encodeURIComponent(waLines)}`;
+        setReqWhatsAppUrl(waUrl);
+        window.open(waUrl, '_blank');
+
+        setReqSuccessMsg('Your requirement has been sent to our store dashboard & WhatsApp!');
         setCustomerRequirements((prev) => [res.requirement!, ...prev]);
         setReqTitle('');
         setReqCategory('');
@@ -1419,9 +1444,22 @@ export const CustomerPortalPage: React.FC = () => {
             </button>
 
             {reqSuccessMsg && (
-              <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>{reqSuccessMsg}</span>
+              <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 space-y-2">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>{reqSuccessMsg}</span>
+                </div>
+                {reqWhatsAppUrl && (
+                  <a
+                    href={reqWhatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>Send on Owner WhatsApp</span>
+                  </a>
+                )}
               </div>
             )}
             {reqErrorMsg && (
