@@ -699,3 +699,45 @@ DROP POLICY IF EXISTS "Public read customer requirements" ON customer_requiremen
 CREATE POLICY "Public read customer requirements" ON customer_requirements FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Owner update customer requirements" ON customer_requirements;
 CREATE POLICY "Owner update customer requirements" ON customer_requirements FOR UPDATE USING (true) WITH CHECK (true);
+
+ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_install_banner BOOLEAN DEFAULT true;
+ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_call_button BOOLEAN DEFAULT true;
+ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_check_in_card BOOLEAN DEFAULT true;
+ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_social_links BOOLEAN DEFAULT true;
+ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_requirements_form BOOLEAN DEFAULT true;
+ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_address BOOLEAN DEFAULT true;
+
+-- 25. STORE PUSH NOTIFICATIONS & CUSTOMER BROADCASTS
+CREATE TABLE IF NOT EXISTS store_notifications (
+  id TEXT PRIMARY KEY,
+  user_id UUID,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  target_phone TEXT,
+  link_url TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 26. CUSTOMER WEB PUSH SUBSCRIPTIONS
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  id TEXT PRIMARY KEY,
+  user_id UUID,
+  customer_phone TEXT,
+  endpoint TEXT NOT NULL,
+  subscription JSONB NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_store_notifications_user_id ON store_notifications (user_id);
+CREATE INDEX IF NOT EXISTS idx_push_subscriptions_user_id ON push_subscriptions (user_id);
+
+ALTER TABLE store_notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE push_subscriptions ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read store notifications" ON store_notifications;
+CREATE POLICY "Public read store notifications" ON store_notifications FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Owner insert store notifications" ON store_notifications;
+CREATE POLICY "Owner insert store notifications" ON store_notifications FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public manage push subscriptions" ON push_subscriptions;
+CREATE POLICY "Public manage push subscriptions" ON push_subscriptions FOR ALL USING (true) WITH CHECK (true);

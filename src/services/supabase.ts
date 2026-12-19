@@ -24,6 +24,7 @@ import {
   WhatsAppCampaignTemplate,
   StorePortalConfig,
   CustomerRequirement,
+  StoreNotification,
 } from '../types';
 import {
   CustomerDisplayCustomConfig,
@@ -2248,6 +2249,12 @@ export const DEFAULT_STORE_PORTAL_CONFIG: StorePortalConfig = {
     { id: 'soc_gr', platform: 'google_review', label: 'Rate Us 5★ on Google', url: '', enabled: true },
     { id: 'soc_web', platform: 'website', label: 'Visit Our Website', url: '', enabled: false },
   ],
+  showInstallBanner: true,
+  showCallButton: true,
+  showCheckInCard: true,
+  showSocialLinks: true,
+  showRequirementsForm: true,
+  showAddress: true,
 };
 
 function mapPortalConfigFromDb(row: any): StorePortalConfig {
@@ -2262,6 +2269,12 @@ function mapPortalConfigFromDb(row: any): StorePortalConfig {
     address: row.address || '',
     googleMapsUrl: row.google_maps_url || '',
     socialLinks: Array.isArray(row.social_links) ? row.social_links : DEFAULT_STORE_PORTAL_CONFIG.socialLinks,
+    showInstallBanner: row.show_install_banner ?? true,
+    showCallButton: row.show_call_button ?? true,
+    showCheckInCard: row.show_check_in_card ?? true,
+    showSocialLinks: row.show_social_links ?? true,
+    showRequirementsForm: row.show_requirements_form ?? true,
+    showAddress: row.show_address ?? true,
     updatedAt: row.updated_at || undefined,
   };
 }
@@ -2355,6 +2368,12 @@ export async function saveStorePortalConfig(
       address: config.address || '',
       google_maps_url: config.googleMapsUrl || null,
       social_links: config.socialLinks || [],
+      show_install_banner: config.showInstallBanner ?? true,
+      show_call_button: config.showCallButton ?? true,
+      show_check_in_card: config.showCheckInCard ?? true,
+      show_social_links: config.showSocialLinks ?? true,
+      show_requirements_form: config.showRequirementsForm ?? true,
+      show_address: config.showAddress ?? true,
       updated_at: now,
       ...(userId ? { user_id: userId } : {}),
     };
@@ -2575,5 +2594,193 @@ export async function lookupCustomerForPortal(
   } catch (err) {
     console.warn('lookupCustomerForPortal error:', err);
     return { customer: null };
+  }
+}
+
+export async function sendStoreNotification(
+  payload: Omit<StoreNotification, 'id' | 'createdAt'>,
+  storeUserId?: string
+): Promise<{ success: boolean; notification?: StoreNotification; error?: string }> {
+  const supabase = getSupabase();
+  if (!supabase) return { success: false, error: 'Supabase not configured' };
+
+  const uid = storeUserId || payload.userId || (await getCloudUser())?.id;
+  const cleanTarget = payload.targetPhone
+    ? payload.targetPhone.replace(/\D/g, '').slice(0, 10)
+    : undefined;
+
+  const notification: StoreNotification = {
+    id: `notif_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    userId: uid,
+    title: payload.title.trim(),
+    body: payload.body.trim(),
+    targetPhone: cleanTarget || undefined,
+    linkUrl: payload.linkUrl?.trim() || undefined,
+    createdAt: new Date().toISOString(),
+  };
+
+  let savedToTable = false;
+  try {
+    const { error } = await supabase.from('store_notifications').insert({
+      id: notification.id,
+      user_id: uid || null,
+      title: notification.title,
+      body: notification.body,
+      target_phone: notification.targetPhone || null,
+      link_url: notification.linkUrl || null,
+      created_at: notification.createdAt,
+    });
+    if (!error) savedToTable = true;
+  } catch {}
+
+  try {
+    const settingKey = uid ? `user_${uid}_store_notifications` : 'store_notifications';
+    const { data: existing } = await supabase
+      .from('app_settings')
+      .select('value')
+      .eq('key', settingKey)
+      .limit(1);
+    const prevList: StoreNotification[] = Array.isArray(existing?.[0]?.value)
+      ? existing[0].value
+      : [];
+    const nextList = [notification, ...prevList].slice(0, 50);
+    const { error: upsertErr } = await supabase.from('app_settings').upsert({
+      key: settingKey,
+      value: nextList,
+      updated_at: new Date().toISOString(),
+      ...(uid ? { user_id: uid } : {}),
+    });
+    if (!upsertErr || savedToTable) {
+      return { success: true, notification };
+    }
+    return { success: false, error: upsertErr.message };
+  } catch (err: any) {
+    if (savedToTable) return { success: true, notification };
+    return { success: false, error: err?.message || 'Failed to send notification' };
+  }
+}
+
+export async function fetchStoreNotifications(
+  storeUserId?: string,
+  customerPhone?: string
+): Promise<StoreNotification[]> {
+  const supabase = getSupabase();
+  if (!supabase) return [];
+
+  const uid = storeUserId || (await getCloudUser())?.id;
+  const cleanPhone = customerPhone ? customerPhone.replace(/\D/g, '').slice(-10) : '';
+
+  const filterForCustomer = (list: StoreNotification[]) =>
+    list.filter(
+      (n) => !n.targetPhone || !cleanPhone || n.targetPhone.replace(/\D/g, '').endsWith(cleanPhone)
+    );
+
+  try {
+    let query = supabase
+      .from('store_notifications')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(30);
+    if (uid) query = query.eq('user_id', uid);
+    const { data, error } = await query;
+    if (!error && data) {
+      const mapped: StoreNotification[] = data.map((r: any) => ({
+        id: r.id,
+        userId: r.user_id || undefined,
+        title: r.title,
+        body: r.body,
+        targetPhone: r.target_phone || undefined,
+        linkUrl: r.link_url || undefined,
+        createdAt: r.created_at,
+      }));
+      return cleanPhone ? filterForCustomer(mapped) : mapped;
+    }
+  } catch {}
+
+  try {
+    const settingKey = uid ? `user_${uid}_store_notifications` : 'store_notifications';
+    const { data } = await supabase
+      .from('app_settings')
+      .select('value')
+      .eq('key', settingKey)
+      .limit(1);
+    const list: StoreNotification[] = Array.isArray(data?.[0]?.value) ? data[0].value : [];
+    return cleanPhone ? filterForCustomer(list) : list;
+  } catch {
+    return [];
+  }
+}
+
+export async function savePushSubscription(
+  endpoint: string,
+  subscription: any,
+  storeUserId?: string,
+  customerPhone?: string
+): Promise<boolean> {
+  const supabase = getSupabase();
+  if (!supabase) return false;
+  const uid = storeUserId || (await getCloudUser())?.id;
+  const cleanPhone = customerPhone ? customerPhone.replace(/\D/g, '').slice(0, 10) : undefined;
+  const id = `sub_${btoa(endpoint).replace(/[^a-zA-Z0-9]/g, '').slice(-24)}`;
+
+  try {
+    const { error } = await supabase.from('push_subscriptions').upsert({
+      id,
+      user_id: uid || null,
+      customer_phone: cleanPhone || null,
+      endpoint,
+      subscription,
+      created_at: new Date().toISOString(),
+    });
+    if (!error) return true;
+  } catch {}
+
+  try {
+    const settingKey = uid ? `user_${uid}_push_subscriptions` : 'push_subscriptions';
+    const { data } = await supabase
+      .from('app_settings')
+      .select('value')
+      .eq('key', settingKey)
+      .limit(1);
+    const prevList: any[] = Array.isArray(data?.[0]?.value) ? data[0].value : [];
+    const filtered = prevList.filter((s) => s.endpoint !== endpoint);
+    const nextList = [
+      { id, userId: uid, customerPhone: cleanPhone, endpoint, subscription, createdAt: new Date().toISOString() },
+      ...filtered,
+    ];
+    const { error } = await supabase.from('app_settings').upsert({
+      key: settingKey,
+      value: nextList,
+      updated_at: new Date().toISOString(),
+      ...(uid ? { user_id: uid } : {}),
+    });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function fetchPushSubscriptionsCount(storeUserId?: string): Promise<number> {
+  const supabase = getSupabase();
+  if (!supabase) return 0;
+  const uid = storeUserId || (await getCloudUser())?.id;
+
+  try {
+    let query = supabase.from('push_subscriptions').select('id');
+    if (uid) query = query.eq('user_id', uid);
+    const { data, error } = await query;
+    if (!error && data) return data.length;
+  } catch {}
+
+  try {
+    const settingKey = uid ? `user_${uid}_push_subscriptions` : 'push_subscriptions';
+    const { data } = await supabase
+      .from('app_settings')
+      .select('value')
+      .eq('key', settingKey)
+      .limit(1);
+    return Array.isArray(data?.[0]?.value) ? data[0].value.length : 0;
+  } catch {
+    return 0;
   }
 }

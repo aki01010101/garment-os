@@ -25,19 +25,25 @@ import {
   Loader2,
   Store,
   Share2,
+  Bell,
+  BellRing,
 } from 'lucide-react';
 import {
   Customer,
   CustomerRequirement,
   LoyaltyConfig,
+  StoreNotification,
   StorePortalConfig,
   StorePortalSocialLink,
 } from '../../types';
 import {
   DEFAULT_STORE_PORTAL_CONFIG,
   fetchCustomerRequirements,
+  fetchStoreNotifications,
   fetchStorePortalConfig,
+  getSupabase,
   lookupCustomerForPortal,
+  savePushSubscription,
   submitCustomerRequirement,
 } from '../../services/supabase';
 import { DEFAULT_STAMP_CARD_CONFIG } from '../../data/seedData';
@@ -98,6 +104,14 @@ export const CustomerPortalPage: React.FC = () => {
   const [reqErrorMsg, setReqErrorMsg] = useState<string | null>(null);
   const [customerRequirements, setCustomerRequirements] = useState<CustomerRequirement[]>([]);
 
+  // Push Notifications State
+  const [notifPermission, setNotifPermission] = useState<NotificationPermission>(() =>
+    typeof Notification !== 'undefined' ? Notification.permission : 'default'
+  );
+  const [notifications, setNotifications] = useState<StoreNotification[]>([]);
+  const [notifStatusMsg, setNotifStatusMsg] = useState<string | null>(null);
+  const seenNotifIdsRef = React.useRef<Set<string>>(new Set());
+
   // Load Store Portal Config
   useEffect(() => {
     let mounted = true;
@@ -155,6 +169,119 @@ export const CustomerPortalPage: React.FC = () => {
       .then(setPortalQrDataUrl)
       .catch(() => {});
   }, [storeUserId]);
+
+  // Load Store Notifications & subscribe for live push updates
+  useEffect(() => {
+    const targetUid = storeUserId || portalConfig.userId;
+    const customerPhone = signedInCustomer?.phone;
+
+    const triggerBrowserNotification = async (n: StoreNotification) => {
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+      try {
+        const reg = await navigator.serviceWorker?.ready;
+        if (reg && reg.showNotification) {
+          await reg.showNotification(n.title, {
+            body: n.body,
+            icon: portalConfig.logoUrl || '/icon-192.png',
+            badge: '/icon-192.png',
+            data: { url: n.linkUrl || window.location.href },
+          });
+        } else {
+          new Notification(n.title, {
+            body: n.body,
+            icon: portalConfig.logoUrl || '/icon-192.png',
+          });
+        }
+      } catch {}
+    };
+
+    const syncNotifications = async (isInitial = false) => {
+      const list = await fetchStoreNotifications(targetUid, customerPhone);
+      setNotifications(list);
+      if (isInitial) {
+        list.forEach((n) => seenNotifIdsRef.current.add(n.id));
+      } else {
+        for (const n of list) {
+          if (!seenNotifIdsRef.current.has(n.id)) {
+            seenNotifIdsRef.current.add(n.id);
+            triggerBrowserNotification(n);
+          }
+        }
+      }
+    };
+
+    syncNotifications(true);
+    const pollInterval = setInterval(() => syncNotifications(false), 15000);
+
+    const supabase = getSupabase();
+    const channel = supabase
+      ? supabase
+          .channel(`portal_notifs_${targetUid || 'default'}`)
+          .on(
+            'postgres_changes',
+            { event: 'INSERT', schema: 'public', table: 'store_notifications' },
+            () => syncNotifications(false)
+          )
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'app_settings' },
+            () => syncNotifications(false)
+          )
+          .subscribe()
+      : null;
+
+    return () => {
+      clearInterval(pollInterval);
+      if (channel && supabase) {
+        supabase.removeChannel(channel);
+      }
+    };
+  }, [storeUserId, portalConfig.userId, portalConfig.logoUrl, signedInCustomer?.phone]);
+
+  const handleEnableNotifications = async () => {
+    if (typeof Notification === 'undefined') {
+      setNotifStatusMsg('Notifications are not supported in this browser.');
+      return;
+    }
+    try {
+      const perm = await Notification.requestPermission();
+      setNotifPermission(perm);
+      if (perm !== 'granted') {
+        setNotifStatusMsg('Please allow notifications in your browser settings.');
+        return;
+      }
+
+      const targetUid = storeUserId || portalConfig.userId;
+      let endpoint = `browser_${navigator.userAgent.slice(0, 32)}_${Date.now()}`;
+      let subscriptionObj: any = { browserOptIn: true };
+
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        const existingSub = await reg.pushManager?.getSubscription().catch(() => null);
+        if (existingSub) {
+          endpoint = existingSub.endpoint;
+          subscriptionObj = existingSub.toJSON();
+        }
+        if (reg.showNotification) {
+          await reg.showNotification(`${portalConfig.brandName} Alerts Enabled`, {
+            body: 'You will now receive store offers, new arrivals, and check-in updates!',
+            icon: portalConfig.logoUrl || '/icon-192.png',
+            badge: '/icon-192.png',
+          });
+        }
+      }
+
+      await savePushSubscription(
+        endpoint,
+        subscriptionObj,
+        targetUid,
+        signedInCustomer?.phone || loginPhone
+      );
+      setNotifStatusMsg('Push notifications enabled!');
+    } catch {
+      setNotifStatusMsg('Could not enable notifications.');
+    }
+  };
 
   const handleInstallApp = async () => {
     if (deferredPrompt) {
@@ -342,9 +469,9 @@ export const CustomerPortalPage: React.FC = () => {
             )}
           </div>
 
-          {/* Action Pills: Install App + QR Code */}
+          {/* Action Pills: Install App + Notifications + QR Code */}
           <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-            {!isInstalled && (
+            {!isInstalled && (portalConfig.showInstallBanner ?? true) && (
               <button
                 type="button"
                 onClick={handleInstallApp}
@@ -356,6 +483,22 @@ export const CustomerPortalPage: React.FC = () => {
             )}
             <button
               type="button"
+              onClick={handleEnableNotifications}
+              className={`px-3.5 py-2 text-xs font-bold rounded-full flex items-center gap-1.5 cursor-pointer transition-colors border ${
+                notifPermission === 'granted'
+                  ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30'
+                  : 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-400/30'
+              }`}
+            >
+              {notifPermission === 'granted' ? (
+                <BellRing className="w-3.5 h-3.5 text-emerald-300" />
+              ) : (
+                <Bell className="w-3.5 h-3.5" />
+              )}
+              <span>{notifPermission === 'granted' ? 'Alerts On' : 'Enable Alerts'}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setIsQrModalOpen(true)}
               className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-bold rounded-full flex items-center gap-1.5 cursor-pointer transition-colors"
             >
@@ -363,6 +506,9 @@ export const CustomerPortalPage: React.FC = () => {
               <span>Show Page QR</span>
             </button>
           </div>
+          {notifStatusMsg && (
+            <p className="text-[11px] text-emerald-300 font-medium">{notifStatusMsg}</p>
+          )}
 
           {showIosInstallTip && (
             <div className="w-full p-3 rounded-xl bg-indigo-900/60 border border-indigo-400/30 text-[11px] text-indigo-100">
@@ -375,8 +521,47 @@ export const CustomerPortalPage: React.FC = () => {
 
       {/* Main Content */}
       <main className="flex-1 px-4 py-5 space-y-5 max-w-lg w-full mx-auto">
+        {/* Store Updates / Push Notifications Feed */}
+        {notifications.length > 0 && (
+          <section className="bg-indigo-950/70 border border-indigo-400/25 rounded-2xl p-4 shadow-lg space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-amber-300 uppercase tracking-wider">
+                <BellRing className="w-4 h-4" />
+                <span>Store Updates & Offers</span>
+              </div>
+              <span className="text-[10px] font-bold bg-white/10 text-white px-2 py-0.5 rounded-full">
+                {notifications.length}
+              </span>
+            </div>
+            <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+              {notifications.slice(0, 5).map((n) => (
+                <div key={n.id} className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-white">{n.title}</span>
+                    <span className="text-[10px] text-slate-400 shrink-0">
+                      {new Date(n.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
+                    </span>
+                  </div>
+                  <p className="text-slate-300 text-[11px] mt-0.5">{n.body}</p>
+                  {n.linkUrl && (
+                    <a
+                      href={n.linkUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 hover:underline mt-1"
+                    >
+                      <span>View Details</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Direct Call & WhatsApp Card */}
-        {portalConfig.callPhone && (
+        {(portalConfig.showCallButton ?? true) && portalConfig.callPhone && (
           <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -412,6 +597,7 @@ export const CustomerPortalPage: React.FC = () => {
         )}
 
         {/* Customer Sign-In & Check-In Card Section */}
+        {(portalConfig.showCheckInCard ?? true) && (
         <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -567,8 +753,10 @@ export const CustomerPortalPage: React.FC = () => {
             </div>
           )}
         </section>
+        )}
 
         {/* Social Media Buttons */}
+        {(portalConfig.showSocialLinks ?? true) && (
         <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-extrabold text-white">Connect With Us</h2>
@@ -609,8 +797,10 @@ export const CustomerPortalPage: React.FC = () => {
             </div>
           )}
         </section>
+        )}
 
         {/* Customer Requirements Form */}
+        {(portalConfig.showRequirementsForm ?? true) && (
         <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
           <div className="flex items-center gap-2">
             <ClipboardList className="w-4 h-4 text-indigo-400" />
@@ -746,9 +936,11 @@ export const CustomerPortalPage: React.FC = () => {
             </div>
           )}
         </section>
+        )}
       </main>
 
       {/* Bottom Store Address Footer */}
+      {(portalConfig.showAddress ?? true) && (
       <footer className="mt-4 bg-slate-900 border-t border-white/10 px-4 py-6">
         <div className="max-w-lg mx-auto text-center space-y-2.5">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
@@ -772,6 +964,7 @@ export const CustomerPortalPage: React.FC = () => {
           </div>
         </div>
       </footer>
+      )}
 
       {/* Page QR Code Modal */}
       {isQrModalOpen && (

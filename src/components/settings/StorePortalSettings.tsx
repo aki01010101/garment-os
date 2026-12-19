@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import QRCode from 'qrcode';
 import {
   Smartphone,
-  QrCode,
   ExternalLink,
   Copy,
   Check,
@@ -13,13 +12,23 @@ import {
   MapPin,
   Globe,
   Download,
+  Bell,
+  Send,
+  Plus,
+  Trash2,
+  Eye,
+  Upload,
+  Clock,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { StorePortalConfig } from '../../types';
+import { StoreNotification, StorePortalConfig } from '../../types';
 import {
   DEFAULT_STORE_PORTAL_CONFIG,
+  fetchPushSubscriptionsCount,
+  fetchStoreNotifications,
   fetchStorePortalConfig,
   saveStorePortalConfig,
+  sendStoreNotification,
 } from '../../services/supabase';
 
 export const StorePortalSettings: React.FC = () => {
@@ -31,6 +40,16 @@ export const StorePortalSettings: React.FC = () => {
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState('');
 
+  // Push Notification Composer State
+  const [notifTitle, setNotifTitle] = useState('');
+  const [notifBody, setNotifBody] = useState('');
+  const [notifTargetPhone, setNotifTargetPhone] = useState('');
+  const [notifLinkUrl, setNotifLinkUrl] = useState('');
+  const [isSendingNotif, setIsSendingNotif] = useState(false);
+  const [notifFeedback, setNotifFeedback] = useState<string | null>(null);
+  const [sentNotifications, setSentNotifications] = useState<StoreNotification[]>([]);
+  const [subscriberCount, setSubscriberCount] = useState(0);
+
   const storeUrl =
     typeof window !== 'undefined'
       ? `${window.location.origin}/store${cloudUser?.id ? `?store=${cloudUser.id}` : ''}`
@@ -39,10 +58,15 @@ export const StorePortalSettings: React.FC = () => {
   useEffect(() => {
     let mounted = true;
     setIsLoading(true);
-    fetchStorePortalConfig(cloudUser?.id)
-      .then((cfg) => {
+    Promise.all([
+      fetchStorePortalConfig(cloudUser?.id),
+      fetchStoreNotifications(cloudUser?.id),
+      fetchPushSubscriptionsCount(cloudUser?.id),
+    ])
+      .then(([cfg, notifs, subCount]) => {
         if (!mounted) return;
         setConfig({
+          ...DEFAULT_STORE_PORTAL_CONFIG,
           ...cfg,
           userId: cloudUser?.id || cfg.userId,
           brandName: cfg.brandName || activeCompany?.name || DEFAULT_STORE_PORTAL_CONFIG.brandName,
@@ -52,6 +76,8 @@ export const StorePortalSettings: React.FC = () => {
             cfg.address ||
             [activeCompany?.address, activeCompany?.city].filter(Boolean).join(', '),
         });
+        setSentNotifications(notifs);
+        setSubscriberCount(subCount);
       })
       .finally(() => {
         if (mounted) setIsLoading(false);
@@ -83,11 +109,76 @@ export const StorePortalSettings: React.FC = () => {
     );
   };
 
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setConfig((prev) => ({ ...prev, logoUrl: reader.result as string }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const updateSocialLink = (id: string, patch: { url?: string; label?: string; enabled?: boolean }) => {
     setConfig((prev) => ({
       ...prev,
       socialLinks: prev.socialLinks.map((s) => (s.id === id ? { ...s, ...patch } : s)),
     }));
+  };
+
+  const addCustomLink = () => {
+    setConfig((prev) => ({
+      ...prev,
+      socialLinks: [
+        ...prev.socialLinks,
+        {
+          id: `soc_custom_${Date.now()}`,
+          platform: 'custom',
+          label: 'New Link Button',
+          url: '',
+          enabled: true,
+        },
+      ],
+    }));
+  };
+
+  const removeCustomLink = (id: string) => {
+    setConfig((prev) => ({
+      ...prev,
+      socialLinks: prev.socialLinks.filter((s) => s.id !== id),
+    }));
+  };
+
+  const handleSendNotification = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!notifTitle.trim() || !notifBody.trim()) return;
+    setIsSendingNotif(true);
+    setNotifFeedback(null);
+
+    const res = await sendStoreNotification(
+      {
+        userId: cloudUser?.id || config.userId,
+        title: notifTitle.trim(),
+        body: notifBody.trim(),
+        targetPhone: notifTargetPhone.replace(/\D/g, '').slice(0, 10) || undefined,
+        linkUrl: notifLinkUrl.trim() || undefined,
+      },
+      cloudUser?.id || config.userId
+    );
+    setIsSendingNotif(false);
+
+    if (res.success && res.notification) {
+      setSentNotifications((prev) => [res.notification!, ...prev]);
+      setNotifTitle('');
+      setNotifBody('');
+      setNotifTargetPhone('');
+      setNotifLinkUrl('');
+      setNotifFeedback('Notification sent! Subscribed customers will receive it immediately.');
+    } else {
+      setNotifFeedback(`Error: ${res.error || 'Could not send notification'}`);
+    }
   };
 
   const handleCopyUrl = () => {
@@ -118,7 +209,7 @@ export const StorePortalSettings: React.FC = () => {
             Your Customer Club, Social Links & Check-in Card Page
           </h3>
           <p className="text-xs text-slate-300">
-            Share this link or print the QR code at your billing counter. Customers can sign in with their mobile number to view their Fantasy Check-in Card, call you, submit requirements, and install it on their phone!
+            Share this link or print the QR code at your counter. Customers can sign in with their mobile number to view their Fantasy Check-in Card, call you, submit requirements, receive notifications, and install it on their phone!
           </p>
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -240,22 +331,70 @@ export const StorePortalSettings: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Logo Image URL (Optional, defaults to Entity Logo)</label>
-            <input
-              type="text"
-              value={config.logoUrl || ''}
-              onChange={(e) => setConfig({ ...config, logoUrl: e.target.value })}
-              placeholder="https://... or data:image/..."
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
+            <label className="block font-bold text-slate-700 mb-1">Logo Image (URL or Upload)</label>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={config.logoUrl || ''}
+                onChange={(e) => setConfig({ ...config, logoUrl: e.target.value })}
+                placeholder="https://... or upload image"
+                className="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <label className="px-3 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg font-bold text-slate-700 flex items-center gap-1 cursor-pointer shrink-0">
+                <Upload className="w-3.5 h-3.5" />
+                <span>Upload</span>
+                <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        {/* Section Visibility Controls */}
+        <div className="pt-3 border-t border-slate-100 space-y-2.5">
+          <div className="flex items-center gap-1.5 font-bold text-slate-800 text-sm">
+            <Eye className="w-4 h-4 text-indigo-600" />
+            <span>Sections Visible on Customer Page</span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            {[
+              { key: 'showInstallBanner', label: 'Install App Button (PWA)' },
+              { key: 'showCallButton', label: 'Direct Call & WhatsApp' },
+              { key: 'showCheckInCard', label: 'Customer Sign-In & Check-in Card' },
+              { key: 'showSocialLinks', label: 'Social Media Buttons' },
+              { key: 'showRequirementsForm', label: 'Customer Requirements Form' },
+              { key: 'showAddress', label: 'Store Address Footer' },
+            ].map((item) => (
+              <label
+                key={item.key}
+                className="flex items-center gap-2 p-2.5 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer font-semibold text-slate-700"
+              >
+                <input
+                  type="checkbox"
+                  checked={(config as any)[item.key] ?? true}
+                  onChange={(e) => setConfig({ ...config, [item.key]: e.target.checked })}
+                  className="rounded border-slate-300 text-indigo-600"
+                />
+                <span>{item.label}</span>
+              </label>
+            ))}
           </div>
         </div>
 
         {/* Social Media Links */}
         <div className="pt-3 border-t border-slate-100 space-y-3">
-          <div className="flex items-center gap-1.5 font-bold text-slate-800 text-sm">
-            <Globe className="w-4 h-4 text-indigo-600" />
-            <span>Social Media & Link Buttons</span>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5 font-bold text-slate-800 text-sm">
+              <Globe className="w-4 h-4 text-indigo-600" />
+              <span>Social Media & Link Buttons</span>
+            </div>
+            <button
+              type="button"
+              onClick={addCustomLink}
+              className="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-lg border border-indigo-200 flex items-center gap-1 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Custom Link</span>
+            </button>
           </div>
           <div className="space-y-2.5">
             {config.socialLinks.map((link) => (
@@ -284,8 +423,20 @@ export const StorePortalSettings: React.FC = () => {
                   value={link.url}
                   onChange={(e) => updateSocialLink(link.id, { url: e.target.value })}
                   placeholder="https://..."
-                  className="md:col-span-6 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg font-mono"
+                  className="md:col-span-5 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg font-mono"
                 />
+                <div className="md:col-span-1 flex justify-end">
+                  {link.platform === 'custom' && (
+                    <button
+                      type="button"
+                      onClick={() => removeCustomLink(link.id)}
+                      className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer"
+                      title="Remove link"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
           </div>
@@ -310,6 +461,139 @@ export const StorePortalSettings: React.FC = () => {
           </button>
         </div>
       </form>
+
+      {/* Send Push Notifications Panel */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div className="flex items-center gap-2">
+            <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <Bell className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-extrabold text-slate-900">
+                Send Push Notification to Customer App
+              </h3>
+              <p className="text-xs text-slate-500">
+                Broadcast new arrivals, festival offers, or check-in reminders to customers who enabled alerts.
+              </p>
+            </div>
+          </div>
+          <span className="px-2.5 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full font-bold text-[11px]">
+            {subscriberCount} Opted-in Device(s)
+          </span>
+        </div>
+
+        <form onSubmit={handleSendNotification} className="space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">Notification Title *</label>
+              <input
+                type="text"
+                required
+                value={notifTitle}
+                onChange={(e) => setNotifTitle(e.target.value)}
+                placeholder="e.g. Flat 20% Off Festive Collection!"
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">
+                Target Customer Mobile (Optional — blank = All Customers)
+              </label>
+              <input
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                value={notifTargetPhone}
+                onChange={(e) =>
+                  setNotifTargetPhone(e.target.value.replace(/\D/g, '').slice(0, 10))
+                }
+                placeholder="10-digit mobile or leave empty for everyone"
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">Message Body *</label>
+            <textarea
+              rows={2}
+              required
+              value={notifBody}
+              onChange={(e) => setNotifBody(e.target.value)}
+              placeholder="Write your announcement, offer details, or personal customer update..."
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <div className="md:col-span-8">
+              <label className="block font-bold text-slate-700 mb-1">Optional Action Link URL</label>
+              <input
+                type="url"
+                value={notifLinkUrl}
+                onChange={(e) => setNotifLinkUrl(e.target.value)}
+                placeholder="https://instagram.com/... (optional)"
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <div className="md:col-span-4">
+              <button
+                type="submit"
+                disabled={isSendingNotif}
+                className="w-full py-2.5 bg-amber-500 hover:bg-amber-600 disabled:bg-slate-300 text-slate-950 font-extrabold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                {isSendingNotif ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Send className="w-4 h-4" />
+                )}
+                <span>Send Push Notification</span>
+              </button>
+            </div>
+          </div>
+
+          {notifFeedback && (
+            <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{notifFeedback}</span>
+            </div>
+          )}
+        </form>
+
+        {sentNotifications.length > 0 && (
+          <div className="pt-3 border-t border-slate-100 space-y-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Recent Sent Notifications ({sentNotifications.length})
+            </div>
+            <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+              {sentNotifications.slice(0, 8).map((n) => (
+                <div
+                  key={n.id}
+                  className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3"
+                >
+                  <div>
+                    <div className="font-bold text-slate-900">{n.title}</div>
+                    <div className="text-[11px] text-slate-600">{n.body}</div>
+                  </div>
+                  <div className="text-right shrink-0 text-[10px] text-slate-500">
+                    <div className="font-bold text-indigo-700">
+                      {n.targetPhone ? `To: ${n.targetPhone}` : 'All Customers'}
+                    </div>
+                    <div className="flex items-center gap-1 justify-end mt-0.5">
+                      <Clock className="w-2.5 h-2.5" />
+                      {new Date(n.createdAt).toLocaleDateString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                      })}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

@@ -1114,7 +1114,32 @@ export interface StorePortalConfig {
   address: string;
   googleMapsUrl?: string;
   socialLinks: StorePortalSocialLink[];
+  showInstallBanner?: boolean;
+  showCallButton?: boolean;
+  showCheckInCard?: boolean;
+  showSocialLinks?: boolean;
+  showRequirementsForm?: boolean;
+  showAddress?: boolean;
   updatedAt?: string;
+}
+
+export interface StoreNotification {
+  id: string;
+  userId?: string;
+  title: string;
+  body: string;
+  targetPhone?: string; // blank = broadcast to all customers
+  linkUrl?: string;
+  createdAt: string;
+}
+
+export interface PushSubscriptionRecord {
+  id: string;
+  userId?: string;
+  customerPhone?: string;
+  endpoint: string;
+  subscription: any;
+  createdAt: string;
 }
 
 export interface CustomerRequirement {
