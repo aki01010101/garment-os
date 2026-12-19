@@ -163,6 +163,13 @@ export const SalesRegister: React.FC = () => {
       }
 
       return true;
+    }).sort((a, b) => {
+      const cmp = (b.invoiceNumber || '').localeCompare(a.invoiceNumber || '', undefined, {
+        numeric: true,
+        sensitivity: 'base',
+      });
+      if (cmp !== 0) return cmp;
+      return new Date(b.date).getTime() - new Date(a.date).getTime();
     });
   }, [sales, searchQuery, selectedEntityId, selectedPaymentMode, dateRangePreset, customStartDate, customEndDate, dateBounds]);
 

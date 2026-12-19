@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "src/components/sales/SalesRegister.tsx": {
-    "mtime": 1797592172.8440633,
-    "seen": 1797655486.5375276,
-    "ast_hash": "8fc40b85a00975fc4a070c170a09df67",
+    "mtime": 1797676916.8804097,
+    "seen": 1797676944.3751516,
+    "ast_hash": "f8363336f380a9c05dd4feb152a93b05",
     "semantic_hash": ""
   },
   "src/components/settings/PromotionsManager.tsx": {
@@ -306,8 +306,8 @@
     "semantic_hash": ""
   },
   "src/context/AppContext.tsx": {
-    "mtime": 1797676759.9349768,
-    "seen": 1797676783.1196573,
+    "mtime": 1797676875.613722,
+    "seen": 1797676944.3814347,
     "ast_hash": "d0d129ede80132b7f355b67e19f5fc9e",
     "semantic_hash": ""
   },
@@ -330,8 +330,8 @@
     "semantic_hash": ""
   },
   "src/services/supabase.ts": {
-    "mtime": 1797676759.8753648,
-    "seen": 1797676783.1201,
+    "mtime": 1797676876.0226686,
+    "seen": 1797676944.3876362,
     "ast_hash": "8e776fb4ecfee1976132e89f888bff9a",
     "semantic_hash": ""
   },
