@@ -105,6 +105,7 @@ export const CustomerPortalPage: React.FC = () => {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [showIosInstallTip, setShowIosInstallTip] = useState(false);
+  const [showInstallToast, setShowInstallToast] = useState(false);
 
   // QR Modal
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
@@ -247,18 +248,34 @@ export const CustomerPortalPage: React.FC = () => {
       (window.navigator as any).standalone === true;
     if (isStandalone) setIsInstalled(true);
 
+    let timer: number | undefined;
+    if (!isStandalone) {
+      let recentlyDismissed = false;
+      try {
+        const ts = localStorage.getItem('garment_os_portal_install_dismissed_at');
+        if (ts && Date.now() - Number(ts) < 24 * 60 * 60 * 1000) {
+          recentlyDismissed = true;
+        }
+      } catch {}
+      if (!recentlyDismissed) {
+        timer = window.setTimeout(() => setShowInstallToast(true), 2500);
+      }
+    }
+
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
     };
     const onAppInstalled = () => {
       setIsInstalled(true);
+      setShowInstallToast(false);
       setDeferredPrompt(null);
     };
 
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onAppInstalled);
     return () => {
+      if (timer) window.clearTimeout(timer);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('appinstalled', onAppInstalled);
     };
@@ -389,12 +406,20 @@ export const CustomerPortalPage: React.FC = () => {
     }
   };
 
+  const handleDismissInstallToast = () => {
+    setShowInstallToast(false);
+    try {
+      localStorage.setItem('garment_os_portal_install_dismissed_at', String(Date.now()));
+    } catch {}
+  };
+
   const handleInstallApp = async () => {
     if (deferredPrompt) {
       await deferredPrompt.prompt();
       const choice = await deferredPrompt.userChoice;
       if (choice.outcome === 'accepted') {
         setIsInstalled(true);
+        setShowInstallToast(false);
       }
       setDeferredPrompt(null);
       return;
@@ -402,6 +427,7 @@ export const CustomerPortalPage: React.FC = () => {
     const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
     if (isIos) {
       setShowIosInstallTip((prev) => !prev);
+      setShowInstallToast(false);
     } else {
       alert('To install: open your browser menu (⋮) and tap "Install App" or "Add to Home screen".');
     }
@@ -1651,6 +1677,60 @@ export const CustomerPortalPage: React.FC = () => {
                 </button>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Install App Floating Toast / Popup */}
+      {showInstallToast && !isInstalled && (portalConfig.showInstallBanner ?? true) && (
+        <div className="fixed bottom-20 left-3 right-3 z-40 max-w-md mx-auto animate-in fade-in slide-in-from-bottom-4 duration-300">
+          <div
+            className={`${cardSurface} border rounded-2xl p-3.5 shadow-2xl backdrop-blur-md flex items-center gap-3`}
+          >
+            {portalConfig.logoUrl ? (
+              <img
+                src={portalConfig.logoUrl}
+                alt={portalConfig.brandName}
+                className="w-11 h-11 rounded-xl object-contain bg-white p-1 border border-slate-200 shrink-0"
+              />
+            ) : (
+              <div
+                className="w-11 h-11 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm"
+                style={{ backgroundColor: activeTheme.accentColor }}
+              >
+                <Smartphone className="w-5 h-5" />
+              </div>
+            )}
+            <div className="flex-1 min-w-0">
+              <div className={`text-xs font-extrabold truncate ${headingTxt}`}>
+                Install {portalConfig.brandName} App
+              </div>
+              <p className={`text-[11px] leading-snug mt-0.5 ${mutedTxt}`}>
+                {/iPad|iPhone|iPod/.test(navigator.userAgent) && !deferredPrompt
+                  ? 'Tap Share → Add to Home Screen for 1-tap access'
+                  : 'Get instant access to bills, check-in card & offers'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleInstallApp}
+              style={{ backgroundColor: activeTheme.accentColor }}
+              className={`px-3 py-2 text-white text-[11px] font-extrabold ${btnRadius} shrink-0 shadow-sm cursor-pointer hover:opacity-90 transition-opacity`}
+            >
+              Install
+            </button>
+            <button
+              type="button"
+              onClick={handleDismissInstallToast}
+              aria-label="Dismiss install prompt"
+              className={`p-1.5 rounded-lg cursor-pointer shrink-0 transition-colors ${
+                isDark
+                  ? 'text-slate-400 hover:text-white hover:bg-white/10'
+                  : 'text-slate-500 hover:text-slate-900 hover:bg-slate-900/5'
+              }`}
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
         </div>
       )}
