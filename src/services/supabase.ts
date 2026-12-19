@@ -1864,7 +1864,7 @@ export async function pullAllFromSupabase(): Promise<{
       loyaltyConfig: loyaltyFromDb,
       settings: terminalSettings,
       giftVouchers: filteredGiftVouchers.length > 0 ? filteredGiftVouchers.map(mapGiftVoucherFromDb) : undefined,
-      promotions: filteredPromotions.length > 0 ? filteredPromotions.map(mapPromotionFromDb) : undefined,
+      promotions: !promotionsRes.error ? filteredPromotions.map(mapPromotionFromDb) : undefined,
       creditPayments: creditPaymentsFromDb,
       customerDisplayConfig: customerDisplayConfigFromDb,
       stockAudits:
@@ -2042,7 +2042,8 @@ export async function asyncSyncDeletePromotion(promoId: string) {
     const supabase = getSupabase();
     if (!supabase) return;
     const user = await getCloudUser();
-    let query = supabase.from('promotions').delete().eq('id', promoId);
+    const idsToDelete = user?.id ? [promoId, `${user.id}_${promoId}`] : [promoId];
+    let query = supabase.from('promotions').delete().in('id', idsToDelete);
     if (user?.id) query = query.eq('user_id', user.id);
     await query;
   } catch (err) {

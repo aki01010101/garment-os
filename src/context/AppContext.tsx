@@ -802,7 +802,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (res.data.loyaltyConfig) setLoyaltyConfig(res.data.loyaltyConfig);
         else if (isSwitchingAccount) setLoyaltyConfig(DEFAULT_LOYALTY_CONFIG);
 
-        if (res.data.promotions && res.data.promotions.length > 0) setPromotions(res.data.promotions);
+        if (res.data.promotions) setPromotions(res.data.promotions);
         else if (isSwitchingAccount) setPromotions([]);
 
         if (res.data.creditPayments && res.data.creditPayments.length > 0) setCreditPayments(res.data.creditPayments);
