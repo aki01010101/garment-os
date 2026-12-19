@@ -32,6 +32,7 @@ import {
 } from '../../utils/portalThemes';
 import {
   DEFAULT_STORE_PORTAL_CONFIG,
+  deleteStoreNotification,
   fetchPushSubscriptionsCount,
   fetchStoreNotifications,
   fetchStorePortalConfig,
@@ -862,17 +863,30 @@ export const StorePortalSettings: React.FC = () => {
                     <div className="font-bold text-slate-900">{n.title}</div>
                     <div className="text-[11px] text-slate-600">{n.body}</div>
                   </div>
-                  <div className="text-right shrink-0 text-[10px] text-slate-500">
-                    <div className="font-bold text-indigo-700">
-                      {n.targetPhone ? `To: ${n.targetPhone}` : 'All Customers'}
+                  <div className="flex items-start gap-2.5 shrink-0">
+                    <div className="text-right text-[10px] text-slate-500">
+                      <div className="font-bold text-indigo-700">
+                        {n.targetPhone ? `To: ${n.targetPhone}` : 'All Customers'}
+                      </div>
+                      <div className="flex items-center gap-1 justify-end mt-0.5">
+                        <Clock className="w-2.5 h-2.5" />
+                        {new Date(n.createdAt).toLocaleDateString('en-IN', {
+                          day: '2-digit',
+                          month: 'short',
+                        })}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1 justify-end mt-0.5">
-                      <Clock className="w-2.5 h-2.5" />
-                      {new Date(n.createdAt).toLocaleDateString('en-IN', {
-                        day: '2-digit',
-                        month: 'short',
-                      })}
-                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setSentNotifications((prev) => prev.filter((item) => item.id !== n.id));
+                        await deleteStoreNotification(n.id, cloudUser?.id || config.userId);
+                      }}
+                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
+                      title="Delete notification from Customer App"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
               ))}

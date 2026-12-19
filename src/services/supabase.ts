@@ -2830,6 +2830,46 @@ export async function fetchStoreNotifications(
   }
 }
 
+export async function deleteStoreNotification(
+  notificationId: string,
+  storeUserId?: string
+): Promise<boolean> {
+  const supabase = getSupabase();
+  if (!supabase) return false;
+  const uid = storeUserId || (await getCloudUser())?.id;
+  if (!uid) return false;
+
+  let deletedFromTable = false;
+  try {
+    const { error } = await supabase
+      .from('store_notifications')
+      .delete()
+      .eq('id', notificationId)
+      .eq('user_id', uid);
+    if (!error) deletedFromTable = true;
+  } catch {}
+
+  try {
+    const settingKey = `user_${uid}_store_notifications`;
+    const { data } = await supabase
+      .from('app_settings')
+      .select('value')
+      .eq('key', settingKey)
+      .limit(1);
+    const list: StoreNotification[] = Array.isArray(data?.[0]?.value) ? data[0].value : [];
+    const nextList = list.filter((n) => n.id !== notificationId);
+    const { error } = await supabase.from('app_settings').upsert({
+      key: settingKey,
+      value: nextList,
+      updated_at: new Date().toISOString(),
+      user_id: uid,
+    });
+    return !error || deletedFromTable;
+  } catch {
+    return deletedFromTable;
+  }
+}
+
 export async function savePushSubscription(
   endpoint: string,
   subscription: any,

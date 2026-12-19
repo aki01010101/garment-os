@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/services/supabase.ts": {
-    "mtime": 1797663718.2247188,
-    "seen": 1797663809.0465038,
-    "ast_hash": "3165cc124bdd791a5a69ae9075f82f8f",
+    "mtime": 1797664570.183546,
+    "seen": 1797664587.271774,
+    "ast_hash": "8d1caf95620b3ff37354facf5fd4eec8",
     "semantic_hash": ""
   },
   "src/types.ts": {
@@ -546,8 +546,8 @@
     "semantic_hash": ""
   },
   "src/components/loyalty/LoyaltyStampCard.tsx": {
-    "mtime": 1797663718.3275893,
-    "seen": 1797663809.0433044,
+    "mtime": 1797664132.8816688,
+    "seen": 1797664587.2686553,
     "ast_hash": "8900712a66bd19cc684403e933191956",
     "semantic_hash": ""
   },
@@ -570,15 +570,15 @@
     "semantic_hash": ""
   },
   "src/components/portal/CustomerPortalPage.tsx": {
-    "mtime": 1797663718.514261,
-    "seen": 1797663809.0434778,
-    "ast_hash": "f2398286800128f1e79e4284186f1111",
+    "mtime": 1797664570.40948,
+    "seen": 1797664587.268891,
+    "ast_hash": "d0329a77093649b505c2b0b0914e4e86",
     "semantic_hash": ""
   },
   "src/components/settings/StorePortalSettings.tsx": {
-    "mtime": 1797663718.4136052,
-    "seen": 1797663809.0455306,
-    "ast_hash": "02f220491a588ef9b9cf9c7ec7667bee",
+    "mtime": 1797664570.291469,
+    "seen": 1797664587.270864,
+    "ast_hash": "e84ee5e87445c7a7a4a2e5d79195b77c",
     "semantic_hash": ""
   },
   "public/icon-192.png": {
