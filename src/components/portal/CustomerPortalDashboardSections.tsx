@@ -48,6 +48,8 @@ interface PortalSignedInSectionsProps {
   showWallet?: boolean;
   showAlterations?: boolean;
   sectionFilter?: 'card' | 'bills' | 'all';
+  isDark?: boolean;
+  accentColor?: string;
 }
 
 export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
@@ -66,7 +68,20 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
   showWallet = true,
   showAlterations = true,
   sectionFilter = 'all',
+  isDark = true,
+  accentColor = '#f59e0b',
 }) => {
+  const cardSurface = isDark
+    ? 'bg-slate-900/85 border-white/10 text-slate-100'
+    : 'bg-white/90 border-slate-900/10 text-slate-900 shadow-sm';
+  const subSurface = isDark
+    ? 'bg-white/5 border-white/10'
+    : 'bg-slate-900/5 border-slate-900/10';
+  const headingTxt = isDark ? 'text-white' : 'text-slate-900';
+  const mutedTxt = isDark ? 'text-slate-400' : 'text-slate-600';
+  const inputSurface = isDark
+    ? 'bg-slate-950 border-white/15 text-white'
+    : 'bg-white border-slate-300 text-slate-900';
   const [selectedBill, setSelectedBill] = useState<SaleTransaction | null>(null);
 
   // Size & Family Profile Editor State
@@ -160,11 +175,11 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
       {(sectionFilter === 'all' || sectionFilter === 'bills') &&
         showWallet &&
         (khataDue > 0 || creditNotes.length > 0 || giftVouchers.length > 0) && (
-        <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
+        <section className={`${cardSurface} border rounded-2xl p-4 shadow-lg space-y-3`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Wallet className="w-4 h-4 text-emerald-400" />
-              <h2 className="text-sm font-extrabold text-white">Store Wallet & Khata</h2>
+              <Wallet className="w-4 h-4 text-emerald-500" />
+              <h2 className={`text-sm font-extrabold ${headingTxt}`}>Store Wallet & Khata</h2>
             </div>
             {totalWalletCredit > 0 && (
               <span className="text-[11px] font-mono font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">
@@ -253,10 +268,10 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
 
       {/* 2. Live Alteration & Tailoring Tracker */}
       {(sectionFilter === 'all' || sectionFilter === 'bills') && showAlterations && alterations.length > 0 && (
-        <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
+        <section className={`${cardSurface} border rounded-2xl p-4 shadow-lg space-y-3`}>
           <div className="flex items-center gap-2">
-            <Scissors className="w-4 h-4 text-purple-400" />
-            <h2 className="text-sm font-extrabold text-white">Alteration & Tailoring Status</h2>
+            <Scissors className="w-4 h-4 text-purple-500" />
+            <h2 className={`text-sm font-extrabold ${headingTxt}`}>Alteration & Tailoring Status</h2>
           </div>
           <div className="space-y-2">
             {alterations.map((alt) => (
@@ -291,17 +306,17 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
 
       {/* 3. Previous Bills & Digital Receipts */}
       {(sectionFilter === 'all' || sectionFilter === 'bills') && showPastBills && (
-        <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
+        <section className={`${cardSurface} border rounded-2xl p-4 shadow-lg space-y-3`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Receipt className="w-4 h-4 text-indigo-400" />
-              <h2 className="text-sm font-extrabold text-white">Previous Bills & Receipts</h2>
+              <Receipt className="w-4 h-4" style={{ color: accentColor }} />
+              <h2 className={`text-sm font-extrabold ${headingTxt}`}>Previous Bills & Receipts</h2>
             </div>
-            <span className="text-[11px] font-bold text-slate-400">{sales.length} Bill(s)</span>
+            <span className={`text-[11px] font-bold ${mutedTxt}`}>{sales.length} Bill(s)</span>
           </div>
 
           {sales.length === 0 ? (
-            <p className="text-xs text-slate-400">No past bills found linked to this number yet.</p>
+            <p className={`text-xs ${mutedTxt}`}>No past bills found linked to this number yet.</p>
           ) : (
             <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
               {sales.map((bill) => (
@@ -309,14 +324,14 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
                   key={bill.id}
                   type="button"
                   onClick={() => setSelectedBill(bill)}
-                  className="w-full text-left p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                  className={`w-full text-left p-3 rounded-xl ${subSurface} border transition-colors flex items-center justify-between gap-3 cursor-pointer`}
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-extrabold text-xs text-amber-300">
+                      <span className="font-mono font-extrabold text-xs" style={{ color: accentColor }}>
                         {bill.invoiceNumber}
                       </span>
-                      <span className="text-[10px] text-slate-400">
+                      <span className={`text-[10px] ${mutedTxt}`}>
                         {new Date(bill.date).toLocaleDateString('en-IN', {
                           day: '2-digit',
                           month: 'short',
@@ -324,15 +339,15 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
                         })}
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-300 truncate mt-0.5">
+                    <div className={`text-[11px] truncate mt-0.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                       {bill.items.map((i) => `${i.qty}x ${i.name}`).join(', ')}
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="font-mono font-extrabold text-sm text-white">
+                    <div className={`font-mono font-extrabold text-sm ${headingTxt}`}>
                       ₹{bill.grandTotal.toLocaleString('en-IN')}
                     </div>
-                    <div className="text-[10px] text-indigo-300 font-semibold">View Bill →</div>
+                    <div className="text-[10px] font-semibold" style={{ color: accentColor }}>View Bill →</div>
                   </div>
                 </button>
               ))}
@@ -343,16 +358,17 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
 
       {/* 4. My Sizes, Dates & Family Profile */}
       {(sectionFilter === 'all' || sectionFilter === 'card') && (
-      <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
+      <section className={`${cardSurface} border rounded-2xl p-4 shadow-lg space-y-3`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Ruler className="w-4 h-4 text-pink-400" />
-            <h2 className="text-sm font-extrabold text-white">My Sizes & Family Profile</h2>
+            <Ruler className="w-4 h-4 text-pink-500" />
+            <h2 className={`text-sm font-extrabold ${headingTxt}`}>My Sizes & Family Profile</h2>
           </div>
           <button
             type="button"
             onClick={() => setIsEditingProfile((p) => !p)}
-            className="text-[11px] font-bold text-indigo-300 hover:text-white flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 cursor-pointer"
+            className={`text-[11px] font-bold flex items-center gap-1 px-2.5 py-1 rounded-lg ${subSurface} border cursor-pointer`}
+            style={{ color: accentColor }}
           >
             <Edit2 className="w-3 h-3" />
             <span>{isEditingProfile ? 'Cancel' : 'Edit Sizes'}</span>
@@ -415,21 +431,21 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
           </form>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
-            <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-              <div className="text-slate-400">Shirt / Top</div>
-              <div className="font-bold text-white mt-0.5">
+            <div className={`p-2.5 rounded-xl ${subSurface} border`}>
+              <div className={mutedTxt}>Shirt / Top</div>
+              <div className={`font-bold mt-0.5 ${headingTxt}`}>
                 {customer.profile?.preferredShirtSize || 'Not set'}
               </div>
             </div>
-            <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-              <div className="text-slate-400">Waist / Bottom</div>
-              <div className="font-bold text-white mt-0.5">
+            <div className={`p-2.5 rounded-xl ${subSurface} border`}>
+              <div className={mutedTxt}>Waist / Bottom</div>
+              <div className={`font-bold mt-0.5 ${headingTxt}`}>
                 {customer.profile?.preferredTrouserWaist || 'Not set'}
               </div>
             </div>
-            <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-              <div className="text-slate-400">Preferred Fit</div>
-              <div className="font-bold text-white mt-0.5">
+            <div className={`p-2.5 rounded-xl ${subSurface} border`}>
+              <div className={mutedTxt}>Preferred Fit</div>
+              <div className={`font-bold mt-0.5 ${headingTxt}`}>
                 {customer.profile?.preferredFit || 'Not set'}
               </div>
             </div>
@@ -602,6 +618,8 @@ interface PortalPublicGrowthSectionsProps {
   newArrivals: Product[];
   showNewArrivals?: boolean;
   showReferral?: boolean;
+  isDark?: boolean;
+  accentColor?: string;
 }
 
 export const PortalPublicGrowthSections: React.FC<PortalPublicGrowthSectionsProps> = ({
@@ -611,7 +629,17 @@ export const PortalPublicGrowthSections: React.FC<PortalPublicGrowthSectionsProp
   newArrivals,
   showNewArrivals = true,
   showReferral = true,
+  isDark = true,
+  accentColor = '#f59e0b',
 }) => {
+  const cardSurface = isDark
+    ? 'bg-slate-900/85 border-white/10 text-slate-100'
+    : 'bg-white/90 border-slate-900/10 text-slate-900 shadow-sm';
+  const subSurface = isDark
+    ? 'bg-white/5 border-white/10'
+    : 'bg-slate-900/5 border-slate-900/10';
+  const headingTxt = isDark ? 'text-white' : 'text-slate-900';
+  const mutedTxt = isDark ? 'text-slate-300' : 'text-slate-600';
   const cleanWa = whatsappPhone ? whatsappPhone.replace(/\D/g, '').slice(-10) : '';
   const safeReviewUrl = (() => {
     if (!googleReviewUrl) return undefined;
@@ -637,35 +665,42 @@ export const PortalPublicGrowthSections: React.FC<PortalPublicGrowthSectionsProp
     <div className="space-y-5">
       {/* 5. New Arrivals Showcase / Mini Lookbook */}
       {showNewArrivals && newArrivals.length > 0 && (
-        <section className="w-full max-w-full overflow-hidden bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
+        <section className={`w-full max-w-full overflow-hidden ${cardSurface} border rounded-2xl p-4 shadow-lg space-y-3`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <ShoppingBag className="w-4 h-4 text-amber-400" />
-              <h2 className="text-sm font-extrabold text-white">In-Store New Arrivals</h2>
+              <ShoppingBag className="w-4 h-4" style={{ color: accentColor }} />
+              <h2 className={`text-sm font-extrabold ${headingTxt}`}>In-Store New Arrivals</h2>
             </div>
-            <span className="text-[10px] font-bold text-amber-300 uppercase">Fresh Stock</span>
+            <span className="text-[10px] font-bold uppercase" style={{ color: accentColor }}>Fresh Stock</span>
           </div>
 
           <div className="flex gap-3 overflow-x-auto pb-1">
             {newArrivals.map((prod) => (
               <div
                 key={prod.id}
-                className="min-w-[165px] max-w-[175px] p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col justify-between gap-2 shrink-0"
+                className={`min-w-[165px] max-w-[175px] p-3 rounded-xl ${subSurface} border flex flex-col justify-between gap-2 shrink-0`}
               >
                 <div>
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-indigo-300">
+                  {prod.imageUrl && (
+                    <img
+                      src={prod.imageUrl}
+                      alt={prod.name}
+                      className="w-full h-28 object-cover rounded-lg mb-2 border border-black/10"
+                    />
+                  )}
+                  <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: accentColor }}>
                     {prod.category}
                   </span>
-                  <div className="text-xs font-extrabold text-white line-clamp-2 mt-0.5">
+                  <div className={`text-xs font-extrabold line-clamp-2 mt-0.5 ${headingTxt}`}>
                     {prod.name}
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">
+                  <div className={`text-[10px] mt-0.5 ${mutedTxt}`}>
                     Size: {prod.size} · {prod.color}
                   </div>
                 </div>
 
                 <div className="space-y-2 pt-1">
-                  <div className="text-sm font-mono font-black text-amber-300">
+                  <div className="text-sm font-mono font-black" style={{ color: accentColor }}>
                     ₹{prod.sellingPrice.toLocaleString('en-IN')}
                   </div>
                   {cleanWa && (
@@ -691,22 +726,23 @@ export const PortalPublicGrowthSections: React.FC<PortalPublicGrowthSectionsProp
       {/* 6. Refer a Friend (+1 Stamp) & 7. Google Review Card */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {showReferral && (
-          <section className="bg-gradient-to-br from-indigo-900/70 to-slate-900 border border-indigo-400/25 rounded-2xl p-4 shadow-lg flex flex-col justify-between gap-3">
+          <section className={`${cardSurface} border rounded-2xl p-4 shadow-lg flex flex-col justify-between gap-3`}>
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+              <div className="text-[10px] font-bold uppercase tracking-wider" style={{ color: accentColor }}>
                 Loyalty Bonus
               </div>
-              <h3 className="text-sm font-extrabold text-white mt-0.5">
+              <h3 className={`text-sm font-extrabold mt-0.5 ${headingTxt}`}>
                 Bring a Friend (+1 Stamp!)
               </h3>
-              <p className="text-[11px] text-slate-300 mt-1">
+              <p className={`text-[11px] mt-1 ${mutedTxt}`}>
                 Invite friends to shop with you & earn an extra stamp on your Fantasy Check-in Card.
               </p>
             </div>
             <button
               type="button"
               onClick={handleReferFriend}
-              className="w-full py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
+              style={{ backgroundColor: accentColor }}
+              className="w-full py-2 text-white text-xs font-extrabold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-90"
             >
               <Share2 className="w-3.5 h-3.5" />
               <span>Refer a Friend</span>
@@ -715,16 +751,16 @@ export const PortalPublicGrowthSections: React.FC<PortalPublicGrowthSectionsProp
         )}
 
         {safeReviewUrl && (
-          <section className="bg-gradient-to-br from-amber-500/15 to-slate-900 border border-amber-400/30 rounded-2xl p-4 shadow-lg flex flex-col justify-between gap-3">
+          <section className={`${cardSurface} border rounded-2xl p-4 shadow-lg flex flex-col justify-between gap-3`}>
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1">
+              <div className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1" style={{ color: accentColor }}>
                 <Star className="w-3 h-3 fill-current" />
                 <span>Rate Your Experience</span>
               </div>
-              <h3 className="text-sm font-extrabold text-white mt-0.5">
+              <h3 className={`text-sm font-extrabold mt-0.5 ${headingTxt}`}>
                 Love {brandName}?
               </h3>
-              <p className="text-[11px] text-slate-300 mt-1">
+              <p className={`text-[11px] mt-1 ${mutedTxt}`}>
                 Tap below to leave us a quick 5★ review on Google!
               </p>
             </div>
@@ -732,11 +768,13 @@ export const PortalPublicGrowthSections: React.FC<PortalPublicGrowthSectionsProp
               href={safeReviewUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-2 bg-white hover:bg-slate-100 text-slate-950 text-xs font-extrabold rounded-xl flex items-center justify-center gap-1.5"
+              className={`w-full py-2 text-xs font-extrabold rounded-xl flex items-center justify-center gap-1.5 ${
+                isDark ? 'bg-white text-slate-950 hover:bg-slate-100' : 'bg-slate-900 text-white hover:bg-slate-800'
+              }`}
             >
               <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
               <span>Rate Us 5★ on Google</span>
-              <ExternalLink className="w-3 h-3 text-slate-500" />
+              <ExternalLink className="w-3 h-3 opacity-60" />
             </a>
           </section>
         )}

@@ -708,6 +708,7 @@ ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_social_links BOOL
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_requirements_form BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_address BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS theme JSONB;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT;
 
 -- 25. STORE PUSH NOTIFICATIONS & CUSTOMER BROADCASTS
 CREATE TABLE IF NOT EXISTS store_notifications (
@@ -801,6 +802,7 @@ ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_social_links BOOL
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_requirements_form BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_address BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS theme JSONB;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT;
 
 -- 25. STORE PUSH NOTIFICATIONS & CUSTOMER BROADCASTS
 CREATE TABLE IF NOT EXISTS store_notifications (

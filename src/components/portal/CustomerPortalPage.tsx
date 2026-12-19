@@ -614,6 +614,17 @@ export const CustomerPortalPage: React.FC = () => {
   const activeTheme = portalConfig.theme || DEFAULT_PORTAL_THEME;
   const isDark = activeTheme.isDark;
   const btnRadius = getPortalButtonRadiusClass(activeTheme.buttonShape);
+  const cardSurface = isDark
+    ? 'bg-slate-900/85 border-white/10 text-slate-100'
+    : 'bg-white/90 border-slate-900/10 text-slate-900 shadow-sm';
+  const subSurface = isDark
+    ? 'bg-white/5 border-white/10'
+    : 'bg-slate-900/5 border-slate-900/10';
+  const inputSurface = isDark
+    ? 'bg-slate-950 border-white/15 text-white placeholder:text-slate-500'
+    : 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-400';
+  const headingTxt = isDark ? 'text-white' : 'text-slate-900';
+  const mutedTxt = isDark ? 'text-slate-300' : 'text-slate-600';
   const portalBgStyle: React.CSSProperties = {
     background:
       activeTheme.backgroundType === 'gradient'
@@ -745,20 +756,21 @@ export const CustomerPortalPage: React.FC = () => {
           <>
         {/* Direct Call & WhatsApp Card */}
         {(portalConfig.showCallButton ?? true) && portalConfig.callPhone && (
-          <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
+          <section className={`${cardSurface} border rounded-2xl p-4 shadow-lg space-y-3`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: activeTheme.accentColor }}>
                   Direct Store Contact
                 </span>
-                <div className="text-base font-extrabold text-white font-mono mt-0.5">
+                <div className={`text-base font-extrabold font-mono mt-0.5 ${headingTxt}`}>
                   +91 {portalConfig.callPhone.replace(/\D/g, '').slice(-10)}
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <a
                   href={`tel:${portalConfig.callPhone.replace(/\s+/g, '')}`}
-                  className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm transition-colors"
+                  style={{ backgroundColor: activeTheme.accentColor }}
+                  className={`px-4 py-2.5 text-white text-xs font-bold ${btnRadius} flex items-center gap-1.5 shadow-sm transition-opacity hover:opacity-90`}
                 >
                   <Phone className="w-3.5 h-3.5" />
                   <span>Call Now</span>
@@ -789,24 +801,26 @@ export const CustomerPortalPage: React.FC = () => {
           newArrivals={[]}
           showNewArrivals={false}
           showReferral={portalConfig.showReferral ?? true}
+          isDark={isDark}
+          accentColor={activeTheme.accentColor}
         />
 
         {/* Bottom Store Address Card on Home */}
         {(portalConfig.showAddress ?? true) && (
-          <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 text-center space-y-2">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
+          <section className={`${cardSurface} border rounded-2xl p-4 text-center space-y-2`}>
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider" style={{ color: activeTheme.accentColor }}>
               <MapPin className="w-4 h-4" />
               <span>Visit Our Store</span>
             </div>
-            <p className="text-sm font-semibold text-white">{portalConfig.address}</p>
+            <p className={`text-sm font-semibold ${headingTxt}`}>{portalConfig.address}</p>
             {sanitizeSafeUrl(portalConfig.googleMapsUrl) && (
               <a
                 href={sanitizeSafeUrl(portalConfig.googleMapsUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white/10 hover:bg-white/20 text-xs font-bold text-white rounded-full transition-colors"
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 ${subSurface} border text-xs font-bold rounded-full transition-colors`}
               >
-                <MapPin className="w-3.5 h-3.5 text-amber-300" />
+                <MapPin className="w-3.5 h-3.5" style={{ color: activeTheme.accentColor }} />
                 <span>Open in Google Maps</span>
               </a>
             )}
@@ -867,11 +881,11 @@ export const CustomerPortalPage: React.FC = () => {
           <>
         {/* Customer Sign-In & Check-In Card Section */}
         {(portalConfig.showCheckInCard ?? true) && (
-        <section id="customer-auth-card" className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-4">
+        <section id="customer-auth-card" className={`${cardSurface} border rounded-2xl p-4 shadow-lg space-y-4`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Award className="w-4 h-4 text-amber-400" />
-              <h2 className="text-sm font-extrabold text-white">
+              <Award className="w-4 h-4" style={{ color: activeTheme.accentColor }} />
+              <h2 className={`text-sm font-extrabold ${headingTxt}`}>
                 {signedInCustomer ? 'Your Check-in Card & Rewards' : 'Customer Sign-In (Check-in Card)'}
               </h2>
             </div>
@@ -890,7 +904,7 @@ export const CustomerPortalPage: React.FC = () => {
           {!signedInCustomer ? (
             <div className="space-y-3">
               {/* Sign In / Sign Up Tabs */}
-              <div className="grid grid-cols-2 gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-white/10 text-xs">
+              <div className={`grid grid-cols-2 gap-1.5 ${subSurface} p-1 rounded-xl border text-xs`}>
                 <button
                   type="button"
                   onClick={() => {
@@ -941,7 +955,7 @@ export const CustomerPortalPage: React.FC = () => {
                       value={loginPhone}
                       onChange={(e) => setLoginPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                       placeholder="Enter 10-digit mobile no."
-                      className="flex-1 min-w-0 px-3 py-2.5 text-sm font-mono bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className={`flex-1 min-w-0 px-3 py-2.5 text-sm font-mono ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
                     />
                     <button
                       type="submit"
@@ -969,7 +983,7 @@ export const CustomerPortalPage: React.FC = () => {
                     value={signupName}
                     onChange={(e) => setSignupName(e.target.value)}
                     placeholder="Your Full Name *"
-                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className={`w-full px-3.5 py-2.5 ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
                   />
                   <input
                     type="tel"
@@ -979,14 +993,14 @@ export const CustomerPortalPage: React.FC = () => {
                     value={signupPhone}
                     onChange={(e) => setSignupPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                     placeholder="10-Digit Mobile Number *"
-                    className="w-full px-3.5 py-2.5 font-mono bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className={`w-full px-3.5 py-2.5 font-mono ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
                   />
                   <input
                     type="email"
                     value={signupEmail}
                     onChange={(e) => setSignupEmail(e.target.value)}
                     placeholder="Email (optional)"
-                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className={`w-full px-3.5 py-2.5 ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
                   />
                   <button
                     type="submit"
@@ -1057,7 +1071,7 @@ export const CustomerPortalPage: React.FC = () => {
               />
 
               {/* Check-In Card Details & Stamp History */}
-              <div className="bg-slate-950/70 border border-white/10 rounded-xl p-3.5 space-y-2.5">
+              <div className={`${subSurface} border rounded-xl p-3.5 space-y-2.5`}>
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-slate-200">Check-in Card Details</span>
                   <span className="font-mono text-amber-300 font-bold">
@@ -1137,6 +1151,8 @@ export const CustomerPortalPage: React.FC = () => {
             showWallet={portalConfig.showWallet ?? true}
             showAlterations={portalConfig.showAlterations ?? true}
             sectionFilter="card"
+            isDark={isDark}
+            accentColor={activeTheme.accentColor}
           />
         )}
           </>
@@ -1146,16 +1162,17 @@ export const CustomerPortalPage: React.FC = () => {
         {activeTab === 'bills' && (
           <>
             {!signedInCustomer ? (
-              <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-6 text-center space-y-3">
-                <Receipt className="w-8 h-8 text-indigo-400 mx-auto" />
-                <h2 className="text-sm font-extrabold text-white">Sign In to View Your Bills & Alterations</h2>
-                <p className="text-xs text-slate-300">
+              <section className={`${cardSurface} border rounded-2xl p-6 text-center space-y-3`}>
+                <Receipt className="w-8 h-8 mx-auto" style={{ color: activeTheme.accentColor }} />
+                <h2 className={`text-sm font-extrabold ${headingTxt}`}>Sign In to View Your Bills & Alterations</h2>
+                <p className={`text-xs ${mutedTxt}`}>
                   Access all your past invoices, exchange receipts, and live tailoring status.
                 </p>
                 <button
                   type="button"
                   onClick={() => setActiveTab('card')}
-                  className={`px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold ${btnRadius} cursor-pointer`}
+                  style={{ backgroundColor: activeTheme.accentColor }}
+                  className={`px-5 py-2.5 text-white text-xs font-bold ${btnRadius} cursor-pointer hover:opacity-90`}
                 >
                   Go to Sign In / Sign Up
                 </button>
@@ -1177,6 +1194,8 @@ export const CustomerPortalPage: React.FC = () => {
                 showWallet={portalConfig.showWallet ?? true}
                 showAlterations={portalConfig.showAlterations ?? true}
                 sectionFilter="bills"
+                isDark={isDark}
+                accentColor={activeTheme.accentColor}
               />
             )}
           </>
@@ -1184,11 +1203,11 @@ export const CustomerPortalPage: React.FC = () => {
 
         {/* NOTIFICATIONS TAB */}
         {activeTab === 'alerts' && (
-          <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
+          <section className={`${cardSurface} border rounded-2xl p-4 shadow-lg space-y-3`}>
+            <div className={`flex flex-wrap items-center justify-between gap-2 pb-2 border-b ${isDark ? 'border-white/10' : 'border-slate-200'}`}>
               <div className="flex items-center gap-2">
-                <BellRing className="w-4 h-4 text-amber-300" />
-                <h2 className="text-sm font-extrabold text-white">
+                <BellRing className="w-4 h-4" style={{ color: activeTheme.accentColor }} />
+                <h2 className={`text-sm font-extrabold ${headingTxt}`}>
                   Notifications & Offers ({visibleNotifications.length})
                 </h2>
               </div>
@@ -1279,16 +1298,18 @@ export const CustomerPortalPage: React.FC = () => {
           }
           showNewArrivals={portalConfig.showNewArrivals ?? true}
           showReferral={false}
+          isDark={isDark}
+          accentColor={activeTheme.accentColor}
         />
 
         {/* Customer Requirements Form */}
         {(portalConfig.showRequirementsForm ?? true) && (
-        <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
+        <section className={`${cardSurface} border rounded-2xl p-4 shadow-lg space-y-3`}>
           <div className="flex items-center gap-2">
-            <ClipboardList className="w-4 h-4 text-indigo-400" />
+            <ClipboardList className="w-4 h-4" style={{ color: activeTheme.accentColor }} />
             <div>
-              <h2 className="text-sm font-extrabold text-white">Share Your Requirement</h2>
-              <p className="text-[11px] text-slate-400">
+              <h2 className={`text-sm font-extrabold ${headingTxt}`}>Share Your Requirement</h2>
+              <p className={`text-[11px] ${mutedTxt}`}>
                 Looking for a specific outfit, size, or custom order? Let us know!
               </p>
             </div>
@@ -1310,7 +1331,7 @@ export const CustomerPortalPage: React.FC = () => {
                   value={reqName}
                   onChange={(e) => setReqName(e.target.value)}
                   placeholder="Your Name *"
-                  className="w-full px-3 py-2 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className={`w-full px-3 py-2 ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
                 />
                 <input
                   type="tel"
@@ -1320,7 +1341,7 @@ export const CustomerPortalPage: React.FC = () => {
                   value={reqPhone}
                   onChange={(e) => setReqPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                   placeholder="10-Digit Mobile No. *"
-                  className="w-full px-3 py-2 bg-slate-950 border border-white/15 rounded-xl text-white font-mono placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className={`w-full px-3 py-2 ${inputSurface} border rounded-xl font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500`}
                 />
               </div>
             )}
@@ -1340,21 +1361,21 @@ export const CustomerPortalPage: React.FC = () => {
                 value={reqCategory}
                 onChange={(e) => setReqCategory(e.target.value)}
                 placeholder="Category"
-                className="w-full px-2.5 py-2 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className={`w-full px-2.5 py-2 ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
               />
               <input
                 type="text"
                 value={reqSize}
                 onChange={(e) => setReqSize(e.target.value)}
                 placeholder="Size (e.g. M, XL)"
-                className="w-full px-2.5 py-2 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className={`w-full px-2.5 py-2 ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
               />
               <input
                 type="text"
                 value={reqBudget}
                 onChange={(e) => setReqBudget(e.target.value)}
                 placeholder="Budget (₹)"
-                className="w-full px-2.5 py-2 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className={`w-full px-2.5 py-2 ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
               />
             </div>
 
@@ -1367,7 +1388,7 @@ export const CustomerPortalPage: React.FC = () => {
                   type="date"
                   value={reqVisitDate}
                   onChange={(e) => setReqVisitDate(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-white/15 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className={`w-full px-3 py-2 ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
                 />
               </div>
               <div>
@@ -1379,7 +1400,7 @@ export const CustomerPortalPage: React.FC = () => {
                   value={reqNotes}
                   onChange={(e) => setReqNotes(e.target.value)}
                   placeholder="Color preference, occasion, notes..."
-                  className="w-full px-3 py-2 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className={`w-full px-3 py-2 ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
                 />
               </div>
             </div>

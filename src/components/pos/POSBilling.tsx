@@ -916,6 +916,7 @@ export const POSBilling: React.FC = () => {
       name: item.product.name,
       size: item.product.size,
       color: item.product.color,
+      imageUrl: item.product.imageUrl,
       qty: item.quantity,
       price: item.unitPrice,
       total: item.unitPrice * item.quantity * (1 - item.discountPercent / 100),
@@ -2115,7 +2116,14 @@ export const POSBilling: React.FC = () => {
                   className="p-2.5 hover:bg-indigo-50/60 cursor-pointer flex items-center justify-between gap-3 text-xs transition-colors"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 bg-slate-100 text-slate-800 rounded">
+                    {p.imageUrl && (
+                      <img
+                        src={p.imageUrl}
+                        alt={p.name}
+                        className="w-8 h-8 rounded-lg object-cover border border-slate-200 shrink-0"
+                      />
+                    )}
+                    <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 bg-slate-100 text-slate-800 rounded shrink-0">
                       {p.size}
                     </span>
                     <div className="min-w-0">
@@ -2497,6 +2505,15 @@ export const POSBilling: React.FC = () => {
                           </td>
 
                           <td className="py-3 px-3">
+                            <div className="flex items-center gap-2.5">
+                              {item.product.imageUrl && (
+                                <img
+                                  src={item.product.imageUrl}
+                                  alt={item.product.name}
+                                  className="w-9 h-9 rounded-lg object-cover border border-slate-200 shrink-0"
+                                />
+                              )}
+                              <div className="min-w-0">
                             <div className="font-bold text-slate-900 text-xs flex items-center gap-1.5 flex-wrap">
                               <span>{item.product.name}</span>
                               {item.product.id.startsWith('custom-') && (
@@ -2509,6 +2526,8 @@ export const POSBilling: React.FC = () => {
                               <span className="font-semibold text-slate-700">{item.product.sku}</span>
                               <span>·</span>
                               <span>{item.product.category}</span>
+                            </div>
+                              </div>
                             </div>
                             {item.alteration?.needed && (
                               <div className="text-[10px] text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded mt-1 font-medium flex items-center gap-1">

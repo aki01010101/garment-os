@@ -391,6 +391,7 @@ export function mapProductToDb(p: Product, userId?: string) {
     tax_inclusive: p.taxInclusive ?? true,
     purchase_source: p.purchaseSource || null,
     description: p.description || null,
+    image_url: p.imageUrl || null,
     updated_at: new Date().toISOString(),
     ...(userId ? { user_id: userId } : {}),
   };
@@ -418,6 +419,7 @@ export function mapProductFromDb(row: any): Product {
     taxInclusive: row.tax_inclusive ?? true,
     purchaseSource: row.purchase_source || undefined,
     description: row.description || undefined,
+    imageUrl: row.image_url || undefined,
   };
 }
 

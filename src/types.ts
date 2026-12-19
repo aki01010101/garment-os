@@ -225,6 +225,7 @@ export interface Product {
   taxRate: number; // e.g. 5 or 12 (%)
   purchaseSource?: 'billed' | 'cash' | 'mixed';
   description?: string;
+  imageUrl?: string;
   taxInclusive?: boolean; // Optional per-item override (default inherits from activeCompany)
   brand?: string;
   rack?: string;
@@ -985,6 +986,7 @@ export interface CustomerDisplayItem {
   name: string;
   size?: string;
   color?: string;
+  imageUrl?: string;
   qty: number;
   price: number;
   total: number;

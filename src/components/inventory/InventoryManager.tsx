@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
+import { compressImageFileToDataUrl } from '../../utils/imageCompress';
 import {
   Product,
   ClothingCategory,
@@ -33,6 +34,9 @@ import {
   Flame,
   TrendingUp,
   BookOpen,
+  Upload,
+  Image as ImageIcon,
+  X,
 } from 'lucide-react';
 import { CameraBarcodeScannerModal } from '../common/CameraBarcodeScannerModal';
 import { BulkUpdateModal } from './BulkUpdateModal';
@@ -116,6 +120,7 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
     taxInclusive: true,
     purchaseSource: 'billed',
     description: '',
+    imageUrl: '',
   });
 
   const handleOpenAdd = () => {
@@ -138,6 +143,7 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
       taxInclusive: true,
       purchaseSource: 'billed',
       description: '',
+      imageUrl: '',
     });
     setIsModalOpen(true);
   };
@@ -741,11 +747,26 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
                     />
                   </td>
                   <td className="py-3 px-3">
-                    <div className="font-bold text-slate-900 text-xs">{p.name}</div>
-                    <div className="text-[11px] text-slate-500 font-mono flex items-center gap-1.5 mt-0.5">
-                      <span className="font-semibold text-slate-700">{p.sku}</span>
-                      <span>·</span>
-                      <span className="text-[10px] text-slate-400">Barcode: {p.barcode}</span>
+                    <div className="flex items-center gap-2.5">
+                      {p.imageUrl ? (
+                        <img
+                          src={p.imageUrl}
+                          alt={p.name}
+                          className="w-9 h-9 rounded-lg object-cover border border-slate-200 shrink-0 bg-slate-50"
+                        />
+                      ) : (
+                        <div className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
+                          <ImageIcon className="w-4 h-4" />
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-bold text-slate-900 text-xs">{p.name}</div>
+                        <div className="text-[11px] text-slate-500 font-mono flex items-center gap-1.5 mt-0.5">
+                          <span className="font-semibold text-slate-700">{p.sku}</span>
+                          <span>·</span>
+                          <span className="text-[10px] text-slate-400">Barcode: {p.barcode}</span>
+                        </div>
+                      </div>
                     </div>
                   </td>
 
@@ -1319,6 +1340,57 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
                     }
                     className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-mono"
                   />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block font-semibold text-slate-700">Article Photo (Shown on POS, Customer Screen & App)</label>
+                <div className="flex items-center gap-3">
+                  {formData.imageUrl ? (
+                    <div className="relative w-14 h-14 rounded-xl overflow-hidden border border-slate-200 shrink-0 bg-slate-50">
+                      <img src={formData.imageUrl} alt="Article" className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, imageUrl: '' })}
+                        className="absolute top-0.5 right-0.5 p-0.5 bg-slate-900/80 text-white rounded-full cursor-pointer"
+                        title="Remove photo"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="w-14 h-14 rounded-xl bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center text-slate-400 shrink-0">
+                      <ImageIcon className="w-5 h-5" />
+                    </div>
+                  )}
+                  <div className="flex-1 space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <label className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg font-bold flex items-center gap-1.5 cursor-pointer">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Upload Photo</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const f = e.target.files?.[0];
+                            if (!f) return;
+                            try {
+                              const dataUrl = await compressImageFileToDataUrl(f);
+                              setFormData((prev) => ({ ...prev, imageUrl: dataUrl }));
+                            } catch {}
+                          }}
+                        />
+                      </label>
+                    </div>
+                    <input
+                      type="text"
+                      value={formData.imageUrl || ''}
+                      onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                      placeholder="Or paste image URL..."
+                      className="w-full px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-[11px]"
+                    />
+                  </div>
                 </div>
               </div>
 

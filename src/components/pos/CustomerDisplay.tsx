@@ -816,9 +816,13 @@ export const CustomerDisplay: React.FC = () => {
                         }`}
                       >
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <div className="w-5 h-5 rounded-md bg-indigo-600 text-white font-black flex items-center justify-center shrink-0 text-[10px] shadow-2xs">
-                            {idx + 1}
-                          </div>
+                          {item.imageUrl ? (
+                            <img src={item.imageUrl} alt={item.name} className="w-6 h-6 rounded-md object-cover shrink-0 border border-white/20" />
+                          ) : (
+                            <div className="w-5 h-5 rounded-md bg-indigo-600 text-white font-black flex items-center justify-center shrink-0 text-[10px] shadow-2xs">
+                              {idx + 1}
+                            </div>
+                          )}
                           <div className="min-w-0">
                             <div className={`text-[11px] font-bold truncate leading-tight ${isLight ? 'text-slate-900' : 'text-white'}`}>
                               {item.name}
@@ -853,9 +857,13 @@ export const CustomerDisplay: React.FC = () => {
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-6 h-6 rounded-lg bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0 text-[11px] shadow-2xs">
-                            {idx + 1}
-                          </div>
+                          {item.imageUrl ? (
+                            <img src={item.imageUrl} alt={item.name} className="w-7 h-7 rounded-lg object-cover shrink-0 border border-white/20" />
+                          ) : (
+                            <div className="w-6 h-6 rounded-lg bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0 text-[11px] shadow-2xs">
+                              {idx + 1}
+                            </div>
+                          )}
                           <div className="min-w-0">
                             <div className={`text-xs font-extrabold truncate ${isLight ? 'text-slate-900' : 'text-white'}`}>
                               {item.name}
@@ -891,9 +899,13 @@ export const CustomerDisplay: React.FC = () => {
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs shadow-xs">
-                            {idx + 1}
-                          </div>
+                          {item.imageUrl ? (
+                            <img src={item.imageUrl} alt={item.name} className="w-9 h-9 rounded-xl object-cover shrink-0 border border-white/20" />
+                          ) : (
+                            <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs shadow-xs">
+                              {idx + 1}
+                            </div>
+                          )}
                           <div className="min-w-0">
                             <div className={`text-sm font-extrabold truncate ${isLight ? 'text-slate-900' : 'text-white'}`}>
                               {item.name}
@@ -941,9 +953,13 @@ export const CustomerDisplay: React.FC = () => {
                         }`}
                       >
                         <div className="flex items-center gap-3.5 min-w-0">
-                          <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white font-black flex items-center justify-center shrink-0 text-sm shadow-xs">
-                            {idx + 1}
-                          </div>
+                          {item.imageUrl ? (
+                            <img src={item.imageUrl} alt={item.name} className="w-11 h-11 rounded-xl object-cover shrink-0 border border-white/20" />
+                          ) : (
+                            <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white font-black flex items-center justify-center shrink-0 text-sm shadow-xs">
+                              {idx + 1}
+                            </div>
+                          )}
                           <div className="min-w-0">
                             <div className={`text-base font-extrabold truncate ${isLight ? 'text-slate-900' : 'text-white'}`}>
                               {item.name}
