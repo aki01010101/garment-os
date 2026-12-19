@@ -1095,5 +1095,42 @@ export interface GiftVoucher {
   redemptionHistory?: GiftVoucherRedemption[];
 }
 
+export interface StorePortalSocialLink {
+  id: string;
+  platform: 'instagram' | 'facebook' | 'youtube' | 'whatsapp' | 'website' | 'google_review' | 'custom';
+  label: string;
+  url: string;
+  enabled: boolean;
+}
+
+export interface StorePortalConfig {
+  id?: string;
+  userId?: string;
+  brandName: string;
+  tagline: string;
+  logoUrl?: string;
+  callPhone: string;
+  whatsappPhone?: string;
+  address: string;
+  googleMapsUrl?: string;
+  socialLinks: StorePortalSocialLink[];
+  updatedAt?: string;
+}
+
+export interface CustomerRequirement {
+  id: string;
+  userId?: string;
+  customerId?: string;
+  customerName: string;
+  customerPhone: string;
+  requirementTitle: string;
+  category?: string;
+  preferredSize?: string;
+  budget?: string;
+  notes?: string;
+  status: 'pending' | 'contacted' | 'fulfilled';
+  createdAt: string;
+}
+
 
 

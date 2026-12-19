@@ -53,10 +53,12 @@ import {
   Cake,
   Award,
   Gift,
+  ClipboardList,
 } from 'lucide-react';
 import { RFMCampaignsManager } from './RFMCampaignsManager';
 import { CelebrationsManager } from './CelebrationsManager';
 import { WhatsAppLookbookModal } from './WhatsAppLookbookModal';
+import { CustomerRequirementsInbox } from './CustomerRequirementsInbox';
 
 export const CustomerCRM: React.FC = () => {
   const {
@@ -73,7 +75,7 @@ export const CustomerCRM: React.FC = () => {
     setIsReceiptModalOpen,
   } = useApp();
 
-  const [crmView, setCrmView] = useState<'directory' | 'rfm_campaigns' | 'celebrations'>('directory');
+  const [crmView, setCrmView] = useState<'directory' | 'rfm_campaigns' | 'celebrations' | 'requirements'>('directory');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
   const [companyFilter, setCompanyFilter] = useState<string>('all');
@@ -428,6 +430,18 @@ export const CustomerCRM: React.FC = () => {
         </button>
 
         <button
+          onClick={() => setCrmView('requirements')}
+          className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
+            crmView === 'requirements'
+              ? 'bg-white text-slate-900 shadow-xs font-bold'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <ClipboardList className="w-3.5 h-3.5 text-indigo-600" />
+          <span>Customer Requirements</span>
+        </button>
+
+        <button
           type="button"
           onClick={() => {
             setLookbookTargetCustomer(selectedCustomer || null);
@@ -445,6 +459,8 @@ export const CustomerCRM: React.FC = () => {
         <CelebrationsManager />
       ) : crmView === 'rfm_campaigns' ? (
         <RFMCampaignsManager />
+      ) : crmView === 'requirements' ? (
+        <CustomerRequirementsInbox />
       ) : (
         /* Main Grid: Customer Directory & Detail Drawer */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

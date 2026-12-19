@@ -1,0 +1,835 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import QRCode from 'qrcode';
+import {
+  Phone,
+  MapPin,
+  Instagram,
+  Facebook,
+  Youtube,
+  MessageCircle,
+  Globe,
+  Star,
+  QrCode,
+  Download,
+  Smartphone,
+  LogIn,
+  LogOut,
+  CheckCircle2,
+  Sparkles,
+  Award,
+  Send,
+  ClipboardList,
+  ExternalLink,
+  X,
+  Clock,
+  Loader2,
+  Store,
+  Share2,
+} from 'lucide-react';
+import {
+  Customer,
+  CustomerRequirement,
+  LoyaltyConfig,
+  StorePortalConfig,
+  StorePortalSocialLink,
+} from '../../types';
+import {
+  DEFAULT_STORE_PORTAL_CONFIG,
+  fetchCustomerRequirements,
+  fetchStorePortalConfig,
+  lookupCustomerForPortal,
+  submitCustomerRequirement,
+} from '../../services/supabase';
+import { DEFAULT_STAMP_CARD_CONFIG } from '../../data/seedData';
+import { LoyaltyStampCard } from '../loyalty/LoyaltyStampCard';
+
+const PORTAL_CUSTOMER_PHONE_KEY = 'garment_os_portal_customer_phone';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+export const CustomerPortalPage: React.FC = () => {
+  const storeUserId = useMemo(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('store') || params.get('u') || undefined;
+    } catch {
+      return undefined;
+    }
+  }, []);
+
+  const [portalConfig, setPortalConfig] = useState<StorePortalConfig>(DEFAULT_STORE_PORTAL_CONFIG);
+  const [isLoadingConfig, setIsLoadingConfig] = useState(true);
+
+  // PWA Install Prompt
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstalled, setIsInstalled] = useState(false);
+  const [showIosInstallTip, setShowIosInstallTip] = useState(false);
+
+  // QR Modal
+  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
+  const [portalQrDataUrl, setPortalQrDataUrl] = useState<string>('');
+
+  // Customer Sign-In & Check-In Card
+  const [loginPhone, setLoginPhone] = useState<string>(() => {
+    try {
+      return localStorage.getItem(PORTAL_CUSTOMER_PHONE_KEY) || '';
+    } catch {
+      return '';
+    }
+  });
+  const [signedInCustomer, setSignedInCustomer] = useState<Customer | null>(null);
+  const [loyaltyConfig, setLoyaltyConfig] = useState<LoyaltyConfig | undefined>(undefined);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [signInError, setSignInError] = useState<string | null>(null);
+
+  // Customer Requirements Form & History
+  const [reqName, setReqName] = useState('');
+  const [reqPhone, setReqPhone] = useState('');
+  const [reqTitle, setReqTitle] = useState('');
+  const [reqCategory, setReqCategory] = useState('');
+  const [reqSize, setReqSize] = useState('');
+  const [reqBudget, setReqBudget] = useState('');
+  const [reqNotes, setReqNotes] = useState('');
+  const [isSubmittingReq, setIsSubmittingReq] = useState(false);
+  const [reqSuccessMsg, setReqSuccessMsg] = useState<string | null>(null);
+  const [reqErrorMsg, setReqErrorMsg] = useState<string | null>(null);
+  const [customerRequirements, setCustomerRequirements] = useState<CustomerRequirement[]>([]);
+
+  // Load Store Portal Config
+  useEffect(() => {
+    let mounted = true;
+    setIsLoadingConfig(true);
+    fetchStorePortalConfig(storeUserId)
+      .then((cfg) => {
+        if (mounted) {
+          setPortalConfig(cfg);
+          document.title = `${cfg.brandName} - Customer Club & Store`;
+        }
+      })
+      .finally(() => {
+        if (mounted) setIsLoadingConfig(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [storeUserId]);
+
+  // Auto sign-in if phone saved in localStorage
+  useEffect(() => {
+    if (loginPhone && loginPhone.length === 10 && !signedInCustomer) {
+      handleCustomerSignIn(loginPhone, true);
+    }
+  }, []);
+
+  // PWA Install Event Listener
+  useEffect(() => {
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as any).standalone === true;
+    if (isStandalone) setIsInstalled(true);
+
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onAppInstalled = () => {
+      setIsInstalled(true);
+      setDeferredPrompt(null);
+    };
+
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, []);
+
+  // Generate QR for this Store Portal page
+  useEffect(() => {
+    const url = window.location.href;
+    QRCode.toDataURL(url, { width: 260, margin: 1 })
+      .then(setPortalQrDataUrl)
+      .catch(() => {});
+  }, [storeUserId]);
+
+  const handleInstallApp = async () => {
+    if (deferredPrompt) {
+      await deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        setIsInstalled(true);
+      }
+      setDeferredPrompt(null);
+      return;
+    }
+    const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    if (isIos) {
+      setShowIosInstallTip((prev) => !prev);
+    } else {
+      alert('To install: open your browser menu (⋮) and tap "Install App" or "Add to Home screen".');
+    }
+  };
+
+  const handleCustomerSignIn = async (phoneArg?: string, silent = false) => {
+    const cleanPhone = (phoneArg ?? loginPhone).replace(/\D/g, '').slice(0, 10);
+    if (cleanPhone.length !== 10) {
+      if (!silent) setSignInError('Please enter your 10-digit mobile number.');
+      return;
+    }
+
+    setIsSigningIn(true);
+    setSignInError(null);
+    try {
+      const { customer, loyaltyConfig: lCfg } = await lookupCustomerForPortal(cleanPhone, storeUserId);
+      if (customer) {
+        setSignedInCustomer(customer);
+        if (lCfg) setLoyaltyConfig(lCfg);
+        setReqName(customer.name);
+        setReqPhone(cleanPhone);
+        try {
+          localStorage.setItem(PORTAL_CUSTOMER_PHONE_KEY, cleanPhone);
+        } catch {}
+        const reqs = await fetchCustomerRequirements(storeUserId, cleanPhone);
+        setCustomerRequirements(reqs);
+      } else {
+        if (!silent) {
+          setSignInError(
+            'No check-in card found for this mobile number yet. Visit our store or submit a requirement below to get started!'
+          );
+        }
+      }
+    } catch {
+      if (!silent) setSignInError('Unable to check your card right now. Please try again.');
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleSignOut = () => {
+    setSignedInCustomer(null);
+    setCustomerRequirements([]);
+    setLoginPhone('');
+    try {
+      localStorage.removeItem(PORTAL_CUSTOMER_PHONE_KEY);
+    } catch {}
+  };
+
+  const handleSubmitRequirement = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setReqErrorMsg(null);
+    setReqSuccessMsg(null);
+
+    const cleanPhone = reqPhone.replace(/\D/g, '').slice(0, 10);
+    if (!reqName.trim()) {
+      setReqErrorMsg('Please enter your name.');
+      return;
+    }
+    if (cleanPhone.length !== 10) {
+      setReqErrorMsg('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    if (!reqTitle.trim()) {
+      setReqErrorMsg('Please describe what garment or item you are looking for.');
+      return;
+    }
+
+    setIsSubmittingReq(true);
+    try {
+      const res = await submitCustomerRequirement(
+        {
+          userId: storeUserId || portalConfig.userId,
+          customerId: signedInCustomer?.id,
+          customerName: reqName.trim(),
+          customerPhone: cleanPhone,
+          requirementTitle: reqTitle.trim(),
+          category: reqCategory.trim() || undefined,
+          preferredSize: reqSize.trim() || undefined,
+          budget: reqBudget.trim() || undefined,
+          notes: reqNotes.trim() || undefined,
+        },
+        storeUserId || portalConfig.userId
+      );
+
+      if (res.success && res.requirement) {
+        setReqSuccessMsg('Your requirement has been sent to our store team! We will contact you shortly.');
+        setCustomerRequirements((prev) => [res.requirement!, ...prev]);
+        setReqTitle('');
+        setReqCategory('');
+        setReqSize('');
+        setReqBudget('');
+        setReqNotes('');
+      } else {
+        setReqErrorMsg(res.error || 'Could not submit requirement.');
+      }
+    } finally {
+      setIsSubmittingReq(false);
+    }
+  };
+
+  const getSocialButtonStyle = (platform: StorePortalSocialLink['platform']) => {
+    switch (platform) {
+      case 'instagram':
+        return {
+          icon: <Instagram className="w-4 h-4 shrink-0" />,
+          classes: 'bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500 text-white hover:opacity-95',
+        };
+      case 'facebook':
+        return {
+          icon: <Facebook className="w-4 h-4 shrink-0" />,
+          classes: 'bg-blue-600 text-white hover:bg-blue-700',
+        };
+      case 'youtube':
+        return {
+          icon: <Youtube className="w-4 h-4 shrink-0" />,
+          classes: 'bg-red-600 text-white hover:bg-red-700',
+        };
+      case 'whatsapp':
+        return {
+          icon: <MessageCircle className="w-4 h-4 shrink-0" />,
+          classes: 'bg-emerald-600 text-white hover:bg-emerald-700',
+        };
+      case 'google_review':
+        return {
+          icon: <Star className="w-4 h-4 shrink-0 fill-current" />,
+          classes: 'bg-amber-500 text-slate-950 hover:bg-amber-400',
+        };
+      default:
+        return {
+          icon: <Globe className="w-4 h-4 shrink-0" />,
+          classes: 'bg-slate-800 text-white hover:bg-slate-700',
+        };
+    }
+  };
+
+  const activeSocialLinks = (portalConfig.socialLinks || []).filter(
+    (s) => s.enabled && s.url && s.url.trim().length > 0
+  );
+
+  const stampConfig = loyaltyConfig?.stampCard || DEFAULT_STAMP_CARD_CONFIG;
+  const currentStamps = signedInCustomer?.loyaltyStamps || 0;
+  const stampsLeftFor5th = Math.max(0, 5 - currentStamps);
+  const stampsLeftFor10th = Math.max(0, 10 - currentStamps);
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+      {/* Top Brand Header */}
+      <header className="bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-950 border-b border-white/10 px-4 pt-6 pb-6">
+        <div className="max-w-lg mx-auto flex flex-col items-center text-center space-y-3">
+          {portalConfig.logoUrl ? (
+            <div className="w-20 h-20 rounded-2xl bg-white p-1.5 shadow-xl ring-2 ring-amber-400/60 overflow-hidden flex items-center justify-center">
+              <img
+                src={portalConfig.logoUrl}
+                alt={portalConfig.brandName}
+                className="w-full h-full object-contain rounded-xl"
+              />
+            </div>
+          ) : (
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-amber-500 flex items-center justify-center shadow-xl ring-2 ring-white/20">
+              <Store className="w-8 h-8 text-white" />
+            </div>
+          )}
+
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-white">
+              {isLoadingConfig ? 'Loading Store...' : portalConfig.brandName}
+            </h1>
+            {portalConfig.tagline && (
+              <p className="text-xs text-slate-300 mt-1">{portalConfig.tagline}</p>
+            )}
+          </div>
+
+          {/* Action Pills: Install App + QR Code */}
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            {!isInstalled && (
+              <button
+                type="button"
+                onClick={handleInstallApp}
+                className="px-3.5 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold rounded-full flex items-center gap-1.5 shadow-md cursor-pointer transition-colors"
+              >
+                <Smartphone className="w-3.5 h-3.5" />
+                <span>Install App on Phone</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setIsQrModalOpen(true)}
+              className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-bold rounded-full flex items-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <QrCode className="w-3.5 h-3.5 text-amber-300" />
+              <span>Show Page QR</span>
+            </button>
+          </div>
+
+          {showIosInstallTip && (
+            <div className="w-full p-3 rounded-xl bg-indigo-900/60 border border-indigo-400/30 text-[11px] text-indigo-100">
+              On iPhone/iPad Safari: tap the <strong>Share</strong> icon at the bottom, then select{' '}
+              <strong>Add to Home Screen</strong>.
+            </div>
+          )}
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 px-4 py-5 space-y-5 max-w-lg w-full mx-auto">
+        {/* Direct Call & WhatsApp Card */}
+        {portalConfig.callPhone && (
+          <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                  Direct Store Contact
+                </span>
+                <div className="text-base font-extrabold text-white font-mono mt-0.5">
+                  +91 {portalConfig.callPhone.replace(/\D/g, '').slice(-10)}
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href={`tel:${portalConfig.callPhone.replace(/\s+/g, '')}`}
+                  className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm transition-colors"
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  <span>Call Now</span>
+                </a>
+                {portalConfig.whatsappPhone && (
+                  <a
+                    href={`https://wa.me/91${portalConfig.whatsappPhone.replace(/\D/g, '').slice(-10)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm transition-colors"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>WhatsApp</span>
+                  </a>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Customer Sign-In & Check-In Card Section */}
+        <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Award className="w-4 h-4 text-amber-400" />
+              <h2 className="text-sm font-extrabold text-white">
+                {signedInCustomer ? 'Your Check-in Card & Rewards' : 'Customer Sign-In (Check-in Card)'}
+              </h2>
+            </div>
+            {signedInCustomer && (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="text-[11px] font-semibold text-slate-300 hover:text-white flex items-center gap-1 px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 cursor-pointer"
+              >
+                <LogOut className="w-3 h-3" />
+                <span>Sign Out</span>
+              </button>
+            )}
+          </div>
+
+          {!signedInCustomer ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleCustomerSignIn();
+              }}
+              className="space-y-3"
+            >
+              <p className="text-xs text-slate-300">
+                Sign in with your registered 10-digit mobile number to view your{' '}
+                <strong className="text-amber-300">Fantasy Check-in Card</strong>, stamp history, and reward gifts.
+              </p>
+              <div className="flex items-center gap-2">
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  value={loginPhone}
+                  onChange={(e) => setLoginPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  placeholder="Enter 10-digit mobile no."
+                  className="flex-1 px-3.5 py-2.5 text-sm font-mono bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <button
+                  type="submit"
+                  disabled={isSigningIn}
+                  className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer shrink-0"
+                >
+                  {isSigningIn ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <LogIn className="w-4 h-4" />
+                  )}
+                  <span>Sign In</span>
+                </button>
+              </div>
+              {signInError && (
+                <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-400/20 rounded-lg p-2.5">
+                  {signInError}
+                </p>
+              )}
+            </form>
+          ) : (
+            <div className="space-y-4">
+              {/* Customer Profile Summary */}
+              <div className="flex items-center justify-between bg-white/5 border border-white/10 rounded-xl p-3">
+                <div>
+                  <div className="text-sm font-extrabold text-white">{signedInCustomer.name}</div>
+                  <div className="text-[11px] font-mono text-slate-400">
+                    +91 {signedInCustomer.phone}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-400/30 px-2.5 py-1 rounded-full">
+                    <Sparkles className="w-3 h-3" />
+                    <span>{signedInCustomer.loyaltyPoints} Pts</span>
+                  </div>
+                  {(signedInCustomer.outstandingCredit || 0) > 0 && (
+                    <div className="text-[10px] text-rose-300 font-mono mt-1">
+                      Khata Due: ₹{(signedInCustomer.outstandingCredit || 0).toLocaleString('en-IN')}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Live Check-In Card */}
+              <LoyaltyStampCard
+                customerName={signedInCustomer.name}
+                customerPhone={signedInCustomer.phone}
+                stamps={signedInCustomer.loyaltyStamps || 0}
+                cyclesCompleted={signedInCustomer.stampCardCyclesCompleted || 0}
+                config={stampConfig}
+                showTermsInitially={true}
+              />
+
+              {/* Check-In Card Details & Stamp History */}
+              <div className="bg-slate-950/70 border border-white/10 rounded-xl p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-slate-200">Check-in Card Details</span>
+                  <span className="font-mono text-amber-300 font-bold">
+                    {currentStamps}/10 Stamps · Cycle #{(signedInCustomer.stampCardCyclesCompleted || 0) + 1}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                  <div className="p-2 rounded-lg bg-white/5 border border-white/10">
+                    <div className="text-slate-400">5th Visit Reward</div>
+                    <div className="font-bold text-white mt-0.5">
+                      {currentStamps >= 5 ? 'Unlocked! ₹200 item free' : `${stampsLeftFor5th} more stamp(s)`}
+                    </div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-white/5 border border-white/10">
+                    <div className="text-slate-400">10th Visit Reward</div>
+                    <div className="font-bold text-white mt-0.5">
+                      {currentStamps >= 10 ? 'Unlocked! ₹400 item free' : `${stampsLeftFor10th} more stamp(s)`}
+                    </div>
+                  </div>
+                </div>
+
+                {signedInCustomer.stampHistory && signedInCustomer.stampHistory.length > 0 && (
+                  <div className="pt-2 border-t border-white/10 space-y-1.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Recent Stamp Activity
+                    </div>
+                    <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                      {signedInCustomer.stampHistory.slice(0, 8).map((log) => (
+                        <div
+                          key={log.id}
+                          className="flex items-center justify-between text-[11px] bg-white/5 px-2.5 py-1.5 rounded-lg"
+                        >
+                          <div>
+                            <span className="font-semibold text-white">
+                              {log.stampsDelta > 0 ? `+${log.stampsDelta} Stamp` : `${log.stampsDelta} Stamp`}
+                            </span>
+                            {log.invoiceNumber && (
+                              <span className="text-slate-400 font-mono ml-1.5">
+                                #{log.invoiceNumber}
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-slate-400 text-[10px]">
+                            {new Date(log.date).toLocaleDateString('en-IN', {
+                              day: '2-digit',
+                              month: 'short',
+                              year: 'numeric',
+                            })}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Social Media Buttons */}
+        <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-extrabold text-white">Connect With Us</h2>
+            <button
+              type="button"
+              onClick={() => setIsQrModalOpen(true)}
+              className="text-[11px] font-semibold text-amber-300 hover:text-amber-200 flex items-center gap-1 cursor-pointer"
+            >
+              <QrCode className="w-3.5 h-3.5" />
+              <span>View QR</span>
+            </button>
+          </div>
+
+          {activeSocialLinks.length === 0 ? (
+            <p className="text-xs text-slate-400">
+              Social media links can be added in POS Settings → Customer App & Portal.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-2.5">
+              {activeSocialLinks.map((link) => {
+                const style = getSocialButtonStyle(link.platform);
+                return (
+                  <a
+                    key={link.id}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`w-full px-4 py-3 rounded-xl text-xs font-bold flex items-center justify-between shadow-sm transition-all ${style.classes}`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      {style.icon}
+                      <span>{link.label}</span>
+                    </span>
+                    <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+                  </a>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Customer Requirements Form */}
+        <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
+          <div className="flex items-center gap-2">
+            <ClipboardList className="w-4 h-4 text-indigo-400" />
+            <div>
+              <h2 className="text-sm font-extrabold text-white">Share Your Requirement</h2>
+              <p className="text-[11px] text-slate-400">
+                Looking for a specific outfit, size, or custom order? Let us know!
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmitRequirement} className="space-y-2.5 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input
+                type="text"
+                required
+                value={reqName}
+                onChange={(e) => setReqName(e.target.value)}
+                placeholder="Your Name *"
+                className="w-full px-3 py-2 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <input
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                required
+                value={reqPhone}
+                onChange={(e) => setReqPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                placeholder="10-Digit Mobile No. *"
+                className="w-full px-3 py-2 bg-slate-950 border border-white/15 rounded-xl text-white font-mono placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <input
+              type="text"
+              required
+              value={reqTitle}
+              onChange={(e) => setReqTitle(e.target.value)}
+              placeholder="What are you looking for? (e.g. Festive Kurti, Track Suit) *"
+              className="w-full px-3 py-2 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+
+            <div className="grid grid-cols-3 gap-2">
+              <input
+                type="text"
+                value={reqCategory}
+                onChange={(e) => setReqCategory(e.target.value)}
+                placeholder="Category"
+                className="w-full px-2.5 py-2 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <input
+                type="text"
+                value={reqSize}
+                onChange={(e) => setReqSize(e.target.value)}
+                placeholder="Size (e.g. M, XL)"
+                className="w-full px-2.5 py-2 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <input
+                type="text"
+                value={reqBudget}
+                onChange={(e) => setReqBudget(e.target.value)}
+                placeholder="Budget (₹)"
+                className="w-full px-2.5 py-2 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <textarea
+              rows={2}
+              value={reqNotes}
+              onChange={(e) => setReqNotes(e.target.value)}
+              placeholder="Color preference, occasion date, or tailoring notes (optional)"
+              className="w-full px-3 py-2 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+
+            <button
+              type="submit"
+              disabled={isSubmittingReq}
+              className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 text-white font-bold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            >
+              {isSubmittingReq ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Send className="w-4 h-4" />
+              )}
+              <span>Submit Requirement</span>
+            </button>
+
+            {reqSuccessMsg && (
+              <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>{reqSuccessMsg}</span>
+              </div>
+            )}
+            {reqErrorMsg && (
+              <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-200">
+                {reqErrorMsg}
+              </div>
+            )}
+          </form>
+
+          {/* Customer's Submitted Requirements */}
+          {customerRequirements.length > 0 && (
+            <div className="pt-3 border-t border-white/10 space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Your Recent Requests
+              </div>
+              {customerRequirements.slice(0, 5).map((r) => (
+                <div
+                  key={r.id}
+                  className="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2 text-xs"
+                >
+                  <div>
+                    <div className="font-bold text-white">{r.requirementTitle}</div>
+                    <div className="text-[10px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                      <Clock className="w-3 h-3" />
+                      <span>{new Date(r.createdAt).toLocaleDateString('en-IN')}</span>
+                      {r.preferredSize && <span>· Size: {r.preferredSize}</span>}
+                    </div>
+                  </div>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                      r.status === 'fulfilled'
+                        ? 'bg-emerald-500/20 text-emerald-300'
+                        : r.status === 'contacted'
+                        ? 'bg-amber-500/20 text-amber-300'
+                        : 'bg-indigo-500/20 text-indigo-300'
+                    }`}
+                  >
+                    {r.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
+
+      {/* Bottom Store Address Footer */}
+      <footer className="mt-4 bg-slate-900 border-t border-white/10 px-4 py-6">
+        <div className="max-w-lg mx-auto text-center space-y-2.5">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
+            <MapPin className="w-4 h-4" />
+            <span>Visit Our Store</span>
+          </div>
+          <p className="text-sm font-semibold text-white">{portalConfig.address}</p>
+          {portalConfig.googleMapsUrl && (
+            <a
+              href={portalConfig.googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white/10 hover:bg-white/20 text-xs font-bold text-white rounded-full transition-colors"
+            >
+              <MapPin className="w-3.5 h-3.5 text-amber-300" />
+              <span>Open in Google Maps</span>
+            </a>
+          )}
+          <div className="pt-2 text-[11px] text-slate-500">
+            © {new Date().getFullYear()} {portalConfig.brandName}
+          </div>
+        </div>
+      </footer>
+
+      {/* Page QR Code Modal */}
+      {isQrModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white text-slate-900 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4 text-center">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-extrabold flex items-center gap-1.5">
+                <QrCode className="w-4 h-4 text-indigo-600" />
+                <span>Scan to Open {portalConfig.brandName}</span>
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsQrModalOpen(false)}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {portalQrDataUrl && (
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl inline-block">
+                <img src={portalQrDataUrl} alt="Store Portal QR" className="w-52 h-52 mx-auto" />
+              </div>
+            )}
+            <p className="text-xs text-slate-600">
+              Scan this QR code to view our social links, check-in card, call us, or install our app!
+            </p>
+            <div className="flex items-center justify-center gap-2">
+              {portalQrDataUrl && (
+                <a
+                  href={portalQrDataUrl}
+                  download={`${portalConfig.brandName.replace(/\s+/g, '_')}_QR.png`}
+                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download QR</span>
+                </a>
+              )}
+              {typeof navigator !== 'undefined' && 'share' in navigator && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigator
+                      .share({
+                        title: portalConfig.brandName,
+                        url: window.location.href,
+                      })
+                      .catch(() => {})
+                  }
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  <span>Share Link</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -22,9 +22,21 @@ import { CloudAuthModal } from './components/auth/CloudAuthModal';
 import { LandingPage } from './components/landing/LandingPage';
 import { CustomerDisplay } from './components/pos/CustomerDisplay';
 import { CustomerDisplayManager } from './components/pos/CustomerDisplayManager';
+import { CustomerPortalPage } from './components/portal/CustomerPortalPage';
 import { ShieldAlert } from 'lucide-react';
 
 const AppContent: React.FC = () => {
+  // Check if this window is the public Customer-Facing Store Portal / PWA (/store, /connect, or ?page=store)
+  const isCustomerPortalMode =
+    typeof window !== 'undefined' &&
+    (window.location.pathname === '/store' ||
+      window.location.pathname === '/connect' ||
+      window.location.search.includes('page=store'));
+
+  if (isCustomerPortalMode) {
+    return <CustomerPortalPage />;
+  }
+
   // Check if this window was opened as a dedicated Customer-Facing Secondary Display
   const isCustomerDisplayMode =
     typeof window !== 'undefined' &&

@@ -650,3 +650,52 @@ CREATE INDEX IF NOT EXISTS idx_campaign_templates_user_id ON campaign_templates 
 CREATE INDEX IF NOT EXISTS idx_gift_vouchers_user_id ON gift_vouchers (user_id);
 CREATE INDEX IF NOT EXISTS idx_customer_measurements_user_id ON customer_measurements (user_id);
 CREATE INDEX IF NOT EXISTS idx_customer_display_settings_user_id ON customer_display_settings (user_id);
+
+-- 23. CUSTOMER-FACING STORE PORTAL & PWA CONFIGURATION
+CREATE TABLE IF NOT EXISTS store_portal_configs (
+  id TEXT PRIMARY KEY,
+  user_id UUID,
+  brand_name TEXT NOT NULL,
+  tagline TEXT,
+  logo_url TEXT,
+  call_phone TEXT NOT NULL,
+  whatsapp_phone TEXT,
+  address TEXT NOT NULL,
+  google_maps_url TEXT,
+  social_links JSONB NOT NULL DEFAULT '[]'::jsonb,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 24. CUSTOMER REQUIREMENTS / WISHLIST REQUESTS FROM PORTAL
+CREATE TABLE IF NOT EXISTS customer_requirements (
+  id TEXT PRIMARY KEY,
+  user_id UUID,
+  customer_id TEXT,
+  customer_name TEXT NOT NULL,
+  customer_phone TEXT NOT NULL,
+  requirement_title TEXT NOT NULL,
+  category TEXT,
+  preferred_size TEXT,
+  budget TEXT,
+  notes TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_store_portal_configs_user_id ON store_portal_configs (user_id);
+CREATE INDEX IF NOT EXISTS idx_customer_requirements_user_id ON customer_requirements (user_id);
+CREATE INDEX IF NOT EXISTS idx_customer_requirements_phone ON customer_requirements (customer_phone);
+
+ALTER TABLE store_portal_configs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE customer_requirements ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public read store portal" ON store_portal_configs;
+CREATE POLICY "Public read store portal" ON store_portal_configs FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Owner manage store portal" ON store_portal_configs;
+CREATE POLICY "Owner manage store portal" ON store_portal_configs FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public insert customer requirements" ON customer_requirements;
+CREATE POLICY "Public insert customer requirements" ON customer_requirements FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Public read customer requirements" ON customer_requirements;
+CREATE POLICY "Public read customer requirements" ON customer_requirements FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Owner update customer requirements" ON customer_requirements;
+CREATE POLICY "Owner update customer requirements" ON customer_requirements FOR UPDATE USING (true) WITH CHECK (true);

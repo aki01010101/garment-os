@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { CompanySettings } from '../companies/CompanySettings';
+import { StorePortalSettings } from './StorePortalSettings';
 import { UserAccount, UserRole, ALL_APP_TABS, QR_SIZE_PIXELS } from '../../types';
 import {
   Settings,
@@ -99,7 +100,7 @@ export const SettingsManager: React.FC = () => {
     setAutoSendWhatsAppOnPrint,
   } = useApp();
 
-  const [activeTab, setActiveTab] = useState<'staff' | 'entities' | 'promotions' | 'preferences' | 'database' | 'customer-display'>('staff');
+  const [activeTab, setActiveTab] = useState<'staff' | 'entities' | 'promotions' | 'preferences' | 'database' | 'customer-display' | 'customer-portal'>('staff');
   const [isSetupWizardOpen, setIsSetupWizardOpen] = useState(false);
 
   // UPI & Google Reviews Settings State
@@ -495,6 +496,17 @@ export const SettingsManager: React.FC = () => {
           >
             <MonitorPlay className="w-3.5 h-3.5 text-indigo-600" />
             <span>Customer Screen Studio</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('customer-portal')}
+            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${activeTab === 'customer-portal'
+              ? 'bg-white text-slate-900 shadow-xs font-bold'
+              : 'text-slate-600 hover:text-slate-900'
+              }`}
+          >
+            <Smartphone className="w-3.5 h-3.5 text-amber-600" />
+            <span>Customer App & Links</span>
           </button>
         </div>
       </div>
@@ -1569,6 +1581,7 @@ export const SettingsManager: React.FC = () => {
 
       {/* TAB 5: Customer Screen Studio */}
       {activeTab === 'customer-display' && <CustomerDisplayManager />}
+      {activeTab === 'customer-portal' && <StorePortalSettings />}
 
       {/* MODAL 1: Edit User Profile & Role */}
       {editingUser && (

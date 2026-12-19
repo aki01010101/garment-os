@@ -22,6 +22,8 @@ import {
   ParkedCart,
   AssociateCommissionConfig,
   WhatsAppCampaignTemplate,
+  StorePortalConfig,
+  CustomerRequirement,
 } from '../types';
 import {
   CustomerDisplayCustomConfig,
@@ -2224,5 +2226,354 @@ export async function asyncSyncCampaignTemplates(templates: WhatsAppCampaignTemp
     }, userId);
   } catch (err) {
     console.warn('Background Supabase campaign templates sync error:', err);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// CUSTOMER-FACING STORE PORTAL, REQUIREMENTS & CHECK-IN CARD LOOKUP
+// -----------------------------------------------------------------------------
+
+export const DEFAULT_STORE_PORTAL_CONFIG: StorePortalConfig = {
+  brandName: 'FAVOURITE OUTFITS',
+  tagline: 'Your Fashion Destination · Loyalty Club & Custom Orders',
+  callPhone: '9416109928',
+  whatsappPhone: '9416109928',
+  address: '23, Purshottam Market, Kunjpura Road, Karnal',
+  googleMapsUrl: '',
+  socialLinks: [
+    { id: 'soc_ig', platform: 'instagram', label: 'Follow us on Instagram', url: '', enabled: true },
+    { id: 'soc_fb', platform: 'facebook', label: 'Like us on Facebook', url: '', enabled: true },
+    { id: 'soc_yt', platform: 'youtube', label: 'Subscribe on YouTube', url: '', enabled: true },
+    { id: 'soc_wa', platform: 'whatsapp', label: 'Chat on WhatsApp', url: '', enabled: true },
+    { id: 'soc_gr', platform: 'google_review', label: 'Rate Us 5★ on Google', url: '', enabled: true },
+    { id: 'soc_web', platform: 'website', label: 'Visit Our Website', url: '', enabled: false },
+  ],
+};
+
+function mapPortalConfigFromDb(row: any): StorePortalConfig {
+  return {
+    id: row.id,
+    userId: row.user_id || undefined,
+    brandName: row.brand_name || DEFAULT_STORE_PORTAL_CONFIG.brandName,
+    tagline: row.tagline || DEFAULT_STORE_PORTAL_CONFIG.tagline,
+    logoUrl: row.logo_url || undefined,
+    callPhone: row.call_phone || '',
+    whatsappPhone: row.whatsapp_phone || '',
+    address: row.address || '',
+    googleMapsUrl: row.google_maps_url || '',
+    socialLinks: Array.isArray(row.social_links) ? row.social_links : DEFAULT_STORE_PORTAL_CONFIG.socialLinks,
+    updatedAt: row.updated_at || undefined,
+  };
+}
+
+function mapRequirementFromDb(row: any): CustomerRequirement {
+  return {
+    id: row.id,
+    userId: row.user_id || undefined,
+    customerId: row.customer_id || undefined,
+    customerName: row.customer_name || '',
+    customerPhone: row.customer_phone || '',
+    requirementTitle: row.requirement_title || '',
+    category: row.category || undefined,
+    preferredSize: row.preferred_size || undefined,
+    budget: row.budget || undefined,
+    notes: row.notes || undefined,
+    status: row.status || 'pending',
+    createdAt: row.created_at || new Date().toISOString(),
+  };
+}
+
+export async function fetchStorePortalConfig(storeUserId?: string): Promise<StorePortalConfig> {
+  const supabase = getSupabase();
+  if (!supabase) return DEFAULT_STORE_PORTAL_CONFIG;
+
+  try {
+    const uid = storeUserId || (await getCloudUser())?.id;
+
+    // 1. Try dedicated store_portal_configs table
+    const tableQuery = uid
+      ? supabase.from('store_portal_configs').select('*').eq('user_id', uid).limit(1)
+      : supabase.from('store_portal_configs').select('*').order('updated_at', { ascending: false }).limit(1);
+    const { data: tableRows, error: tableErr } = await tableQuery;
+    if (!tableErr && tableRows && tableRows.length > 0) {
+      return mapPortalConfigFromDb(tableRows[0]);
+    }
+
+    // 2. Fallback to app_settings
+    const settingKey = uid ? `user_${uid}_store_portal_config` : 'store_portal_config';
+    const { data: settingRows } = await supabase
+      .from('app_settings')
+      .select('value')
+      .eq('key', settingKey)
+      .limit(1);
+    if (settingRows && settingRows.length > 0 && settingRows[0]?.value) {
+      return { ...DEFAULT_STORE_PORTAL_CONFIG, ...settingRows[0].value };
+    }
+
+    // 3. Fallback to companies table so brand name, logo, phone, address auto-populate
+    const compQuery = uid
+      ? supabase.from('companies').select('*').eq('user_id', uid)
+      : supabase.from('companies').select('*').limit(5);
+    const { data: compRows } = await compQuery;
+    if (compRows && compRows.length > 0) {
+      const primary = compRows.find((c: any) => c.is_default) || compRows[0];
+      return {
+        ...DEFAULT_STORE_PORTAL_CONFIG,
+        userId: uid,
+        brandName: primary.name || DEFAULT_STORE_PORTAL_CONFIG.brandName,
+        tagline: primary.tagline || DEFAULT_STORE_PORTAL_CONFIG.tagline,
+        logoUrl: primary.logo_url || undefined,
+        callPhone: primary.phone || DEFAULT_STORE_PORTAL_CONFIG.callPhone,
+        whatsappPhone: primary.phone || DEFAULT_STORE_PORTAL_CONFIG.whatsappPhone,
+        address: [primary.address, primary.city].filter(Boolean).join(', ') || DEFAULT_STORE_PORTAL_CONFIG.address,
+      };
+    }
+  } catch (err) {
+    console.warn('fetchStorePortalConfig error:', err);
+  }
+  return DEFAULT_STORE_PORTAL_CONFIG;
+}
+
+export async function saveStorePortalConfig(
+  config: StorePortalConfig
+): Promise<{ success: boolean; error?: string }> {
+  const supabase = getSupabase();
+  if (!supabase) return { success: false, error: 'Supabase not configured' };
+
+  try {
+    const user = await getCloudUser();
+    const userId = config.userId || user?.id;
+    const now = new Date().toISOString();
+
+    const dbPayload = {
+      id: userId ? `portal_${userId}` : 'default',
+      brand_name: config.brandName,
+      tagline: config.tagline || '',
+      logo_url: config.logoUrl || null,
+      call_phone: config.callPhone || '',
+      whatsapp_phone: config.whatsappPhone || null,
+      address: config.address || '',
+      google_maps_url: config.googleMapsUrl || null,
+      social_links: config.socialLinks || [],
+      updated_at: now,
+      ...(userId ? { user_id: userId } : {}),
+    };
+
+    const res = await safeUpsert('store_portal_configs', dbPayload, userId);
+
+    const settingKey = userId ? `user_${userId}_store_portal_config` : 'store_portal_config';
+    const settingsRes = await safeUpsert(
+      'app_settings',
+      {
+        key: settingKey,
+        value: { ...config, userId, updatedAt: now },
+        updated_at: now,
+        ...(userId ? { user_id: userId } : {}),
+      },
+      userId
+    );
+
+    if (res.success || settingsRes.success) {
+      return { success: true };
+    }
+    return { success: false, error: res.error || settingsRes.error || 'Failed to save portal config' };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Failed to save portal config' };
+  }
+}
+
+export async function submitCustomerRequirement(
+  req: Omit<CustomerRequirement, 'id' | 'status' | 'createdAt'>,
+  storeUserId?: string
+): Promise<{ success: boolean; requirement?: CustomerRequirement; error?: string }> {
+  const supabase = getSupabase();
+  if (!supabase) return { success: false, error: 'Cloud database not connected.' };
+
+  const uid = storeUserId || req.userId || (await getCloudUser())?.id;
+  const newReq: CustomerRequirement = {
+    id: `req_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    userId: uid,
+    customerId: req.customerId,
+    customerName: req.customerName.trim(),
+    customerPhone: req.customerPhone.replace(/\D/g, '').slice(0, 10),
+    requirementTitle: req.requirementTitle.trim(),
+    category: req.category?.trim() || undefined,
+    preferredSize: req.preferredSize?.trim() || undefined,
+    budget: req.budget?.trim() || undefined,
+    notes: req.notes?.trim() || undefined,
+    status: 'pending',
+    createdAt: new Date().toISOString(),
+  };
+
+  try {
+    const { error } = await supabase.from('customer_requirements').insert({
+      id: newReq.id,
+      user_id: uid || null,
+      customer_id: newReq.customerId || null,
+      customer_name: newReq.customerName,
+      customer_phone: newReq.customerPhone,
+      requirement_title: newReq.requirementTitle,
+      category: newReq.category || null,
+      preferred_size: newReq.preferredSize || null,
+      budget: newReq.budget || null,
+      notes: newReq.notes || null,
+      status: newReq.status,
+      created_at: newReq.createdAt,
+    });
+
+    if (!error) {
+      return { success: true, requirement: newReq };
+    }
+  } catch (err) {
+    console.warn('submitCustomerRequirement table fallback:', err);
+  }
+
+  // Fallback to app_settings list if table isn't created yet
+  try {
+    const settingKey = uid ? `user_${uid}_customer_requirements` : 'customer_requirements';
+    const { data: existing } = await supabase
+      .from('app_settings')
+      .select('value')
+      .eq('key', settingKey)
+      .limit(1);
+    const prevList: CustomerRequirement[] = Array.isArray(existing?.[0]?.value)
+      ? existing[0].value
+      : [];
+    const nextList = [newReq, ...prevList];
+    const { error: upsertErr } = await supabase.from('app_settings').upsert({
+      key: settingKey,
+      value: nextList,
+      updated_at: new Date().toISOString(),
+      ...(uid ? { user_id: uid } : {}),
+    });
+    if (!upsertErr) {
+      return { success: true, requirement: newReq };
+    }
+    return { success: false, error: upsertErr.message };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Failed to submit requirement' };
+  }
+}
+
+export async function fetchCustomerRequirements(
+  storeUserId?: string,
+  phoneFilter?: string
+): Promise<CustomerRequirement[]> {
+  const supabase = getSupabase();
+  if (!supabase) return [];
+
+  const uid = storeUserId || (await getCloudUser())?.id;
+  const cleanPhone = phoneFilter ? phoneFilter.replace(/\D/g, '').slice(-10) : '';
+
+  try {
+    let query = supabase
+      .from('customer_requirements')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (uid) query = query.eq('user_id', uid);
+    if (cleanPhone) query = query.ilike('customer_phone', `%${cleanPhone}%`);
+
+    const { data, error } = await query;
+    if (!error && data) {
+      return data.map(mapRequirementFromDb);
+    }
+  } catch {}
+
+  // Fallback to app_settings
+  try {
+    const settingKey = uid ? `user_${uid}_customer_requirements` : 'customer_requirements';
+    const { data } = await supabase
+      .from('app_settings')
+      .select('value')
+      .eq('key', settingKey)
+      .limit(1);
+    const list: CustomerRequirement[] = Array.isArray(data?.[0]?.value) ? data[0].value : [];
+    return cleanPhone
+      ? list.filter((r) => (r.customerPhone || '').replace(/\D/g, '').includes(cleanPhone))
+      : list;
+  } catch {
+    return [];
+  }
+}
+
+export async function updateCustomerRequirementStatus(
+  id: string,
+  status: CustomerRequirement['status'],
+  storeUserId?: string
+): Promise<boolean> {
+  const supabase = getSupabase();
+  if (!supabase) return false;
+  const uid = storeUserId || (await getCloudUser())?.id;
+
+  try {
+    const { error } = await supabase
+      .from('customer_requirements')
+      .update({ status })
+      .eq('id', id);
+    if (!error) return true;
+  } catch {}
+
+  try {
+    const settingKey = uid ? `user_${uid}_customer_requirements` : 'customer_requirements';
+    const { data } = await supabase
+      .from('app_settings')
+      .select('value')
+      .eq('key', settingKey)
+      .limit(1);
+    const list: CustomerRequirement[] = Array.isArray(data?.[0]?.value) ? data[0].value : [];
+    const nextList = list.map((r) => (r.id === id ? { ...r, status } : r));
+    const { error } = await supabase.from('app_settings').upsert({
+      key: settingKey,
+      value: nextList,
+      updated_at: new Date().toISOString(),
+      ...(uid ? { user_id: uid } : {}),
+    });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function lookupCustomerForPortal(
+  phone: string,
+  storeUserId?: string
+): Promise<{ customer: Customer | null; loyaltyConfig?: LoyaltyConfig }> {
+  const supabase = getSupabase();
+  if (!supabase) return { customer: null };
+
+  const cleanPhone = phone.replace(/\D/g, '').slice(-10);
+  if (cleanPhone.length !== 10) return { customer: null };
+
+  try {
+    const uid = storeUserId || (await getCloudUser())?.id;
+
+    let custQuery = supabase.from('customers').select('*');
+    if (uid) {
+      custQuery = custQuery.eq('user_id', uid);
+    }
+    const { data: custRows } = await custQuery;
+    const matchedRow = (custRows || []).find((r: any) => {
+      const p = String(r.phone || '').replace(/\D/g, '');
+      return p === cleanPhone || p.endsWith(cleanPhone);
+    });
+
+    let loyaltyConfig: LoyaltyConfig | undefined;
+    const loyaltyKey = uid ? `user_${uid}_loyalty_config` : 'loyalty_config';
+    const { data: loyaltyRows } = await supabase
+      .from('app_settings')
+      .select('value')
+      .eq('key', loyaltyKey)
+      .limit(1);
+    if (loyaltyRows && loyaltyRows.length > 0 && loyaltyRows[0]?.value) {
+      loyaltyConfig = loyaltyRows[0].value;
+    }
+
+    return {
+      customer: matchedRow ? mapCustomerFromDb(matchedRow) : null,
+      loyaltyConfig,
+    };
+  } catch (err) {
+    console.warn('lookupCustomerForPortal error:', err);
+    return { customer: null };
   }
 }
