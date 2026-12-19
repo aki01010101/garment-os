@@ -1046,7 +1046,7 @@ export const CustomerPortalPage: React.FC = () => {
                 stamps={signedInCustomer.loyaltyStamps || 0}
                 cyclesCompleted={signedInCustomer.stampCardCyclesCompleted || 0}
                 config={stampConfig}
-                showTermsInitially={true}
+                showTermsInitially={false}
               />
 
               {/* Check-In Card Details & Stamp History */}
