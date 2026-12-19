@@ -19,9 +19,16 @@ import {
   Eye,
   Upload,
   Clock,
+  Palette,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { StoreNotification, StorePortalConfig } from '../../types';
+import { StoreNotification, StorePortalConfig, StorePortalTheme } from '../../types';
+import {
+  DEFAULT_PORTAL_THEME,
+  PORTAL_THEME_PRESETS,
+  getPortalButtonRadiusClass,
+  getPortalFontStyle,
+} from '../../utils/portalThemes';
 import {
   DEFAULT_STORE_PORTAL_CONFIG,
   fetchPushSubscriptionsCount,
@@ -347,6 +354,251 @@ export const StorePortalSettings: React.FC = () => {
               </label>
             </div>
           </div>
+        </div>
+
+        {/* Linktree-Style Theme & Appearance Customizer */}
+        <div className="pt-3 border-t border-slate-100 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5 font-bold text-slate-800 text-sm">
+              <Palette className="w-4 h-4 text-indigo-600" />
+              <span>Customer App Theme & Appearance (Linktree Style)</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setConfig({ ...config, theme: DEFAULT_PORTAL_THEME })}
+              className="text-[11px] font-semibold text-slate-500 hover:text-indigo-600 cursor-pointer"
+            >
+              Reset Default
+            </button>
+          </div>
+
+          {(() => {
+            const activeTheme: StorePortalTheme = config.theme || DEFAULT_PORTAL_THEME;
+            const updateTheme = (patch: Partial<StorePortalTheme>) =>
+              setConfig((prev) => ({
+                ...prev,
+                theme: { ...(prev.theme || DEFAULT_PORTAL_THEME), ...patch },
+              }));
+            const previewBg =
+              activeTheme.backgroundType === 'gradient'
+                ? `linear-gradient(160deg, ${activeTheme.bgColor1}, ${activeTheme.bgColor2})`
+                : activeTheme.bgColor1;
+            const previewBtnRadius = getPortalButtonRadiusClass(activeTheme.buttonShape);
+
+            return (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <div className="lg:col-span-8 space-y-3.5">
+                  <div>
+                    <label className="block font-bold text-slate-600 mb-1.5">Theme Presets</label>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {PORTAL_THEME_PRESETS.map((preset) => {
+                        const isSelected = activeTheme.presetId === preset.id;
+                        const swatchBg =
+                          preset.theme.backgroundType === 'gradient'
+                            ? `linear-gradient(135deg, ${preset.theme.bgColor1}, ${preset.theme.bgColor2})`
+                            : preset.theme.bgColor1;
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() => setConfig({ ...config, theme: { ...preset.theme } })}
+                            className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
+                              isSelected
+                                ? 'border-indigo-600 ring-2 ring-indigo-200 bg-indigo-50/40'
+                                : 'border-slate-200 hover:border-slate-300 bg-white'
+                            }`}
+                          >
+                            <span
+                              className="w-8 h-8 rounded-lg border border-black/10 shrink-0 flex items-center justify-center"
+                              style={{ background: swatchBg }}
+                            >
+                              <span
+                                className="w-3 h-3 rounded-full"
+                                style={{ backgroundColor: preset.theme.accentColor }}
+                              />
+                            </span>
+                            <div className="min-w-0">
+                              <div className="font-bold text-slate-900 truncate text-[11px]">
+                                {preset.name}
+                              </div>
+                              <div className="text-[10px] text-slate-500 truncate">
+                                {preset.description}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-600 mb-1">Background</label>
+                      <select
+                        value={activeTheme.backgroundType}
+                        onChange={(e) =>
+                          updateTheme({
+                            presetId: 'custom',
+                            backgroundType: e.target.value as 'solid' | 'gradient',
+                          })
+                        }
+                        className="w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-[11px]"
+                      >
+                        <option value="gradient">Gradient</option>
+                        <option value="solid">Solid</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-600 mb-1">BG Color 1</label>
+                      <input
+                        type="color"
+                        value={activeTheme.bgColor1}
+                        onChange={(e) => updateTheme({ presetId: 'custom', bgColor1: e.target.value })}
+                        className="w-full h-8 rounded cursor-pointer border border-slate-300 bg-white p-0.5"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-600 mb-1">BG Color 2</label>
+                      <input
+                        type="color"
+                        disabled={activeTheme.backgroundType === 'solid'}
+                        value={activeTheme.bgColor2}
+                        onChange={(e) => updateTheme({ presetId: 'custom', bgColor2: e.target.value })}
+                        className="w-full h-8 rounded cursor-pointer border border-slate-300 bg-white p-0.5 disabled:opacity-40"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-600 mb-1">Accent Color</label>
+                      <input
+                        type="color"
+                        value={activeTheme.accentColor}
+                        onChange={(e) => updateTheme({ presetId: 'custom', accentColor: e.target.value })}
+                        className="w-full h-8 rounded cursor-pointer border border-slate-300 bg-white p-0.5"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-600 mb-1">Text Mode</label>
+                      <select
+                        value={activeTheme.isDark ? 'dark' : 'light'}
+                        onChange={(e) =>
+                          updateTheme({ presetId: 'custom', isDark: e.target.value === 'dark' })
+                        }
+                        className="w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-[11px]"
+                      >
+                        <option value="dark">Light Text (Dark BG)</option>
+                        <option value="light">Dark Text (Light BG)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-600 mb-1">Font Style</label>
+                      <select
+                        value={activeTheme.fontFamily}
+                        onChange={(e) =>
+                          updateTheme({ fontFamily: e.target.value as StorePortalTheme['fontFamily'] })
+                        }
+                        className="w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-[11px]"
+                      >
+                        <option value="sans">Modern Sans</option>
+                        <option value="serif">Boutique Serif</option>
+                        <option value="rounded">Friendly Rounded</option>
+                        <option value="mono">Tech Mono</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-600 mb-1">Button Shape</label>
+                      <select
+                        value={activeTheme.buttonShape}
+                        onChange={(e) =>
+                          updateTheme({ buttonShape: e.target.value as StorePortalTheme['buttonShape'] })
+                        }
+                        className="w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-[11px]"
+                      >
+                        <option value="pill">Pill (Full Round)</option>
+                        <option value="rounded">Rounded</option>
+                        <option value="soft">Soft Card</option>
+                        <option value="square">Sharp Square</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-600 mb-1">Button Style</label>
+                      <select
+                        value={activeTheme.buttonStyle}
+                        onChange={(e) =>
+                          updateTheme({ buttonStyle: e.target.value as StorePortalTheme['buttonStyle'] })
+                        }
+                        className="w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-[11px]"
+                      >
+                        <option value="filled">Filled Solid</option>
+                        <option value="outline">Outlined</option>
+                        <option value="glass">Translucent Glass</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-4 flex justify-center">
+                  <div
+                    className="w-56 rounded-3xl p-4 border-4 border-slate-800 shadow-xl space-y-3 text-center"
+                    style={{
+                      background: previewBg,
+                      color: activeTheme.isDark ? '#f8fafc' : '#0f172a',
+                      ...getPortalFontStyle(activeTheme.fontFamily),
+                    }}
+                  >
+                    <div className="w-11 h-11 rounded-xl mx-auto bg-white/90 p-1 flex items-center justify-center shadow">
+                      {config.logoUrl ? (
+                        <img
+                          src={config.logoUrl}
+                          alt="Preview"
+                          className="w-full h-full object-contain rounded-lg"
+                        />
+                      ) : (
+                        <span className="font-black text-indigo-700 text-sm">
+                          {(config.brandName || 'F').slice(0, 1)}
+                        </span>
+                      )}
+                    </div>
+                    <div>
+                      <div className="font-extrabold text-xs truncate">{config.brandName}</div>
+                      <div className="text-[9px] opacity-75 truncate">{config.tagline}</div>
+                    </div>
+                    <div className="space-y-1.5 pt-1">
+                      {['Check-in Card', 'Instagram', 'Call Store'].map((lbl) => (
+                        <div
+                          key={lbl}
+                          className={`py-1.5 px-3 text-[10px] font-bold ${previewBtnRadius}`}
+                          style={
+                            activeTheme.buttonStyle === 'outline'
+                              ? {
+                                  border: `1.5px solid ${activeTheme.accentColor}`,
+                                  color: activeTheme.isDark ? '#ffffff' : activeTheme.accentColor,
+                                }
+                              : activeTheme.buttonStyle === 'glass'
+                              ? {
+                                  backgroundColor: activeTheme.isDark
+                                    ? 'rgba(255,255,255,0.14)'
+                                    : 'rgba(15,23,42,0.08)',
+                                  border: `1px solid ${activeTheme.accentColor}`,
+                                }
+                              : {
+                                  backgroundColor: activeTheme.accentColor,
+                                  color: '#ffffff',
+                                }
+                          }
+                        >
+                          {lbl}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="text-[8px] opacity-70 truncate pt-1">{config.address}</div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </div>
 
         {/* Section Visibility Controls */}

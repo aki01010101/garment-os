@@ -56,6 +56,11 @@ import {
   PortalPublicGrowthSections,
   PortalSignedInSections,
 } from './CustomerPortalDashboardSections';
+import {
+  DEFAULT_PORTAL_THEME,
+  getPortalButtonRadiusClass,
+  getPortalFontStyle,
+} from '../../utils/portalThemes';
 
 const PORTAL_CUSTOMER_PHONE_KEY = 'garment_os_portal_customer_phone';
 
@@ -488,13 +493,36 @@ export const CustomerPortalPage: React.FC = () => {
   const stampsLeftFor5th = Math.max(0, 5 - currentStamps);
   const stampsLeftFor10th = Math.max(0, 10 - currentStamps);
 
+  const activeTheme = portalConfig.theme || DEFAULT_PORTAL_THEME;
+  const isDark = activeTheme.isDark;
+  const btnRadius = getPortalButtonRadiusClass(activeTheme.buttonShape);
+  const portalBgStyle: React.CSSProperties = {
+    background:
+      activeTheme.backgroundType === 'gradient'
+        ? `linear-gradient(160deg, ${activeTheme.bgColor1}, ${activeTheme.bgColor2})`
+        : activeTheme.bgColor1,
+    ...getPortalFontStyle(activeTheme.fontFamily),
+  };
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div
+      style={portalBgStyle}
+      className={`min-h-screen flex flex-col transition-colors ${
+        isDark ? 'text-slate-100' : 'text-slate-900'
+      }`}
+    >
       {/* Top Brand Header */}
-      <header className="bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-950 border-b border-white/10 px-4 pt-6 pb-6">
+      <header
+        className={`border-b px-4 pt-6 pb-6 ${
+          isDark ? 'border-white/10 bg-black/20' : 'border-slate-900/10 bg-white/40 backdrop-blur-xs'
+        }`}
+      >
         <div className="max-w-lg mx-auto flex flex-col items-center text-center space-y-3">
           {portalConfig.logoUrl ? (
-            <div className="w-20 h-20 rounded-2xl bg-white p-1.5 shadow-xl ring-2 ring-amber-400/60 overflow-hidden flex items-center justify-center">
+            <div
+              className="w-20 h-20 rounded-2xl bg-white p-1.5 shadow-xl overflow-hidden flex items-center justify-center"
+              style={{ boxShadow: `0 0 0 2px ${activeTheme.accentColor}` }}
+            >
               <img
                 src={portalConfig.logoUrl}
                 alt={portalConfig.brandName}
@@ -502,17 +530,22 @@ export const CustomerPortalPage: React.FC = () => {
               />
             </div>
           ) : (
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-amber-500 flex items-center justify-center shadow-xl ring-2 ring-white/20">
+            <div
+              className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-xl ring-2 ring-white/20"
+              style={{ backgroundColor: activeTheme.accentColor }}
+            >
               <Store className="w-8 h-8 text-white" />
             </div>
           )}
 
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-white">
+            <h1 className={`text-2xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-950'}`}>
               {isLoadingConfig ? 'Loading Store...' : portalConfig.brandName}
             </h1>
             {portalConfig.tagline && (
-              <p className="text-xs text-slate-300 mt-1">{portalConfig.tagline}</p>
+              <p className={`text-xs mt-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                {portalConfig.tagline}
+              </p>
             )}
           </div>
 
@@ -522,7 +555,8 @@ export const CustomerPortalPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleInstallApp}
-                className="px-3.5 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold rounded-full flex items-center gap-1.5 shadow-md cursor-pointer transition-colors"
+                style={{ backgroundColor: activeTheme.accentColor }}
+                className={`px-3.5 py-2 text-white text-xs font-extrabold ${btnRadius} flex items-center gap-1.5 shadow-md cursor-pointer transition-opacity hover:opacity-90`}
               >
                 <Smartphone className="w-3.5 h-3.5" />
                 <span>Install App on Phone</span>
@@ -531,14 +565,16 @@ export const CustomerPortalPage: React.FC = () => {
             <button
               type="button"
               onClick={handleEnableNotifications}
-              className={`px-3.5 py-2 text-xs font-bold rounded-full flex items-center gap-1.5 cursor-pointer transition-colors border ${
+              className={`px-3.5 py-2 text-xs font-bold ${btnRadius} flex items-center gap-1.5 cursor-pointer transition-colors border ${
                 notifPermission === 'granted'
-                  ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30'
-                  : 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-400/30'
+                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+                  : isDark
+                  ? 'bg-white/10 hover:bg-white/20 text-white border-white/15'
+                  : 'bg-slate-900 text-white border-slate-900'
               }`}
             >
               {notifPermission === 'granted' ? (
-                <BellRing className="w-3.5 h-3.5 text-emerald-300" />
+                <BellRing className="w-3.5 h-3.5 text-emerald-400" />
               ) : (
                 <Bell className="w-3.5 h-3.5" />
               )}
@@ -547,14 +583,18 @@ export const CustomerPortalPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsQrModalOpen(true)}
-              className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-bold rounded-full flex items-center gap-1.5 cursor-pointer transition-colors"
+              className={`px-3.5 py-2 text-xs font-bold ${btnRadius} flex items-center gap-1.5 cursor-pointer transition-colors border ${
+                isDark
+                  ? 'bg-white/10 hover:bg-white/20 text-white border-white/15'
+                  : 'bg-white/80 hover:bg-white text-slate-900 border-slate-300'
+              }`}
             >
-              <QrCode className="w-3.5 h-3.5 text-amber-300" />
+              <QrCode className="w-3.5 h-3.5" style={{ color: activeTheme.accentColor }} />
               <span>Show Page QR</span>
             </button>
           </div>
           {notifStatusMsg && (
-            <p className="text-[11px] text-emerald-300 font-medium">{notifStatusMsg}</p>
+            <p className="text-[11px] text-emerald-400 font-medium">{notifStatusMsg}</p>
           )}
 
           {showIosInstallTip && (
@@ -861,13 +901,31 @@ export const CustomerPortalPage: React.FC = () => {
                 const safeHref = sanitizeSafeUrl(link.url);
                 if (!safeHref) return null;
                 const style = getSocialButtonStyle(link.platform);
+                const btnInlineStyle: React.CSSProperties =
+                  activeTheme.buttonStyle === 'outline'
+                    ? {
+                        background: 'transparent',
+                        border: `2px solid ${activeTheme.accentColor}`,
+                        color: isDark ? '#ffffff' : '#0f172a',
+                      }
+                    : activeTheme.buttonStyle === 'glass'
+                    ? {
+                        background: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.08)',
+                        backdropFilter: 'blur(8px)',
+                        border: `1px solid ${activeTheme.accentColor}`,
+                        color: isDark ? '#ffffff' : '#0f172a',
+                      }
+                    : {};
                 return (
                   <a
                     key={link.id}
                     href={safeHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`w-full px-4 py-3 rounded-xl text-xs font-bold flex items-center justify-between shadow-sm transition-all ${style.classes}`}
+                    style={btnInlineStyle}
+                    className={`w-full px-4 py-3 ${btnRadius} text-xs font-bold flex items-center justify-between shadow-sm transition-all ${
+                      activeTheme.buttonStyle === 'filled' ? style.classes : 'hover:opacity-90'
+                    }`}
                   >
                     <span className="flex items-center gap-2.5">
                       {style.icon}

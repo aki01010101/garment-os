@@ -1103,6 +1103,18 @@ export interface StorePortalSocialLink {
   enabled: boolean;
 }
 
+export interface StorePortalTheme {
+  presetId: string;
+  backgroundType: 'solid' | 'gradient';
+  bgColor1: string;
+  bgColor2: string;
+  isDark: boolean;
+  accentColor: string;
+  buttonShape: 'pill' | 'rounded' | 'soft' | 'square';
+  buttonStyle: 'filled' | 'outline' | 'glass';
+  fontFamily: 'sans' | 'serif' | 'mono' | 'rounded';
+}
+
 export interface StorePortalConfig {
   id?: string;
   userId?: string;
@@ -1114,6 +1126,7 @@ export interface StorePortalConfig {
   address: string;
   googleMapsUrl?: string;
   socialLinks: StorePortalSocialLink[];
+  theme?: StorePortalTheme;
   showInstallBanner?: boolean;
   showCallButton?: boolean;
   showCheckInCard?: boolean;

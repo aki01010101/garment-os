@@ -706,6 +706,7 @@ ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_check_in_card BOO
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_social_links BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_requirements_form BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_address BOOLEAN DEFAULT true;
+ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS theme JSONB;
 
 -- 25. STORE PUSH NOTIFICATIONS & CUSTOMER BROADCASTS
 CREATE TABLE IF NOT EXISTS store_notifications (
@@ -797,6 +798,7 @@ ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_check_in_card BOO
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_social_links BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_requirements_form BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_address BOOLEAN DEFAULT true;
+ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS theme JSONB;
 
 -- 25. STORE PUSH NOTIFICATIONS & CUSTOMER BROADCASTS
 CREATE TABLE IF NOT EXISTS store_notifications (

@@ -30,6 +30,7 @@ import {
   CustomerDisplayCustomConfig,
   DEFAULT_CUSTOMER_DISPLAY_CONFIG,
 } from '../utils/customerDisplayConfig';
+import { DEFAULT_PORTAL_THEME } from '../utils/portalThemes';
 
 export const SUPABASE_STORAGE_KEYS = {
   URL: 'garment_os_supabase_url',
@@ -2255,6 +2256,7 @@ export const DEFAULT_STORE_PORTAL_CONFIG: StorePortalConfig = {
   showSocialLinks: true,
   showRequirementsForm: true,
   showAddress: true,
+  theme: DEFAULT_PORTAL_THEME,
 };
 
 function mapPortalConfigFromDb(row: any): StorePortalConfig {
@@ -2275,6 +2277,7 @@ function mapPortalConfigFromDb(row: any): StorePortalConfig {
     showSocialLinks: row.show_social_links ?? true,
     showRequirementsForm: row.show_requirements_form ?? true,
     showAddress: row.show_address ?? true,
+    theme: row.theme || DEFAULT_PORTAL_THEME,
     updatedAt: row.updated_at || undefined,
   };
 }
@@ -2376,6 +2379,7 @@ export async function saveStorePortalConfig(
       show_social_links: config.showSocialLinks ?? true,
       show_requirements_form: config.showRequirementsForm ?? true,
       show_address: config.showAddress ?? true,
+      theme: config.theme || DEFAULT_PORTAL_THEME,
       updated_at: now,
       ...(userId ? { user_id: userId } : {}),
     };
