@@ -1698,7 +1698,7 @@ export const POSBilling: React.FC = () => {
                                         : 'bg-slate-50 border border-slate-200 text-slate-400'
                                     }`}
                                     style={{ width: '28px', height: '28px', minWidth: '28px', minHeight: '28px' }}
-                                    title={n === 10 ? '10th Visit: Free Shirt / Top' : `Stamp #${n}`}
+                                    title={n === 10 ? '10th Visit: Free Gift' : `Stamp #${n}`}
                                   >
                                     {isStamped ? (
                                       <div className="relative w-full h-full flex flex-col items-center justify-center leading-none overflow-hidden">
@@ -1828,7 +1828,7 @@ export const POSBilling: React.FC = () => {
                               <div className="flex items-center justify-between">
                                 <span className="font-bold text-emerald-950 flex items-center gap-1">
                                   <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                                  <span>10th Visit Complete! Free Shirt/Top (₹400-₹500)</span>
+                                  <span>10th Visit Complete! Free Gift (₹400)</span>
                                 </span>
                                 <label className="flex items-center gap-1 cursor-pointer font-bold text-emerald-900 bg-white px-2 py-0.5 rounded border border-emerald-300">
                                   <input

@@ -280,7 +280,7 @@ export const LoyaltyStampCard: React.FC<LoyaltyStampCardProps> = ({
             <span>{has5thGift ? '[ UNLOCKED ]' : '[ Pending ]'}</span>
           </div>
           <div className="font-bold flex items-center justify-between">
-            <span>10th Visit: Free Shirt/Top (Rs.400 item free)</span>
+            <span>10th Visit: Free Gift (Rs.400 item free)</span>
             <span>{has10thGift ? '[ COMPLETED ]' : '[ Pending ]'}</span>
           </div>
           <div className="text-neutral-600 text-[6px]">
@@ -326,7 +326,7 @@ export const LoyaltyStampCard: React.FC<LoyaltyStampCardProps> = ({
           </div>
           <div className="flex items-center justify-between gap-1">
             {[6, 7, 8, 9].map((num) => renderCircle(num, false, '', ''))}
-            {renderCircle(10, true, 'Free Shirt / Top', config.milestone10GiftText)}
+            {renderCircle(10, true, 'Free Gift', config.milestone10GiftText)}
           </div>
         </div>
 
@@ -430,7 +430,7 @@ export const LoyaltyStampCard: React.FC<LoyaltyStampCardProps> = ({
               {/* Row 2: Stamps 6 to 10 */}
               <div className="flex items-center justify-between gap-1 sm:gap-2">
                 {[6, 7, 8, 9].map((num) => renderCircle(num, false, '', ''))}
-                {renderCircle(10, true, 'Free Shirt / Top', config.milestone10GiftText)}
+                {renderCircle(10, true, 'Free Gift', config.milestone10GiftText)}
               </div>
             </div>
 

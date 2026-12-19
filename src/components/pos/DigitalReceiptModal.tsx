@@ -109,7 +109,7 @@ export const DigitalReceiptModal: React.FC<DigitalReceiptModalProps> = ({
       receipt.stampsBalanceAfterSale !== undefined
         ? `\n\n🎫 *Fantasy Check-in Stamp Card:* ${receipt.stampsBalanceAfterSale}/10 Stamps${
             receipt.stampsEarnedThisSale ? ` (+${receipt.stampsEarnedThisSale} earned today! 🎉)` : ''
-          }\n🎁 5th Visit: Free Small Gift (₹200-₹300)\n🎉 10th Visit: Free Shirt / Top (₹400-₹500)`
+          }\n🎁 5th Visit: Free Small Gift (₹200)\n🎉 10th Visit: Free Gift (₹400)`
         : '';
 
     const khataSettledText =

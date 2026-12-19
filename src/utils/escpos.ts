@@ -727,7 +727,7 @@ export function formatSaleToEscPos(receipt: SaleTransaction, options: EscPosOpti
       builder
         .bold(true)
         .line('*** 10th VISIT REWARD UNLOCKED! ***')
-        .line('Free Shirt / Top (Rs.400 item free)')
+        .line('Free Gift (Rs.400 item free)')
         .bold(false);
     } else if (bal >= 5 || receipt.stampMilestoneReached === 'small_gift') {
       builder

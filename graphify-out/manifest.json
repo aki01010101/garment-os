@@ -18,8 +18,8 @@
     "semantic_hash": ""
   },
   "src/components/Navbar.tsx": {
-    "mtime": 1797675294.8679726,
-    "seen": 1797675320.5180223,
+    "mtime": 1797675332.562502,
+    "seen": 1797675401.7233956,
     "ast_hash": "67fb8aaa43ed7856634dbc8eb6eb95e2",
     "semantic_hash": ""
   },
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "src/components/crm/CustomerCRM.tsx": {
-    "mtime": 1797655641.656213,
-    "seen": 1797655875.3382347,
-    "ast_hash": "ead710e606c870548f4afa6a37770b86",
+    "mtime": 1797675373.502565,
+    "seen": 1797675401.7305589,
+    "ast_hash": "25eaaea90978acc90fed7830505bc30e",
     "semantic_hash": ""
   },
   "src/components/crm/CustomerProfileModal.tsx": {
@@ -210,15 +210,15 @@
     "semantic_hash": ""
   },
   "src/components/pos/DigitalReceiptModal.tsx": {
-    "mtime": 1795027985.903232,
-    "seen": 1795085576.4092927,
-    "ast_hash": "16db91d1cb2a80a24950771298c3fca5",
+    "mtime": 1797675373.714282,
+    "seen": 1797675401.735608,
+    "ast_hash": "4fadd9c698524b974ca49954e292245e",
     "semantic_hash": ""
   },
   "src/components/pos/POSBilling.tsx": {
-    "mtime": 1797675223.1370468,
-    "seen": 1797675223.5206213,
-    "ast_hash": "7ecd5ea337750ce2f74e1b1ca3187115",
+    "mtime": 1797675373.8418534,
+    "seen": 1797675401.7357004,
+    "ast_hash": "8b24653b7cd871041732615dec1ea7fc",
     "semantic_hash": ""
   },
   "src/components/pos/StoreCreditNotesModal.tsx": {
@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "src/components/pos/ThermalReceipt.tsx": {
-    "mtime": 1797504893.6660523,
-    "seen": 1797505036.1933675,
-    "ast_hash": "5ea78bf120cd626eeb6037af69bd264a",
+    "mtime": 1797675374.014784,
+    "seen": 1797675401.7357922,
+    "ast_hash": "926ce1adacd4a75607568ccd34e38af2",
     "semantic_hash": ""
   },
   "src/components/printer/PrinterGuideModal.tsx": {
@@ -312,9 +312,9 @@
     "semantic_hash": ""
   },
   "src/data/seedData.ts": {
-    "mtime": 1797504893.8131557,
-    "seen": 1797505036.1946287,
-    "ast_hash": "a0c72371df4ca219dd415db1d12400c2",
+    "mtime": 1797675374.1686776,
+    "seen": 1797675401.7372491,
+    "ast_hash": "9e76bf256cfed620f23ea9d2a9d1452c",
     "semantic_hash": ""
   },
   "src/main.tsx": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "src/utils/escpos.ts": {
-    "mtime": 1797504894.0344915,
-    "seen": 1797505036.1958237,
-    "ast_hash": "2c23d1cde7b60d1d56fc88cf382b6273",
+    "mtime": 1797675374.302264,
+    "seen": 1797675401.7382033,
+    "ast_hash": "3d454fc06edd06e4bc4056189ec90762",
     "semantic_hash": ""
   },
   "src/utils/printReceipt.ts": {
@@ -546,9 +546,9 @@
     "semantic_hash": ""
   },
   "src/components/loyalty/LoyaltyStampCard.tsx": {
-    "mtime": 1797664132.8816688,
-    "seen": 1797664587.2686553,
-    "ast_hash": "8900712a66bd19cc684403e933191956",
+    "mtime": 1797675373.6227093,
+    "seen": 1797675401.7348468,
+    "ast_hash": "deee3f5a6ce05013af72883a09d98863",
     "semantic_hash": ""
   },
   "src/utils/giftVoucherImage.ts": {

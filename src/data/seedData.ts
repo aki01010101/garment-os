@@ -1398,7 +1398,7 @@ export const DEFAULT_STAMP_CARD_CONFIG: import('../types').LoyaltyStampCardConfi
   minPurchaseAmount: 1000,
   totalStamps: 10,
   milestone5GiftText: 'Small Gift (₹200 item free)',
-  milestone10GiftText: 'Free Shirt / Top (₹400 item free)',
+  milestone10GiftText: 'Free Gift (₹400 item free)',
   friendReferralBonus: 1,
   printOnReceipt: true,
   termsAndConditions: [

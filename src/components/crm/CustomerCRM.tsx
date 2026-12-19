@@ -1947,7 +1947,7 @@ export const CustomerCRM: React.FC = () => {
                   <input
                     type="text"
                     required
-                    value={configForm.stampCard?.milestone10GiftText ?? 'Free Shirt / Top (₹400 item free)'}
+                    value={configForm.stampCard?.milestone10GiftText ?? 'Free Gift (₹400 item free)'}
                     onChange={(e) =>
                       setConfigForm({
                         ...configForm,
