@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1797655641.3026378,
-    "seen": 1797655875.34815,
-    "ast_hash": "be55691e313367c328fc5a0ec0d474a5",
+    "mtime": 1797665305.3470244,
+    "seen": 1797665365.6988714,
+    "ast_hash": "6bdb01e35be8367dd7d969fe7452228f",
     "semantic_hash": ""
   },
   "public/assets/aistudio/image_11c40772.png": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "src/components/portal/CustomerPortalPage.tsx": {
-    "mtime": 1797664570.40948,
-    "seen": 1797664587.268891,
-    "ast_hash": "d0329a77093649b505c2b0b0914e4e86",
+    "mtime": 1797665305.4714923,
+    "seen": 1797665365.692644,
+    "ast_hash": "d3a5470f7e91d56fb9a7b0cf3e2ae825",
     "semantic_hash": ""
   },
   "src/components/settings/StorePortalSettings.tsx": {

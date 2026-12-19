@@ -578,7 +578,12 @@ export const CustomerPortalPage: React.FC = () => {
   };
 
   const activeSocialLinks = (portalConfig.socialLinks || []).filter(
-    (s) => s.enabled && s.url && s.url.trim().length > 0
+    (s) =>
+      s.enabled &&
+      s.url &&
+      s.url.trim().length > 0 &&
+      s.platform !== 'whatsapp' &&
+      s.platform !== 'google_review'
   );
 
   const stampConfig = loyaltyConfig?.stampCard || DEFAULT_STAMP_CARD_CONFIG;
@@ -754,70 +759,6 @@ export const CustomerPortalPage: React.FC = () => {
           </section>
         )}
 
-        {/* Social Media Buttons (Visible on Home Tab) */}
-        {(portalConfig.showSocialLinks ?? true) && (
-        <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-white">Connect With Us</h2>
-            <button
-              type="button"
-              onClick={() => setIsQrModalOpen(true)}
-              className="text-[11px] font-semibold text-amber-300 hover:text-amber-200 flex items-center gap-1 cursor-pointer"
-            >
-              <QrCode className="w-3.5 h-3.5" />
-              <span>View QR</span>
-            </button>
-          </div>
-
-          {activeSocialLinks.length === 0 ? (
-            <p className="text-xs text-slate-400">
-              Add your Instagram, Facebook, X, or YouTube links in POS Settings → Customer App & Links.
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 gap-2.5">
-              {activeSocialLinks.map((link) => {
-                const safeHref = sanitizeSafeUrl(link.url);
-                if (!safeHref) return null;
-                const style = getSocialButtonStyle(link.platform);
-                const btnInlineStyle: React.CSSProperties =
-                  activeTheme.buttonStyle === 'outline'
-                    ? {
-                        background: 'transparent',
-                        border: `2px solid ${activeTheme.accentColor}`,
-                        color: isDark ? '#ffffff' : '#0f172a',
-                      }
-                    : activeTheme.buttonStyle === 'glass'
-                    ? {
-                        background: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.08)',
-                        backdropFilter: 'blur(8px)',
-                        border: `1px solid ${activeTheme.accentColor}`,
-                        color: isDark ? '#ffffff' : '#0f172a',
-                      }
-                    : {};
-                return (
-                  <a
-                    key={link.id}
-                    href={safeHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={btnInlineStyle}
-                    className={`w-full px-4 py-3 ${btnRadius} text-xs font-bold flex items-center justify-between shadow-sm transition-all ${
-                      activeTheme.buttonStyle === 'filled' ? style.classes : 'hover:opacity-90'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      {style.icon}
-                      <span>{link.label}</span>
-                    </span>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-80" />
-                  </a>
-                );
-              })}
-            </div>
-          )}
-        </section>
-        )}
-
         {/* Refer a Friend (+1 Stamp) & Google Review */}
         <PortalPublicGrowthSections
           brandName={portalConfig.brandName}
@@ -849,6 +790,53 @@ export const CustomerPortalPage: React.FC = () => {
                 <span>Open in Google Maps</span>
               </a>
             )}
+          </section>
+        )}
+
+        {/* Social Media Icons Row at Bottom of Home (Above Bottom Navigation) */}
+        {(portalConfig.showSocialLinks ?? true) && activeSocialLinks.length > 0 && (
+          <section className="pt-1 pb-2 text-center space-y-2.5">
+            <div className="text-[10px] font-bold uppercase tracking-widest opacity-70">
+              Follow Us
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {activeSocialLinks.map((link) => {
+                const safeHref = sanitizeSafeUrl(link.url);
+                if (!safeHref) return null;
+                const style = getSocialButtonStyle(link.platform);
+                const btnInlineStyle: React.CSSProperties =
+                  activeTheme.buttonStyle === 'outline'
+                    ? {
+                        background: 'transparent',
+                        border: `2px solid ${activeTheme.accentColor}`,
+                        color: isDark ? '#ffffff' : '#0f172a',
+                      }
+                    : activeTheme.buttonStyle === 'glass'
+                    ? {
+                        background: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.08)',
+                        backdropFilter: 'blur(8px)',
+                        border: `1px solid ${activeTheme.accentColor}`,
+                        color: isDark ? '#ffffff' : '#0f172a',
+                      }
+                    : {};
+                return (
+                  <a
+                    key={link.id}
+                    href={safeHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={link.label}
+                    aria-label={link.label}
+                    style={btnInlineStyle}
+                    className={`w-12 h-12 ${btnRadius} flex items-center justify-center shadow-md transition-transform active:scale-95 ${
+                      activeTheme.buttonStyle === 'filled' ? style.classes : 'hover:opacity-90'
+                    }`}
+                  >
+                    {style.icon}
+                  </a>
+                );
+              })}
+            </div>
           </section>
         )}
           </>
