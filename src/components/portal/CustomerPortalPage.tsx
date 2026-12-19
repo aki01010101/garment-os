@@ -450,8 +450,9 @@ export const CustomerPortalPage: React.FC = () => {
     setReqErrorMsg(null);
     setReqSuccessMsg(null);
 
-    const cleanPhone = reqPhone.replace(/\D/g, '').slice(0, 10);
-    if (!reqName.trim()) {
+    const effectiveName = (signedInCustomer?.name || reqName).trim();
+    const cleanPhone = (signedInCustomer?.phone || reqPhone).replace(/\D/g, '').slice(-10);
+    if (!effectiveName) {
       setReqErrorMsg('Please enter your name.');
       return;
     }
@@ -470,7 +471,7 @@ export const CustomerPortalPage: React.FC = () => {
         {
           userId: storeUserId || portalConfig.userId,
           customerId: signedInCustomer?.id,
-          customerName: reqName.trim(),
+          customerName: effectiveName,
           customerPhone: cleanPhone,
           requirementTitle: reqTitle.trim(),
           category: reqCategory.trim() || undefined,
@@ -1203,26 +1204,35 @@ export const CustomerPortalPage: React.FC = () => {
           </div>
 
           <form onSubmit={handleSubmitRequirement} className="space-y-2.5 text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input
-                type="text"
-                required
-                value={reqName}
-                onChange={(e) => setReqName(e.target.value)}
-                placeholder="Your Name *"
-                className="w-full px-3 py-2 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-              <input
-                type="tel"
-                inputMode="numeric"
-                maxLength={10}
-                required
-                value={reqPhone}
-                onChange={(e) => setReqPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                placeholder="10-Digit Mobile No. *"
-                className="w-full px-3 py-2 bg-slate-950 border border-white/15 rounded-xl text-white font-mono placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
+            {signedInCustomer ? (
+              <div className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-300 flex items-center justify-between">
+                <span>
+                  Requesting as <strong className="text-white">{signedInCustomer.name}</strong>
+                </span>
+                <span className="font-mono text-amber-300">+91 {signedInCustomer.phone}</span>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input
+                  type="text"
+                  required
+                  value={reqName}
+                  onChange={(e) => setReqName(e.target.value)}
+                  placeholder="Your Name *"
+                  className="w-full px-3 py-2 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  required
+                  value={reqPhone}
+                  onChange={(e) => setReqPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  placeholder="10-Digit Mobile No. *"
+                  className="w-full px-3 py-2 bg-slate-950 border border-white/15 rounded-xl text-white font-mono placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            )}
 
             <input
               type="text"

@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "src/components/portal/CustomerPortalPage.tsx": {
-    "mtime": 1797661030.9831321,
-    "seen": 1797661051.311288,
-    "ast_hash": "9cd83d4e77b402b5a87f5a36a3c7cadb",
+    "mtime": 1797661422.1008782,
+    "seen": 1797661441.7401137,
+    "ast_hash": "51baa666b04f0fd3bea28896c3d84704",
     "semantic_hash": ""
   },
   "src/components/settings/StorePortalSettings.tsx": {
