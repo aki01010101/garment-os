@@ -60,7 +60,7 @@ export const StorePortalSettings: React.FC = () => {
     setIsLoading(true);
     Promise.all([
       fetchStorePortalConfig(cloudUser?.id),
-      fetchStoreNotifications(cloudUser?.id),
+      fetchStoreNotifications(cloudUser?.id, undefined, true),
       fetchPushSubscriptionsCount(cloudUser?.id),
     ])
       .then(([cfg, notifs, subCount]) => {

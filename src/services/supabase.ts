@@ -2302,18 +2302,20 @@ export async function fetchStorePortalConfig(storeUserId?: string): Promise<Stor
 
   try {
     const uid = storeUserId || (await getCloudUser())?.id;
+    if (!uid) return DEFAULT_STORE_PORTAL_CONFIG;
 
     // 1. Try dedicated store_portal_configs table
-    const tableQuery = uid
-      ? supabase.from('store_portal_configs').select('*').eq('user_id', uid).limit(1)
-      : supabase.from('store_portal_configs').select('*').order('updated_at', { ascending: false }).limit(1);
-    const { data: tableRows, error: tableErr } = await tableQuery;
+    const { data: tableRows, error: tableErr } = await supabase
+      .from('store_portal_configs')
+      .select('*')
+      .eq('user_id', uid)
+      .limit(1);
     if (!tableErr && tableRows && tableRows.length > 0) {
       return mapPortalConfigFromDb(tableRows[0]);
     }
 
     // 2. Fallback to app_settings
-    const settingKey = uid ? `user_${uid}_store_portal_config` : 'store_portal_config';
+    const settingKey = `user_${uid}_store_portal_config`;
     const { data: settingRows } = await supabase
       .from('app_settings')
       .select('value')
@@ -2324,10 +2326,10 @@ export async function fetchStorePortalConfig(storeUserId?: string): Promise<Stor
     }
 
     // 3. Fallback to companies table so brand name, logo, phone, address auto-populate
-    const compQuery = uid
-      ? supabase.from('companies').select('*').eq('user_id', uid)
-      : supabase.from('companies').select('*').limit(5);
-    const { data: compRows } = await compQuery;
+    const { data: compRows } = await supabase
+      .from('companies')
+      .select('*')
+      .eq('user_id', uid);
     if (compRows && compRows.length > 0) {
       const primary = compRows.find((c: any) => c.is_default) || compRows[0];
       return {
@@ -2565,19 +2567,23 @@ export async function lookupCustomerForPortal(
 
   try {
     const uid = storeUserId || (await getCloudUser())?.id;
+    // Fail closed: never query customers across all stores without a storeUserId
+    if (!uid) return { customer: null };
 
-    let custQuery = supabase.from('customers').select('*');
-    if (uid) {
-      custQuery = custQuery.eq('user_id', uid);
-    }
-    const { data: custRows } = await custQuery;
+    const { data: custRows } = await supabase
+      .from('customers')
+      .select('*')
+      .eq('user_id', uid)
+      .ilike('phone', `%${cleanPhone}%`)
+      .limit(5);
+
     const matchedRow = (custRows || []).find((r: any) => {
       const p = String(r.phone || '').replace(/\D/g, '');
       return p === cleanPhone || p.endsWith(cleanPhone);
     });
 
     let loyaltyConfig: LoyaltyConfig | undefined;
-    const loyaltyKey = uid ? `user_${uid}_loyalty_config` : 'loyalty_config';
+    const loyaltyKey = `user_${uid}_loyalty_config`;
     const { data: loyaltyRows } = await supabase
       .from('app_settings')
       .select('value')
@@ -2662,27 +2668,34 @@ export async function sendStoreNotification(
 
 export async function fetchStoreNotifications(
   storeUserId?: string,
-  customerPhone?: string
+  customerPhone?: string,
+  includeAllTargetedForAdmin = false
 ): Promise<StoreNotification[]> {
   const supabase = getSupabase();
   if (!supabase) return [];
 
   const uid = storeUserId || (await getCloudUser())?.id;
+  if (!uid) return [];
+
   const cleanPhone = customerPhone ? customerPhone.replace(/\D/g, '').slice(-10) : '';
 
-  const filterForCustomer = (list: StoreNotification[]) =>
-    list.filter(
-      (n) => !n.targetPhone || !cleanPhone || n.targetPhone.replace(/\D/g, '').endsWith(cleanPhone)
-    );
+  const filterForCustomer = (list: StoreNotification[]) => {
+    if (includeAllTargetedForAdmin) return list;
+    // Never expose targeted notifications to unauthenticated visitors or other phone numbers
+    return list.filter((n) => {
+      if (!n.targetPhone) return true;
+      if (!cleanPhone) return false;
+      return n.targetPhone.replace(/\D/g, '').endsWith(cleanPhone);
+    });
+  };
 
   try {
-    let query = supabase
+    const { data, error } = await supabase
       .from('store_notifications')
       .select('*')
+      .eq('user_id', uid)
       .order('created_at', { ascending: false })
       .limit(30);
-    if (uid) query = query.eq('user_id', uid);
-    const { data, error } = await query;
     if (!error && data) {
       const mapped: StoreNotification[] = data.map((r: any) => ({
         id: r.id,
@@ -2693,19 +2706,19 @@ export async function fetchStoreNotifications(
         linkUrl: r.link_url || undefined,
         createdAt: r.created_at,
       }));
-      return cleanPhone ? filterForCustomer(mapped) : mapped;
+      return filterForCustomer(mapped);
     }
   } catch {}
 
   try {
-    const settingKey = uid ? `user_${uid}_store_notifications` : 'store_notifications';
+    const settingKey = `user_${uid}_store_notifications`;
     const { data } = await supabase
       .from('app_settings')
       .select('value')
       .eq('key', settingKey)
       .limit(1);
     const list: StoreNotification[] = Array.isArray(data?.[0]?.value) ? data[0].value : [];
-    return cleanPhone ? filterForCustomer(list) : list;
+    return filterForCustomer(list);
   } catch {
     return [];
   }
@@ -2812,6 +2825,16 @@ export async function fetchCustomerPortalDashboardData(
 
   const uid = storeUserId || (await getCloudUser())?.id;
   const cleanPhone = (customer.phone || '').replace(/\D/g, '').slice(-10);
+  // Fail closed: require both storeUserId and 10-digit customer phone
+  if (!uid || cleanPhone.length !== 10) {
+    return {
+      sales: [],
+      creditNotes: [],
+      giftVouchers: [],
+      alterations: [],
+      newArrivals: [],
+    };
+  }
   const phoneMatches = (val?: string | null) => {
     if (!val || !cleanPhone) return false;
     const digits = String(val).replace(/\D/g, '');
@@ -2820,30 +2843,44 @@ export async function fetchCustomerPortalDashboardData(
 
   try {
     const [salesRes, cnRes, gvRes, altRes, prodRes, upiIdRes, upiNameRes] = await Promise.all([
-      uid
-        ? supabase.from('sales').select('*').eq('user_id', uid).order('date', { ascending: false }).limit(80)
-        : supabase.from('sales').select('*').order('date', { ascending: false }).limit(80),
-      uid
-        ? supabase.from('credit_notes').select('*').eq('user_id', uid)
-        : supabase.from('credit_notes').select('*').limit(50),
-      uid
-        ? supabase.from('gift_vouchers').select('*').eq('user_id', uid)
-        : supabase.from('gift_vouchers').select('*').limit(50),
-      uid
-        ? supabase.from('alterations').select('*').eq('user_id', uid)
-        : supabase.from('alterations').select('*').limit(50),
-      uid
-        ? supabase.from('products').select('*').eq('user_id', uid).gt('stock', 0).order('updated_at', { ascending: false }).limit(12)
-        : supabase.from('products').select('*').gt('stock', 0).order('updated_at', { ascending: false }).limit(12),
+      supabase
+        .from('sales')
+        .select('*')
+        .eq('user_id', uid)
+        .or(`customer_id.eq.${customer.id},customer_phone.ilike.%${cleanPhone}%`)
+        .order('date', { ascending: false })
+        .limit(50),
+      supabase
+        .from('credit_notes')
+        .select('*')
+        .eq('user_id', uid)
+        .ilike('customer_phone', `%${cleanPhone}%`),
+      supabase
+        .from('gift_vouchers')
+        .select('*')
+        .eq('user_id', uid)
+        .ilike('issued_to_phone', `%${cleanPhone}%`),
+      supabase
+        .from('alterations')
+        .select('*')
+        .eq('user_id', uid)
+        .ilike('customer_phone', `%${cleanPhone}%`),
+      supabase
+        .from('products')
+        .select('*')
+        .eq('user_id', uid)
+        .gt('stock', 0)
+        .order('updated_at', { ascending: false })
+        .limit(12),
       supabase
         .from('app_settings')
         .select('value')
-        .eq('key', uid ? `user_${uid}_storeUpiId` : 'storeUpiId')
+        .eq('key', `user_${uid}_storeUpiId`)
         .limit(1),
       supabase
         .from('app_settings')
         .select('value')
-        .eq('key', uid ? `user_${uid}_storeUpiName` : 'storeUpiName')
+        .eq('key', `user_${uid}_storeUpiName`)
         .limit(1),
     ]);
 
@@ -2890,11 +2927,15 @@ export async function fetchStoreNewArrivals(storeUserId?: string): Promise<Produ
   const supabase = getSupabase();
   if (!supabase) return [];
   const uid = storeUserId || (await getCloudUser())?.id;
+  if (!uid) return [];
   try {
-    const query = uid
-      ? supabase.from('products').select('*').eq('user_id', uid).gt('stock', 0).order('updated_at', { ascending: false }).limit(12)
-      : supabase.from('products').select('*').gt('stock', 0).order('updated_at', { ascending: false }).limit(12);
-    const { data } = await query;
+    const { data } = await supabase
+      .from('products')
+      .select('*')
+      .eq('user_id', uid)
+      .gt('stock', 0)
+      .order('updated_at', { ascending: false })
+      .limit(12);
     return (data || []).map(mapProductFromDb);
   } catch {
     return [];
@@ -2908,6 +2949,17 @@ export async function updateCustomerProfileFromPortal(
   const supabase = getSupabase();
   if (!supabase) return false;
   const uid = storeUserId || (await getCloudUser())?.id;
-  const res = await safeUpsert('customers', mapCustomerToDb(customer, uid), uid);
-  return res.success;
+  if (!uid) return false;
+
+  // Least-privilege update: only update `profile` JSONB, never loyaltyStamps, points, or credit
+  const sanitizedProfile = {
+    ...(customer.profile || {}),
+  };
+  const now = new Date().toISOString();
+  const { error: err1 } = await supabase
+    .from('customers')
+    .update({ profile: sanitizedProfile, updated_at: now })
+    .eq('user_id', uid)
+    .or(`id.eq.${customer.id},id.eq.${uid}_${customer.id}`);
+  return !err1;
 }

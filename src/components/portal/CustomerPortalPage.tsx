@@ -59,6 +59,19 @@ import {
 
 const PORTAL_CUSTOMER_PHONE_KEY = 'garment_os_portal_customer_phone';
 
+function sanitizeSafeUrl(raw?: string | null): string | undefined {
+  if (!raw) return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  try {
+    const parsed = new URL(trimmed, window.location.origin);
+    if (['http:', 'https:', 'tel:', 'mailto:', 'upi:'].includes(parsed.protocol)) {
+      return parsed.href;
+    }
+  } catch {}
+  return undefined;
+}
+
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
@@ -269,7 +282,11 @@ export const CustomerPortalPage: React.FC = () => {
       const perm = await Notification.requestPermission();
       setNotifPermission(perm);
       if (perm !== 'granted') {
-        setNotifStatusMsg('Please allow notifications in your browser settings.');
+        setNotifStatusMsg(
+          perm === 'denied'
+            ? 'Notifications are blocked in browser settings. Tap the lock icon in your address bar to allow.'
+            : 'Please allow notifications when prompted.'
+        );
         return;
       }
 
@@ -573,9 +590,9 @@ export const CustomerPortalPage: React.FC = () => {
                     </span>
                   </div>
                   <p className="text-slate-300 text-[11px] mt-0.5">{n.body}</p>
-                  {n.linkUrl && (
+                  {sanitizeSafeUrl(n.linkUrl) && (
                     <a
-                      href={n.linkUrl}
+                      href={sanitizeSafeUrl(n.linkUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 hover:underline mt-1"
@@ -841,11 +858,13 @@ export const CustomerPortalPage: React.FC = () => {
           ) : (
             <div className="grid grid-cols-1 gap-2.5">
               {activeSocialLinks.map((link) => {
+                const safeHref = sanitizeSafeUrl(link.url);
+                if (!safeHref) return null;
                 const style = getSocialButtonStyle(link.platform);
                 return (
                   <a
                     key={link.id}
-                    href={link.url}
+                    href={safeHref}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`w-full px-4 py-3 rounded-xl text-xs font-bold flex items-center justify-between shadow-sm transition-all ${style.classes}`}
@@ -1030,9 +1049,9 @@ export const CustomerPortalPage: React.FC = () => {
             <span>Visit Our Store</span>
           </div>
           <p className="text-sm font-semibold text-white">{portalConfig.address}</p>
-          {portalConfig.googleMapsUrl && (
+          {sanitizeSafeUrl(portalConfig.googleMapsUrl) && (
             <a
-              href={portalConfig.googleMapsUrl}
+              href={sanitizeSafeUrl(portalConfig.googleMapsUrl)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white/10 hover:bg-white/20 text-xs font-bold text-white rounded-full transition-colors"

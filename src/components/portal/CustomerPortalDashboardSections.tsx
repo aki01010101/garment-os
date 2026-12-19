@@ -607,6 +607,15 @@ export const PortalPublicGrowthSections: React.FC<PortalPublicGrowthSectionsProp
   showReferral = true,
 }) => {
   const cleanWa = whatsappPhone ? whatsappPhone.replace(/\D/g, '').slice(-10) : '';
+  const safeReviewUrl = (() => {
+    if (!googleReviewUrl) return undefined;
+    try {
+      const p = new URL(googleReviewUrl.trim(), window.location.origin);
+      return p.protocol === 'http:' || p.protocol === 'https:' ? p.href : undefined;
+    } catch {
+      return undefined;
+    }
+  })();
 
   const handleReferFriend = () => {
     const shareUrl = window.location.href;
@@ -699,7 +708,7 @@ export const PortalPublicGrowthSections: React.FC<PortalPublicGrowthSectionsProp
           </section>
         )}
 
-        {googleReviewUrl && (
+        {safeReviewUrl && (
           <section className="bg-gradient-to-br from-amber-500/15 to-slate-900 border border-amber-400/30 rounded-2xl p-4 shadow-lg flex flex-col justify-between gap-3">
             <div>
               <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1">
@@ -714,7 +723,7 @@ export const PortalPublicGrowthSections: React.FC<PortalPublicGrowthSectionsProp
               </p>
             </div>
             <a
-              href={googleReviewUrl}
+              href={safeReviewUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full py-2 bg-white hover:bg-slate-100 text-slate-950 text-xs font-extrabold rounded-xl flex items-center justify-center gap-1.5"
