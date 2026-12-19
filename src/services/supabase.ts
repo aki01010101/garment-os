@@ -2245,6 +2245,7 @@ export const DEFAULT_STORE_PORTAL_CONFIG: StorePortalConfig = {
   socialLinks: [
     { id: 'soc_ig', platform: 'instagram', label: 'Follow us on Instagram', url: '', enabled: true },
     { id: 'soc_fb', platform: 'facebook', label: 'Like us on Facebook', url: '', enabled: true },
+    { id: 'soc_x', platform: 'x', label: 'Follow us on X', url: '', enabled: true },
     { id: 'soc_yt', platform: 'youtube', label: 'Subscribe on YouTube', url: '', enabled: true },
     { id: 'soc_wa', platform: 'whatsapp', label: 'Chat on WhatsApp', url: '', enabled: true },
     { id: 'soc_gr', platform: 'google_review', label: 'Rate Us 5★ on Google', url: '', enabled: true },
@@ -2331,13 +2332,42 @@ export async function fetchStorePortalConfig(storeUserId?: string): Promise<Stor
 
     // 2. Fallback to app_settings
     const settingKey = `user_${uid}_store_portal_config`;
-    const { data: settingRows } = await supabase
-      .from('app_settings')
-      .select('value')
-      .eq('key', settingKey)
-      .limit(1);
+    const [{ data: settingRows }, { data: reviewRows }] = await Promise.all([
+      supabase.from('app_settings').select('value').eq('key', settingKey).limit(1),
+      supabase.from('app_settings').select('value').eq('key', `user_${uid}_storeGoogleReviewUrl`).limit(1),
+    ]);
+    const savedGoogleReview = reviewRows?.[0]?.value || '';
+
+    const enrichSocialLinks = (cfg: StorePortalConfig): StorePortalConfig => {
+      const cleanWa = (cfg.whatsappPhone || cfg.callPhone || '').replace(/\D/g, '').slice(-10);
+      const baseLinks =
+        cfg.socialLinks && cfg.socialLinks.length > 0
+          ? cfg.socialLinks
+          : DEFAULT_STORE_PORTAL_CONFIG.socialLinks;
+      const hasX = baseLinks.some((l) => l.platform === 'x');
+      const withX = hasX
+        ? baseLinks
+        : [
+            ...baseLinks.slice(0, 2),
+            { id: 'soc_x', platform: 'x' as const, label: 'Follow us on X', url: '', enabled: true },
+            ...baseLinks.slice(2),
+          ];
+      return {
+        ...cfg,
+        socialLinks: withX.map((l) => {
+          if (l.platform === 'whatsapp' && !l.url && cleanWa.length === 10) {
+            return { ...l, url: `https://wa.me/91${cleanWa}` };
+          }
+          if (l.platform === 'google_review' && !l.url && savedGoogleReview) {
+            return { ...l, url: savedGoogleReview };
+          }
+          return l;
+        }),
+      };
+    };
+
     if (settingRows && settingRows.length > 0 && settingRows[0]?.value) {
-      return { ...DEFAULT_STORE_PORTAL_CONFIG, ...settingRows[0].value, userId: uid };
+      return enrichSocialLinks({ ...DEFAULT_STORE_PORTAL_CONFIG, ...settingRows[0].value, userId: uid });
     }
 
     // 3. Fallback to companies table so brand name, logo, phone, address auto-populate
@@ -2347,7 +2377,7 @@ export async function fetchStorePortalConfig(storeUserId?: string): Promise<Stor
       .eq('user_id', uid);
     if (compRows && compRows.length > 0) {
       const primary = compRows.find((c: any) => c.is_default) || compRows[0];
-      return {
+      return enrichSocialLinks({
         ...DEFAULT_STORE_PORTAL_CONFIG,
         userId: uid,
         brandName: primary.name || DEFAULT_STORE_PORTAL_CONFIG.brandName,
@@ -2356,7 +2386,7 @@ export async function fetchStorePortalConfig(storeUserId?: string): Promise<Stor
         callPhone: primary.phone || DEFAULT_STORE_PORTAL_CONFIG.callPhone,
         whatsappPhone: primary.phone || DEFAULT_STORE_PORTAL_CONFIG.whatsappPhone,
         address: [primary.address, primary.city].filter(Boolean).join(', ') || DEFAULT_STORE_PORTAL_CONFIG.address,
-      };
+      });
     }
   } catch (err) {
     console.warn('fetchStorePortalConfig error:', err);

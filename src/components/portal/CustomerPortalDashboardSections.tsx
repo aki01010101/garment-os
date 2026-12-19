@@ -47,6 +47,7 @@ interface PortalSignedInSectionsProps {
   showPastBills?: boolean;
   showWallet?: boolean;
   showAlterations?: boolean;
+  sectionFilter?: 'card' | 'bills' | 'all';
 }
 
 export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
@@ -64,6 +65,7 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
   showPastBills = true,
   showWallet = true,
   showAlterations = true,
+  sectionFilter = 'all',
 }) => {
   const [selectedBill, setSelectedBill] = useState<SaleTransaction | null>(null);
 
@@ -155,7 +157,9 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
   return (
     <div className="space-y-5">
       {/* 1. Store Wallet: Credit Notes, Gift Vouchers & Khata + UPI Pay */}
-      {showWallet && (khataDue > 0 || creditNotes.length > 0 || giftVouchers.length > 0) && (
+      {(sectionFilter === 'all' || sectionFilter === 'card') &&
+        showWallet &&
+        (khataDue > 0 || creditNotes.length > 0 || giftVouchers.length > 0) && (
         <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -248,7 +252,7 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
       )}
 
       {/* 2. Live Alteration & Tailoring Tracker */}
-      {showAlterations && alterations.length > 0 && (
+      {(sectionFilter === 'all' || sectionFilter === 'bills') && showAlterations && alterations.length > 0 && (
         <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
           <div className="flex items-center gap-2">
             <Scissors className="w-4 h-4 text-purple-400" />
@@ -286,7 +290,7 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
       )}
 
       {/* 3. Previous Bills & Digital Receipts */}
-      {showPastBills && (
+      {(sectionFilter === 'all' || sectionFilter === 'bills') && showPastBills && (
         <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -338,6 +342,7 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
       )}
 
       {/* 4. My Sizes, Dates & Family Profile */}
+      {(sectionFilter === 'all' || sectionFilter === 'card') && (
       <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -519,6 +524,7 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
           )}
         </div>
       </section>
+      )}
 
       {/* Digital Bill Modal */}
       {selectedBill && (

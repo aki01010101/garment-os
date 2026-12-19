@@ -1097,7 +1097,7 @@ export interface GiftVoucher {
 
 export interface StorePortalSocialLink {
   id: string;
-  platform: 'instagram' | 'facebook' | 'youtube' | 'whatsapp' | 'website' | 'google_review' | 'custom';
+  platform: 'instagram' | 'facebook' | 'youtube' | 'whatsapp' | 'x' | 'website' | 'google_review' | 'custom';
   label: string;
   url: string;
   enabled: boolean;

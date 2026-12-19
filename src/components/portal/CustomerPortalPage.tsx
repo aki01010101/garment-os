@@ -27,6 +27,9 @@ import {
   Share2,
   Bell,
   BellRing,
+  Home,
+  Receipt,
+  ShoppingBag,
 } from 'lucide-react';
 import {
   Customer,
@@ -95,6 +98,7 @@ export const CustomerPortalPage: React.FC = () => {
 
   const [portalConfig, setPortalConfig] = useState<StorePortalConfig>(DEFAULT_STORE_PORTAL_CONFIG);
   const [isLoadingConfig, setIsLoadingConfig] = useState(true);
+  const [activeTab, setActiveTab] = useState<'home' | 'card' | 'bills' | 'shop'>('home');
 
   // PWA Install Prompt
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -524,6 +528,11 @@ export const CustomerPortalPage: React.FC = () => {
           icon: <Star className="w-4 h-4 shrink-0 fill-current" />,
           classes: 'bg-amber-500 text-slate-950 hover:bg-amber-400',
         };
+      case 'x':
+        return {
+          icon: <span className="w-4 h-4 shrink-0 font-black text-sm leading-none flex items-center justify-center">𝕏</span>,
+          classes: 'bg-black text-white hover:bg-slate-900 border border-white/20',
+        };
       default:
         return {
           icon: <Globe className="w-4 h-4 shrink-0" />,
@@ -643,9 +652,7 @@ export const CustomerPortalPage: React.FC = () => {
             {!signedInCustomer && (
               <button
                 type="button"
-                onClick={() =>
-                  document.getElementById('customer-auth-card')?.scrollIntoView({ behavior: 'smooth' })
-                }
+                onClick={() => setActiveTab('card')}
                 className={`px-3.5 py-2 text-xs font-bold ${btnRadius} flex items-center gap-1.5 cursor-pointer transition-colors border ${
                   isDark
                     ? 'bg-white/10 hover:bg-white/20 text-white border-white/15'
@@ -670,8 +677,11 @@ export const CustomerPortalPage: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 px-4 py-5 space-y-5 max-w-lg w-full mx-auto">
+      {/* Main Content (pb-24 for bottom nav) */}
+      <main className="flex-1 px-4 py-5 pb-24 space-y-5 max-w-lg w-full mx-auto">
+        {/* HOME TAB */}
+        {activeTab === 'home' && (
+          <>
         {/* Store Updates / Push Notifications Feed */}
         {notifications.length > 0 && (
           <section className="bg-indigo-950/70 border border-indigo-400/25 rounded-2xl p-4 shadow-lg space-y-2.5">
@@ -747,6 +757,109 @@ export const CustomerPortalPage: React.FC = () => {
           </section>
         )}
 
+        {/* Social Media Buttons (Visible on Home Tab) */}
+        {(portalConfig.showSocialLinks ?? true) && (
+        <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-extrabold text-white">Connect With Us</h2>
+            <button
+              type="button"
+              onClick={() => setIsQrModalOpen(true)}
+              className="text-[11px] font-semibold text-amber-300 hover:text-amber-200 flex items-center gap-1 cursor-pointer"
+            >
+              <QrCode className="w-3.5 h-3.5" />
+              <span>View QR</span>
+            </button>
+          </div>
+
+          {activeSocialLinks.length === 0 ? (
+            <p className="text-xs text-slate-400">
+              Add your Instagram, Facebook, X, or YouTube links in POS Settings → Customer App & Links.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-2.5">
+              {activeSocialLinks.map((link) => {
+                const safeHref = sanitizeSafeUrl(link.url);
+                if (!safeHref) return null;
+                const style = getSocialButtonStyle(link.platform);
+                const btnInlineStyle: React.CSSProperties =
+                  activeTheme.buttonStyle === 'outline'
+                    ? {
+                        background: 'transparent',
+                        border: `2px solid ${activeTheme.accentColor}`,
+                        color: isDark ? '#ffffff' : '#0f172a',
+                      }
+                    : activeTheme.buttonStyle === 'glass'
+                    ? {
+                        background: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.08)',
+                        backdropFilter: 'blur(8px)',
+                        border: `1px solid ${activeTheme.accentColor}`,
+                        color: isDark ? '#ffffff' : '#0f172a',
+                      }
+                    : {};
+                return (
+                  <a
+                    key={link.id}
+                    href={safeHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={btnInlineStyle}
+                    className={`w-full px-4 py-3 ${btnRadius} text-xs font-bold flex items-center justify-between shadow-sm transition-all ${
+                      activeTheme.buttonStyle === 'filled' ? style.classes : 'hover:opacity-90'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      {style.icon}
+                      <span>{link.label}</span>
+                    </span>
+                    <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+                  </a>
+                );
+              })}
+            </div>
+          )}
+        </section>
+        )}
+
+        {/* Refer a Friend (+1 Stamp) & Google Review */}
+        <PortalPublicGrowthSections
+          brandName={portalConfig.brandName}
+          whatsappPhone={portalConfig.whatsappPhone || portalConfig.callPhone}
+          googleReviewUrl={
+            portalConfig.socialLinks?.find((s) => s.platform === 'google_review' && s.url)?.url
+          }
+          newArrivals={[]}
+          showNewArrivals={false}
+          showReferral={portalConfig.showReferral ?? true}
+        />
+
+        {/* Bottom Store Address Card on Home */}
+        {(portalConfig.showAddress ?? true) && (
+          <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 text-center space-y-2">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
+              <MapPin className="w-4 h-4" />
+              <span>Visit Our Store</span>
+            </div>
+            <p className="text-sm font-semibold text-white">{portalConfig.address}</p>
+            {sanitizeSafeUrl(portalConfig.googleMapsUrl) && (
+              <a
+                href={sanitizeSafeUrl(portalConfig.googleMapsUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white/10 hover:bg-white/20 text-xs font-bold text-white rounded-full transition-colors"
+              >
+                <MapPin className="w-3.5 h-3.5 text-amber-300" />
+                <span>Open in Google Maps</span>
+              </a>
+            )}
+          </section>
+        )}
+          </>
+        )}
+
+        {/* CHECK-IN CARD TAB */}
+        {activeTab === 'card' && (
+          <>
         {/* Customer Sign-In & Check-In Card Section */}
         {(portalConfig.showCheckInCard ?? true) && (
         <section id="customer-auth-card" className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-4">
@@ -999,7 +1112,7 @@ export const CustomerPortalPage: React.FC = () => {
         </section>
         )}
 
-        {/* Signed-in Customer Dashboard: Wallet/Khata/UPI, Alterations, Past Bills, Sizes & Family */}
+        {/* Signed-in Customer Wallet/Khata & Sizes/Family */}
         {signedInCustomer && (
           <PortalSignedInSections
             customer={signedInCustomer}
@@ -1016,86 +1129,65 @@ export const CustomerPortalPage: React.FC = () => {
             showPastBills={portalConfig.showPastBills ?? true}
             showWallet={portalConfig.showWallet ?? true}
             showAlterations={portalConfig.showAlterations ?? true}
+            sectionFilter="card"
           />
         )}
+          </>
+        )}
 
-        {/* New Arrivals Showcase, Refer a Friend (+1 Stamp), & Google Review */}
+        {/* BILLS & ALTERATIONS TAB */}
+        {activeTab === 'bills' && (
+          <>
+            {!signedInCustomer ? (
+              <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-6 text-center space-y-3">
+                <Receipt className="w-8 h-8 text-indigo-400 mx-auto" />
+                <h2 className="text-sm font-extrabold text-white">Sign In to View Your Bills & Alterations</h2>
+                <p className="text-xs text-slate-300">
+                  Access all your past invoices, exchange receipts, and live tailoring status.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('card')}
+                  className={`px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold ${btnRadius} cursor-pointer`}
+                >
+                  Go to Sign In / Sign Up
+                </button>
+              </section>
+            ) : (
+              <PortalSignedInSections
+                customer={signedInCustomer}
+                onCustomerUpdated={(upd) => setSignedInCustomer(upd)}
+                storeUserId={storeUserId || portalConfig.userId}
+                brandName={portalConfig.brandName}
+                whatsappPhone={portalConfig.whatsappPhone || portalConfig.callPhone}
+                sales={dashboardData.sales}
+                creditNotes={dashboardData.creditNotes}
+                giftVouchers={dashboardData.giftVouchers}
+                alterations={dashboardData.alterations}
+                storeUpiId={dashboardData.storeUpiId}
+                storeUpiName={dashboardData.storeUpiName}
+                showPastBills={portalConfig.showPastBills ?? true}
+                showWallet={portalConfig.showWallet ?? true}
+                showAlterations={portalConfig.showAlterations ?? true}
+                sectionFilter="bills"
+              />
+            )}
+          </>
+        )}
+
+        {/* SHOP & REQUIREMENTS TAB */}
+        {activeTab === 'shop' && (
+          <>
+        {/* New Arrivals Showcase */}
         <PortalPublicGrowthSections
           brandName={portalConfig.brandName}
           whatsappPhone={portalConfig.whatsappPhone || portalConfig.callPhone}
-          googleReviewUrl={
-            portalConfig.socialLinks?.find((s) => s.platform === 'google_review' && s.url)?.url
-          }
           newArrivals={
             dashboardData.newArrivals.length > 0 ? dashboardData.newArrivals : publicNewArrivals
           }
           showNewArrivals={portalConfig.showNewArrivals ?? true}
-          showReferral={portalConfig.showReferral ?? true}
+          showReferral={false}
         />
-
-        {/* Social Media Buttons */}
-        {(portalConfig.showSocialLinks ?? true) && (
-        <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-white">Connect With Us</h2>
-            <button
-              type="button"
-              onClick={() => setIsQrModalOpen(true)}
-              className="text-[11px] font-semibold text-amber-300 hover:text-amber-200 flex items-center gap-1 cursor-pointer"
-            >
-              <QrCode className="w-3.5 h-3.5" />
-              <span>View QR</span>
-            </button>
-          </div>
-
-          {activeSocialLinks.length === 0 ? (
-            <p className="text-xs text-slate-400">
-              Social media links can be added in POS Settings → Customer App & Portal.
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 gap-2.5">
-              {activeSocialLinks.map((link) => {
-                const safeHref = sanitizeSafeUrl(link.url);
-                if (!safeHref) return null;
-                const style = getSocialButtonStyle(link.platform);
-                const btnInlineStyle: React.CSSProperties =
-                  activeTheme.buttonStyle === 'outline'
-                    ? {
-                        background: 'transparent',
-                        border: `2px solid ${activeTheme.accentColor}`,
-                        color: isDark ? '#ffffff' : '#0f172a',
-                      }
-                    : activeTheme.buttonStyle === 'glass'
-                    ? {
-                        background: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.08)',
-                        backdropFilter: 'blur(8px)',
-                        border: `1px solid ${activeTheme.accentColor}`,
-                        color: isDark ? '#ffffff' : '#0f172a',
-                      }
-                    : {};
-                return (
-                  <a
-                    key={link.id}
-                    href={safeHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={btnInlineStyle}
-                    className={`w-full px-4 py-3 ${btnRadius} text-xs font-bold flex items-center justify-between shadow-sm transition-all ${
-                      activeTheme.buttonStyle === 'filled' ? style.classes : 'hover:opacity-90'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      {style.icon}
-                      <span>{link.label}</span>
-                    </span>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-80" />
-                  </a>
-                );
-              })}
-            </div>
-          )}
-        </section>
-        )}
 
         {/* Customer Requirements Form */}
         {(portalConfig.showRequirementsForm ?? true) && (
@@ -1253,34 +1345,49 @@ export const CustomerPortalPage: React.FC = () => {
           )}
         </section>
         )}
+          </>
+        )}
       </main>
 
-      {/* Bottom Store Address Footer */}
-      {(portalConfig.showAddress ?? true) && (
-      <footer className="mt-4 bg-slate-900 border-t border-white/10 px-4 py-6">
-        <div className="max-w-lg mx-auto text-center space-y-2.5">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
-            <MapPin className="w-4 h-4" />
-            <span>Visit Our Store</span>
-          </div>
-          <p className="text-sm font-semibold text-white">{portalConfig.address}</p>
-          {sanitizeSafeUrl(portalConfig.googleMapsUrl) && (
-            <a
-              href={sanitizeSafeUrl(portalConfig.googleMapsUrl)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white/10 hover:bg-white/20 text-xs font-bold text-white rounded-full transition-colors"
-            >
-              <MapPin className="w-3.5 h-3.5 text-amber-300" />
-              <span>Open in Google Maps</span>
-            </a>
-          )}
-          <div className="pt-2 text-[11px] text-slate-500">
-            © {new Date().getFullYear()} {portalConfig.brandName}
-          </div>
+      {/* Sticky Bottom Navigation Bar */}
+      <nav
+        className={`fixed bottom-0 left-0 right-0 z-40 border-t backdrop-blur-md ${
+          isDark
+            ? 'bg-slate-950/90 border-white/10 text-slate-300'
+            : 'bg-white/95 border-slate-200 text-slate-600'
+        }`}
+      >
+        <div className="max-w-lg mx-auto grid grid-cols-4 h-16">
+          {[
+            { id: 'home' as const, label: 'Home', icon: Home },
+            { id: 'card' as const, label: 'Check-in', icon: Award },
+            { id: 'bills' as const, label: 'Bills', icon: Receipt },
+            { id: 'shop' as const, label: 'Shop & Req', icon: ShoppingBag },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="flex flex-col items-center justify-center gap-1 text-[10px] font-bold cursor-pointer transition-colors"
+                style={
+                  isActive
+                    ? { color: activeTheme.accentColor }
+                    : undefined
+                }
+              >
+                <Icon className="w-5 h-5" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
-      </footer>
-      )}
+      </nav>
 
       {/* Page QR Code Modal */}
       {isQrModalOpen && (
