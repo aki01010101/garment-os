@@ -216,8 +216,8 @@
     "semantic_hash": ""
   },
   "src/components/pos/POSBilling.tsx": {
-    "mtime": 1797676841.3137276,
-    "seen": 1797676872.2663846,
+    "mtime": 1797676958.3748622,
+    "seen": 1797678376.4048836,
     "ast_hash": "e8ac3752617abf5acf17a64f7db029f0",
     "semantic_hash": ""
   },
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/services/supabase.ts": {
-    "mtime": 1797676876.0226686,
-    "seen": 1797676944.3876362,
-    "ast_hash": "8e776fb4ecfee1976132e89f888bff9a",
+    "mtime": 1797678338.6273813,
+    "seen": 1797678376.4076478,
+    "ast_hash": "e584ed5c2b6395daa65a0ac4a3c6c488",
     "semantic_hash": ""
   },
   "src/types.ts": {
@@ -528,15 +528,15 @@
     "semantic_hash": ""
   },
   "src/components/pos/CustomerDisplayManager.tsx": {
-    "mtime": 1794668989.8441699,
-    "seen": 1794741090.1116052,
-    "ast_hash": "c6b4d0ba527fa00caee5011360d433c1",
+    "mtime": 1797678338.7052238,
+    "seen": 1797678376.4045846,
+    "ast_hash": "14335e946e039093d58cb15198d2d5ce",
     "semantic_hash": ""
   },
   "src/utils/customerDisplayConfig.ts": {
-    "mtime": 1794645034.1755633,
-    "seen": 1794652056.4208431,
-    "ast_hash": "e4e3f867d7a8e884e1a2a66a9cdee757",
+    "mtime": 1797678338.5572357,
+    "seen": 1797678376.4084601,
+    "ast_hash": "94103e632ec50a45f1e2953e4ff3f518",
     "semantic_hash": ""
   },
   ".agents/rules/pos_rules.md": {

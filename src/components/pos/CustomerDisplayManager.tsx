@@ -65,6 +65,20 @@ export const CustomerDisplayManager: React.FC = () => {
 
   // Load configuration from local storage
   const [config, setConfig] = useState<CustomerDisplayCustomConfig>(() => loadCustomerDisplayConfig());
+  const isInitialMountRef = useRef(true);
+
+  // Auto-persist locally & debounced-sync to Supabase whenever studio config changes
+  useEffect(() => {
+    if (isInitialMountRef.current) {
+      isInitialMountRef.current = false;
+      return;
+    }
+    saveCustomerDisplayConfig(config);
+    const timer = window.setTimeout(() => {
+      asyncSyncCustomerDisplayConfig(config);
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [config]);
   const [activeTab, setActiveTab] = useState<
     'theme' | 'slideshow' | 'video' | 'marquee' | 'promos' | 'checkout' | 'reviews'
   >('theme');
@@ -287,14 +301,11 @@ export const CustomerDisplayManager: React.FC = () => {
   };
 
   const handleDeleteSlide = (id: string) => {
-    if (config.slides.length <= 1) {
-      alert('You must keep at least 1 slide in the slideshow.');
-      return;
-    }
     setConfig((prev) => ({
       ...prev,
       slides: prev.slides.filter((s) => s.id !== id),
     }));
+    showToast('Slide removed and saved.');
   };
 
   const handleLoadPresetCollection = (presetSlides: IdleMediaSlide[]) => {

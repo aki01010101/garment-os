@@ -334,8 +334,8 @@ export function loadCustomerDisplayConfig(): CustomerDisplayCustomConfig {
     return {
       ...DEFAULT_CUSTOMER_DISPLAY_CONFIG,
       ...parsed,
-      slides: Array.isArray(parsed.slides) && parsed.slides.length > 0 ? parsed.slides : DEFAULT_SLIDES,
-      promoCards: Array.isArray(parsed.promoCards) && parsed.promoCards.length > 0 ? parsed.promoCards : DEFAULT_PROMOS,
+      slides: Array.isArray(parsed.slides) ? parsed.slides : DEFAULT_SLIDES,
+      promoCards: Array.isArray(parsed.promoCards) ? parsed.promoCards : DEFAULT_PROMOS,
     };
   } catch {
     return DEFAULT_CUSTOMER_DISPLAY_CONFIG;
