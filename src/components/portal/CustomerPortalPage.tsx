@@ -565,7 +565,7 @@ export const CustomerPortalPage: React.FC = () => {
   return (
     <div
       style={portalBgStyle}
-      className={`min-h-screen flex flex-col transition-colors ${
+      className={`min-h-screen w-full max-w-full overflow-x-hidden flex flex-col transition-colors ${
         isDark ? 'text-slate-100' : 'text-slate-900'
       }`}
     >
@@ -679,7 +679,7 @@ export const CustomerPortalPage: React.FC = () => {
       </header>
 
       {/* Main Content (pb-24 for bottom nav) */}
-      <main className="flex-1 px-4 py-5 pb-24 space-y-5 max-w-lg w-full mx-auto">
+      <main className="flex-1 w-full min-w-0 max-w-lg mx-auto px-3.5 sm:px-5 py-4 pb-24 space-y-4 overflow-x-hidden">
         {/* HOME TAB */}
         {activeTab === 'home' && (
           <>
@@ -725,8 +725,8 @@ export const CustomerPortalPage: React.FC = () => {
         {/* Direct Call & WhatsApp Card */}
         {(portalConfig.showCallButton ?? true) && portalConfig.callPhone && (
           <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
                   Direct Store Contact
                 </span>
@@ -734,7 +734,7 @@ export const CustomerPortalPage: React.FC = () => {
                   +91 {portalConfig.callPhone.replace(/\D/g, '').slice(-10)}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <a
                   href={`tel:${portalConfig.callPhone.replace(/\s+/g, '')}`}
                   className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm transition-colors"
@@ -937,7 +937,7 @@ export const CustomerPortalPage: React.FC = () => {
                       value={loginPhone}
                       onChange={(e) => setLoginPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                       placeholder="Enter 10-digit mobile no."
-                      className="flex-1 px-3.5 py-2.5 text-sm font-mono bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="flex-1 min-w-0 px-3 py-2.5 text-sm font-mono bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                     <button
                       type="submit"

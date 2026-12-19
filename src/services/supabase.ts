@@ -2320,23 +2320,36 @@ export async function fetchStorePortalConfig(storeUserId?: string): Promise<Stor
     }
     if (!uid) return DEFAULT_STORE_PORTAL_CONFIG;
 
-    // 1. Try dedicated store_portal_configs table
-    const { data: tableRows, error: tableErr } = await supabase
-      .from('store_portal_configs')
+    // 1. Fetch primary company entity first so brand name, logo, phone, address auto-populate everywhere
+    const { data: compRows } = await supabase
+      .from('companies')
       .select('*')
-      .eq('user_id', uid)
-      .limit(1);
-    if (!tableErr && tableRows && tableRows.length > 0) {
-      return mapPortalConfigFromDb(tableRows[0]);
-    }
+      .eq('user_id', uid);
+    const primaryComp = compRows && compRows.length > 0
+      ? compRows.find((c: any) => c.is_default) || compRows[0]
+      : null;
 
-    // 2. Fallback to app_settings
+    const entityDefaults: StorePortalConfig = {
+      ...DEFAULT_STORE_PORTAL_CONFIG,
+      userId: uid,
+      brandName: primaryComp?.name || DEFAULT_STORE_PORTAL_CONFIG.brandName,
+      tagline: primaryComp?.tagline || DEFAULT_STORE_PORTAL_CONFIG.tagline,
+      logoUrl: primaryComp?.logo_url || undefined,
+      callPhone: primaryComp?.phone || DEFAULT_STORE_PORTAL_CONFIG.callPhone,
+      whatsappPhone: primaryComp?.phone || DEFAULT_STORE_PORTAL_CONFIG.whatsappPhone,
+      address: primaryComp
+        ? [primaryComp.address, primaryComp.city].filter(Boolean).join(', ')
+        : DEFAULT_STORE_PORTAL_CONFIG.address,
+    };
+
+    // 2. Fetch saved portal config + Google Review URL
     const settingKey = `user_${uid}_store_portal_config`;
-    const [{ data: settingRows }, { data: reviewRows }] = await Promise.all([
+    const [{ data: tableRows, error: tableErr }, { data: settingRows }, { data: reviewRows }] = await Promise.all([
+      supabase.from('store_portal_configs').select('*').eq('user_id', uid).limit(1),
       supabase.from('app_settings').select('value').eq('key', settingKey).limit(1),
       supabase.from('app_settings').select('value').eq('key', `user_${uid}_storeGoogleReviewUrl`).limit(1),
     ]);
-    const savedGoogleReview = reviewRows?.[0]?.value || '';
+    const savedGoogleReview = primaryComp?.google_review_url || reviewRows?.[0]?.value || '';
 
     const enrichSocialLinks = (cfg: StorePortalConfig): StorePortalConfig => {
       const cleanWa = (cfg.whatsappPhone || cfg.callPhone || '').replace(/\D/g, '').slice(-10);
@@ -2366,27 +2379,27 @@ export async function fetchStorePortalConfig(storeUserId?: string): Promise<Stor
       };
     };
 
-    if (settingRows && settingRows.length > 0 && settingRows[0]?.value) {
-      return enrichSocialLinks({ ...DEFAULT_STORE_PORTAL_CONFIG, ...settingRows[0].value, userId: uid });
-    }
-
-    // 3. Fallback to companies table so brand name, logo, phone, address auto-populate
-    const { data: compRows } = await supabase
-      .from('companies')
-      .select('*')
-      .eq('user_id', uid);
-    if (compRows && compRows.length > 0) {
-      const primary = compRows.find((c: any) => c.is_default) || compRows[0];
-      return enrichSocialLinks({
-        ...DEFAULT_STORE_PORTAL_CONFIG,
+    const mergeWithEntity = (saved: Partial<StorePortalConfig>): StorePortalConfig =>
+      enrichSocialLinks({
+        ...entityDefaults,
+        ...saved,
         userId: uid,
-        brandName: primary.name || DEFAULT_STORE_PORTAL_CONFIG.brandName,
-        tagline: primary.tagline || DEFAULT_STORE_PORTAL_CONFIG.tagline,
-        logoUrl: primary.logo_url || undefined,
-        callPhone: primary.phone || DEFAULT_STORE_PORTAL_CONFIG.callPhone,
-        whatsappPhone: primary.phone || DEFAULT_STORE_PORTAL_CONFIG.whatsappPhone,
-        address: [primary.address, primary.city].filter(Boolean).join(', ') || DEFAULT_STORE_PORTAL_CONFIG.address,
+        brandName: saved.brandName?.trim() ? saved.brandName : entityDefaults.brandName,
+        tagline: saved.tagline?.trim() ? saved.tagline : entityDefaults.tagline,
+        logoUrl: saved.logoUrl || entityDefaults.logoUrl,
+        callPhone: saved.callPhone?.trim() ? saved.callPhone : entityDefaults.callPhone,
+        whatsappPhone: saved.whatsappPhone?.trim() ? saved.whatsappPhone : entityDefaults.whatsappPhone,
+        address: saved.address?.trim() ? saved.address : entityDefaults.address,
       });
+
+    if (!tableErr && tableRows && tableRows.length > 0) {
+      return mergeWithEntity(mapPortalConfigFromDb(tableRows[0]));
+    }
+    if (settingRows && settingRows.length > 0 && settingRows[0]?.value) {
+      return mergeWithEntity(settingRows[0].value);
+    }
+    if (primaryComp) {
+      return enrichSocialLinks(entityDefaults);
     }
   } catch (err) {
     console.warn('fetchStorePortalConfig error:', err);

@@ -178,7 +178,7 @@ export const LoyaltyStampCard: React.FC<LoyaltyStampCardProps> = ({
       <div
         key={num}
         onClick={() => interactive && onStampClick && onStampClick(num)}
-        className={`group relative flex flex-col items-center justify-center rounded-full transition-all duration-200 select-none overflow-hidden shrink-0 aspect-square ${
+        className={`group relative flex flex-col items-center justify-center rounded-full transition-all duration-200 select-none overflow-hidden shrink-0 aspect-square w-10 h-10 sm:w-12 sm:h-12 ${
           interactive ? 'cursor-pointer hover:shadow-md hover:scale-105' : ''
         } ${
           isStamped
@@ -187,7 +187,6 @@ export const LoyaltyStampCard: React.FC<LoyaltyStampCardProps> = ({
             ? 'bg-blue-50/60 border-2 border-dashed border-blue-400 text-blue-900 shadow-2xs'
             : 'bg-white border-2 border-blue-200/80 text-blue-300 hover:border-blue-400'
         }`}
-        style={{ width: '48px', height: '48px', minWidth: '48px', minHeight: '48px' }}
       >
         {isStamped ? (
           <div className="relative w-full h-full flex flex-col items-center justify-center leading-none text-center select-none overflow-hidden">

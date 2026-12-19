@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/services/supabase.ts": {
-    "mtime": 1797660887.5633626,
-    "seen": 1797661051.312833,
-    "ast_hash": "dc0665a2ec165e7817df3b635c8466e1",
+    "mtime": 1797663718.2247188,
+    "seen": 1797663809.0465038,
+    "ast_hash": "3165cc124bdd791a5a69ae9075f82f8f",
     "semantic_hash": ""
   },
   "src/types.ts": {
@@ -546,9 +546,9 @@
     "semantic_hash": ""
   },
   "src/components/loyalty/LoyaltyStampCard.tsx": {
-    "mtime": 1797504893.5074866,
-    "seen": 1797505036.191093,
-    "ast_hash": "779dc229dc154c7e9d8a7f97a0aeb5c7",
+    "mtime": 1797663718.3275893,
+    "seen": 1797663809.0433044,
+    "ast_hash": "8900712a66bd19cc684403e933191956",
     "semantic_hash": ""
   },
   "src/utils/giftVoucherImage.ts": {
@@ -570,15 +570,15 @@
     "semantic_hash": ""
   },
   "src/components/portal/CustomerPortalPage.tsx": {
-    "mtime": 1797661422.1008782,
-    "seen": 1797661441.7401137,
-    "ast_hash": "51baa666b04f0fd3bea28896c3d84704",
+    "mtime": 1797663718.514261,
+    "seen": 1797663809.0434778,
+    "ast_hash": "f2398286800128f1e79e4284186f1111",
     "semantic_hash": ""
   },
   "src/components/settings/StorePortalSettings.tsx": {
-    "mtime": 1797656151.1266243,
-    "seen": 1797658301.5269263,
-    "ast_hash": "1e551bbd15b9d1cd6e1f7986c59c8365",
+    "mtime": 1797663718.4136052,
+    "seen": 1797663809.0455306,
+    "ast_hash": "02f220491a588ef9b9cf9c7ec7667bee",
     "semantic_hash": ""
   },
   "public/icon-192.png": {
@@ -594,9 +594,9 @@
     "semantic_hash": ""
   },
   "src/components/portal/CustomerPortalDashboardSections.tsx": {
-    "mtime": 1797660677.1588771,
-    "seen": 1797660720.2941008,
-    "ast_hash": "191dc0e1bf956a65118d69800d32d5ef",
+    "mtime": 1797663718.5950036,
+    "seen": 1797663809.0434713,
+    "ast_hash": "d3a17ff585e3d94c69a9b1265a2ff2d4",
     "semantic_hash": ""
   },
   "src/utils/portalThemes.ts": {

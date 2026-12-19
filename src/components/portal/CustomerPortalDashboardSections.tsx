@@ -361,7 +361,7 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
 
         {isEditingProfile ? (
           <form onSubmit={handleSaveSizes} className="space-y-2.5 text-xs">
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input
                 type="text"
                 value={shirtSize}
@@ -414,7 +414,7 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
             </button>
           </form>
         ) : (
-          <div className="grid grid-cols-3 gap-2 text-[11px]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
             <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
               <div className="text-slate-400">Shirt / Top</div>
               <div className="font-bold text-white mt-0.5">
@@ -637,7 +637,7 @@ export const PortalPublicGrowthSections: React.FC<PortalPublicGrowthSectionsProp
     <div className="space-y-5">
       {/* 5. New Arrivals Showcase / Mini Lookbook */}
       {showNewArrivals && newArrivals.length > 0 && (
-        <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
+        <section className="w-full max-w-full overflow-hidden bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <ShoppingBag className="w-4 h-4 text-amber-400" />

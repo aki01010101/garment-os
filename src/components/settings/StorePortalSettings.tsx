@@ -20,6 +20,7 @@ import {
   Upload,
   Clock,
   Palette,
+  RefreshCw,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { StoreNotification, StorePortalConfig, StorePortalTheme } from '../../types';
@@ -219,8 +220,8 @@ export const StorePortalSettings: React.FC = () => {
             Share this link or print the QR code at your counter. Customers can sign in with their mobile number to view their Fantasy Check-in Card, call you, submit requirements, receive notifications, and install it on their phone!
           </p>
 
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <div className="px-3 py-1.5 bg-white/10 border border-white/15 rounded-lg text-[11px] font-mono text-amber-200 truncate max-w-md">
+          <div className="flex flex-wrap items-center gap-2 pt-1 min-w-0">
+            <div className="px-3 py-1.5 bg-white/10 border border-white/15 rounded-lg text-[11px] font-mono text-amber-200 break-all max-w-full">
               {storeUrl}
             </div>
             <button
@@ -260,6 +261,34 @@ export const StorePortalSettings: React.FC = () => {
 
       {/* Portal Config Form */}
       <form onSubmit={handleSave} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h4 className="text-sm font-extrabold text-slate-900">Store Profile (Auto-synced from Business Entities)</h4>
+            <p className="text-[11px] text-slate-500">
+              Automatically populated from <strong>{activeCompany?.name || 'your active entity'}</strong>. You can customize or re-sync anytime.
+            </p>
+          </div>
+          {activeCompany && (
+            <button
+              type="button"
+              onClick={() =>
+                setConfig((prev) => ({
+                  ...prev,
+                  brandName: activeCompany.name || prev.brandName,
+                  tagline: activeCompany.tagline || prev.tagline,
+                  logoUrl: activeCompany.logoUrl || prev.logoUrl,
+                  callPhone: (activeCompany.phone || prev.callPhone).replace(/\D/g, '').slice(-10),
+                  whatsappPhone: (activeCompany.phone || prev.whatsappPhone || '').replace(/\D/g, '').slice(-10),
+                  address: [activeCompany.address, activeCompany.city].filter(Boolean).join(', ') || prev.address,
+                }))
+              }
+              className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg font-bold flex items-center gap-1.5 cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Sync from Active Entity</span>
+            </button>
+          )}
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block font-bold text-slate-700 mb-1">Brand Name (Top Header) *</label>
