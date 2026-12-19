@@ -360,8 +360,13 @@ export const StorePortalSettings: React.FC = () => {
               { key: 'showInstallBanner', label: 'Install App Button (PWA)' },
               { key: 'showCallButton', label: 'Direct Call & WhatsApp' },
               { key: 'showCheckInCard', label: 'Customer Sign-In & Check-in Card' },
+              { key: 'showPastBills', label: 'Previous Bills & Receipts' },
+              { key: 'showWallet', label: 'Store Wallet, Credit Notes & Khata UPI' },
+              { key: 'showAlterations', label: 'Live Alteration Tracker' },
+              { key: 'showNewArrivals', label: 'New Arrivals Showcase' },
+              { key: 'showReferral', label: 'Refer a Friend (+1 Stamp)' },
               { key: 'showSocialLinks', label: 'Social Media Buttons' },
-              { key: 'showRequirementsForm', label: 'Customer Requirements Form' },
+              { key: 'showRequirementsForm', label: 'Customer Requirements & Visit Booking' },
               { key: 'showAddress', label: 'Store Address Footer' },
             ].map((item) => (
               <label

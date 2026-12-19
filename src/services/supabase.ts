@@ -2784,3 +2784,130 @@ export async function fetchPushSubscriptionsCount(storeUserId?: string): Promise
     return 0;
   }
 }
+
+export interface CustomerPortalDashboardData {
+  sales: SaleTransaction[];
+  creditNotes: CreditNote[];
+  giftVouchers: GiftVoucher[];
+  alterations: AlterationRecord[];
+  newArrivals: Product[];
+  storeUpiId?: string;
+  storeUpiName?: string;
+}
+
+export async function fetchCustomerPortalDashboardData(
+  customer: Customer,
+  storeUserId?: string
+): Promise<CustomerPortalDashboardData> {
+  const supabase = getSupabase();
+  if (!supabase) {
+    return {
+      sales: [],
+      creditNotes: [],
+      giftVouchers: [],
+      alterations: [],
+      newArrivals: [],
+    };
+  }
+
+  const uid = storeUserId || (await getCloudUser())?.id;
+  const cleanPhone = (customer.phone || '').replace(/\D/g, '').slice(-10);
+  const phoneMatches = (val?: string | null) => {
+    if (!val || !cleanPhone) return false;
+    const digits = String(val).replace(/\D/g, '');
+    return digits === cleanPhone || digits.endsWith(cleanPhone);
+  };
+
+  try {
+    const [salesRes, cnRes, gvRes, altRes, prodRes, upiIdRes, upiNameRes] = await Promise.all([
+      uid
+        ? supabase.from('sales').select('*').eq('user_id', uid).order('date', { ascending: false }).limit(80)
+        : supabase.from('sales').select('*').order('date', { ascending: false }).limit(80),
+      uid
+        ? supabase.from('credit_notes').select('*').eq('user_id', uid)
+        : supabase.from('credit_notes').select('*').limit(50),
+      uid
+        ? supabase.from('gift_vouchers').select('*').eq('user_id', uid)
+        : supabase.from('gift_vouchers').select('*').limit(50),
+      uid
+        ? supabase.from('alterations').select('*').eq('user_id', uid)
+        : supabase.from('alterations').select('*').limit(50),
+      uid
+        ? supabase.from('products').select('*').eq('user_id', uid).gt('stock', 0).order('updated_at', { ascending: false }).limit(12)
+        : supabase.from('products').select('*').gt('stock', 0).order('updated_at', { ascending: false }).limit(12),
+      supabase
+        .from('app_settings')
+        .select('value')
+        .eq('key', uid ? `user_${uid}_storeUpiId` : 'storeUpiId')
+        .limit(1),
+      supabase
+        .from('app_settings')
+        .select('value')
+        .eq('key', uid ? `user_${uid}_storeUpiName` : 'storeUpiName')
+        .limit(1),
+    ]);
+
+    const sales = (salesRes.data || [])
+      .map(mapSaleFromDb)
+      .filter((s) => s.customerId === customer.id || phoneMatches(s.customerPhone));
+
+    const creditNotes = (cnRes.data || [])
+      .map(mapCreditNoteFromDb)
+      .filter((cn) => (cn.remainingAmount > 0 || cn.status === 'active') && phoneMatches(cn.customerPhone));
+
+    const giftVouchers = (gvRes.data || [])
+      .map(mapGiftVoucherFromDb)
+      .filter((gv) => gv.isActive && gv.currentBalance > 0 && phoneMatches(gv.issuedToPhone));
+
+    const alterations = (altRes.data || [])
+      .map(mapAlterationFromDb)
+      .filter((a) => phoneMatches(a.customerPhone));
+
+    const newArrivals = (prodRes.data || []).map(mapProductFromDb);
+
+    return {
+      sales,
+      creditNotes,
+      giftVouchers,
+      alterations,
+      newArrivals,
+      storeUpiId: upiIdRes.data?.[0]?.value || undefined,
+      storeUpiName: upiNameRes.data?.[0]?.value || undefined,
+    };
+  } catch (err) {
+    console.warn('fetchCustomerPortalDashboardData error:', err);
+    return {
+      sales: [],
+      creditNotes: [],
+      giftVouchers: [],
+      alterations: [],
+      newArrivals: [],
+    };
+  }
+}
+
+export async function fetchStoreNewArrivals(storeUserId?: string): Promise<Product[]> {
+  const supabase = getSupabase();
+  if (!supabase) return [];
+  const uid = storeUserId || (await getCloudUser())?.id;
+  try {
+    const query = uid
+      ? supabase.from('products').select('*').eq('user_id', uid).gt('stock', 0).order('updated_at', { ascending: false }).limit(12)
+      : supabase.from('products').select('*').gt('stock', 0).order('updated_at', { ascending: false }).limit(12);
+    const { data } = await query;
+    return (data || []).map(mapProductFromDb);
+  } catch {
+    return [];
+  }
+}
+
+export async function updateCustomerProfileFromPortal(
+  customer: Customer,
+  storeUserId?: string
+): Promise<boolean> {
+  const supabase = getSupabase();
+  if (!supabase) return false;
+  const uid = storeUserId || (await getCloudUser())?.id;
+  const res = await safeUpsert('customers', mapCustomerToDb(customer, uid), uid);
+  return res.success;
+}

@@ -1120,6 +1120,11 @@ export interface StorePortalConfig {
   showSocialLinks?: boolean;
   showRequirementsForm?: boolean;
   showAddress?: boolean;
+  showPastBills?: boolean;
+  showWallet?: boolean;
+  showAlterations?: boolean;
+  showNewArrivals?: boolean;
+  showReferral?: boolean;
   updatedAt?: string;
 }
 

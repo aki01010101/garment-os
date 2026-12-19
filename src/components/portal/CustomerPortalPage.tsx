@@ -32,13 +32,17 @@ import {
   Customer,
   CustomerRequirement,
   LoyaltyConfig,
+  Product,
   StoreNotification,
   StorePortalConfig,
   StorePortalSocialLink,
 } from '../../types';
 import {
+  CustomerPortalDashboardData,
   DEFAULT_STORE_PORTAL_CONFIG,
+  fetchCustomerPortalDashboardData,
   fetchCustomerRequirements,
+  fetchStoreNewArrivals,
   fetchStoreNotifications,
   fetchStorePortalConfig,
   getSupabase,
@@ -48,6 +52,10 @@ import {
 } from '../../services/supabase';
 import { DEFAULT_STAMP_CARD_CONFIG } from '../../data/seedData';
 import { LoyaltyStampCard } from '../loyalty/LoyaltyStampCard';
+import {
+  PortalPublicGrowthSections,
+  PortalSignedInSections,
+} from './CustomerPortalDashboardSections';
 
 const PORTAL_CUSTOMER_PHONE_KEY = 'garment_os_portal_customer_phone';
 
@@ -98,11 +106,22 @@ export const CustomerPortalPage: React.FC = () => {
   const [reqCategory, setReqCategory] = useState('');
   const [reqSize, setReqSize] = useState('');
   const [reqBudget, setReqBudget] = useState('');
+  const [reqVisitDate, setReqVisitDate] = useState('');
   const [reqNotes, setReqNotes] = useState('');
   const [isSubmittingReq, setIsSubmittingReq] = useState(false);
   const [reqSuccessMsg, setReqSuccessMsg] = useState<string | null>(null);
   const [reqErrorMsg, setReqErrorMsg] = useState<string | null>(null);
   const [customerRequirements, setCustomerRequirements] = useState<CustomerRequirement[]>([]);
+
+  // Signed-in Dashboard Data + Public New Arrivals
+  const [dashboardData, setDashboardData] = useState<CustomerPortalDashboardData>({
+    sales: [],
+    creditNotes: [],
+    giftVouchers: [],
+    alterations: [],
+    newArrivals: [],
+  });
+  const [publicNewArrivals, setPublicNewArrivals] = useState<Product[]>([]);
 
   // Push Notifications State
   const [notifPermission, setNotifPermission] = useState<NotificationPermission>(() =>
@@ -126,6 +145,9 @@ export const CustomerPortalPage: React.FC = () => {
       .finally(() => {
         if (mounted) setIsLoadingConfig(false);
       });
+    fetchStoreNewArrivals(storeUserId).then((items) => {
+      if (mounted) setPublicNewArrivals(items);
+    });
     return () => {
       mounted = false;
     };
@@ -320,8 +342,12 @@ export const CustomerPortalPage: React.FC = () => {
         try {
           localStorage.setItem(PORTAL_CUSTOMER_PHONE_KEY, cleanPhone);
         } catch {}
-        const reqs = await fetchCustomerRequirements(storeUserId, cleanPhone);
+        const [reqs, dash] = await Promise.all([
+          fetchCustomerRequirements(storeUserId, cleanPhone),
+          fetchCustomerPortalDashboardData(customer, storeUserId),
+        ]);
         setCustomerRequirements(reqs);
+        setDashboardData(dash);
       } else {
         if (!silent) {
           setSignInError(
@@ -376,7 +402,10 @@ export const CustomerPortalPage: React.FC = () => {
           category: reqCategory.trim() || undefined,
           preferredSize: reqSize.trim() || undefined,
           budget: reqBudget.trim() || undefined,
-          notes: reqNotes.trim() || undefined,
+          notes:
+            [reqVisitDate ? `Preferred Visit: ${reqVisitDate}` : '', reqNotes.trim()]
+              .filter(Boolean)
+              .join(' | ') || undefined,
         },
         storeUserId || portalConfig.userId
       );
@@ -388,6 +417,7 @@ export const CustomerPortalPage: React.FC = () => {
         setReqCategory('');
         setReqSize('');
         setReqBudget('');
+        setReqVisitDate('');
         setReqNotes('');
       } else {
         setReqErrorMsg(res.error || 'Could not submit requirement.');
@@ -755,6 +785,40 @@ export const CustomerPortalPage: React.FC = () => {
         </section>
         )}
 
+        {/* Signed-in Customer Dashboard: Wallet/Khata/UPI, Alterations, Past Bills, Sizes & Family */}
+        {signedInCustomer && (
+          <PortalSignedInSections
+            customer={signedInCustomer}
+            onCustomerUpdated={(upd) => setSignedInCustomer(upd)}
+            storeUserId={storeUserId || portalConfig.userId}
+            brandName={portalConfig.brandName}
+            whatsappPhone={portalConfig.whatsappPhone || portalConfig.callPhone}
+            sales={dashboardData.sales}
+            creditNotes={dashboardData.creditNotes}
+            giftVouchers={dashboardData.giftVouchers}
+            alterations={dashboardData.alterations}
+            storeUpiId={dashboardData.storeUpiId}
+            storeUpiName={dashboardData.storeUpiName}
+            showPastBills={portalConfig.showPastBills ?? true}
+            showWallet={portalConfig.showWallet ?? true}
+            showAlterations={portalConfig.showAlterations ?? true}
+          />
+        )}
+
+        {/* New Arrivals Showcase, Refer a Friend (+1 Stamp), & Google Review */}
+        <PortalPublicGrowthSections
+          brandName={portalConfig.brandName}
+          whatsappPhone={portalConfig.whatsappPhone || portalConfig.callPhone}
+          googleReviewUrl={
+            portalConfig.socialLinks?.find((s) => s.platform === 'google_review' && s.url)?.url
+          }
+          newArrivals={
+            dashboardData.newArrivals.length > 0 ? dashboardData.newArrivals : publicNewArrivals
+          }
+          showNewArrivals={portalConfig.showNewArrivals ?? true}
+          showReferral={portalConfig.showReferral ?? true}
+        />
+
         {/* Social Media Buttons */}
         {(portalConfig.showSocialLinks ?? true) && (
         <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">
@@ -867,13 +931,31 @@ export const CustomerPortalPage: React.FC = () => {
               />
             </div>
 
-            <textarea
-              rows={2}
-              value={reqNotes}
-              onChange={(e) => setReqNotes(e.target.value)}
-              placeholder="Color preference, occasion date, or tailoring notes (optional)"
-              className="w-full px-3 py-2 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label className="block text-[10px] text-slate-400 mb-1">
+                  Book Store Visit / Fitting Date (Optional)
+                </label>
+                <input
+                  type="date"
+                  value={reqVisitDate}
+                  onChange={(e) => setReqVisitDate(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-950 border border-white/15 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] text-slate-400 mb-1">
+                  Color / Tailoring Notes (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={reqNotes}
+                  onChange={(e) => setReqNotes(e.target.value)}
+                  placeholder="Color preference, occasion, notes..."
+                  className="w-full px-3 py-2 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
 
             <button
               type="submit"
