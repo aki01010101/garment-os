@@ -330,15 +330,15 @@
     "semantic_hash": ""
   },
   "src/services/supabase.ts": {
-    "mtime": 1797678338.6273813,
-    "seen": 1797678376.4076478,
-    "ast_hash": "e584ed5c2b6395daa65a0ac4a3c6c488",
+    "mtime": 1797679692.1474042,
+    "seen": 1797679797.5399678,
+    "ast_hash": "99cf726defe62884820bd2fe38cfc113",
     "semantic_hash": ""
   },
   "src/types.ts": {
-    "mtime": 1797675119.6105475,
-    "seen": 1797675223.5261574,
-    "ast_hash": "7ee596786399929de259df928b8c2d53",
+    "mtime": 1797679692.0461936,
+    "seen": 1797679797.5399714,
+    "ast_hash": "af911b9eec2022e0933be7b0cbc73a3f",
     "semantic_hash": ""
   },
   "src/utils/audio.ts": {
@@ -570,15 +570,15 @@
     "semantic_hash": ""
   },
   "src/components/portal/CustomerPortalPage.tsx": {
-    "mtime": 1797676675.762189,
-    "seen": 1797676704.595999,
-    "ast_hash": "a0cdb7b33f1aabd45966774e3ecab350",
+    "mtime": 1797679757.0748749,
+    "seen": 1797679797.5348933,
+    "ast_hash": "60dad39c8a41cb4cd5832a0934dce155",
     "semantic_hash": ""
   },
   "src/components/settings/StorePortalSettings.tsx": {
-    "mtime": 1797673910.3913956,
-    "seen": 1797673938.2302818,
-    "ast_hash": "d2f62be837ac32674912ea2ea6e842d1",
+    "mtime": 1797679739.3582416,
+    "seen": 1797679797.5382178,
+    "ast_hash": "da87b870207be7dd7f2c69a33fd3eef8",
     "semantic_hash": ""
   },
   "public/icon-192.png": {
@@ -609,6 +609,12 @@
     "mtime": 1797675035.903114,
     "seen": 1797675223.5279596,
     "ast_hash": "3f87fe24b73d12bf882fce96f4d2f709",
+    "semantic_hash": ""
+  },
+  "src/components/settings/LogoCropModal.tsx": {
+    "mtime": 1797679710.680585,
+    "seen": 1797679797.537813,
+    "ast_hash": "8133a58701d5dbcbf3f6100bc932594a",
     "semantic_hash": ""
   },
   "package-lock.json": {

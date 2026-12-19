@@ -1123,6 +1123,9 @@ export interface StorePortalConfig {
   brandName: string;
   tagline: string;
   logoUrl?: string;
+  logoDisplayMode?: LogoDisplayMode;
+  logoSize?: 'sm' | 'md' | 'lg' | 'xl';
+  logoShape?: 'auto' | 'square' | 'wide' | 'banner' | 'circle';
   callPhone: string;
   whatsappPhone?: string;
   address: string;

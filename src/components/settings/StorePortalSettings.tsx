@@ -21,9 +21,11 @@ import {
   Clock,
   Palette,
   RefreshCw,
+  Crop,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { StoreNotification, StorePortalConfig, StorePortalTheme } from '../../types';
+import { LogoDisplayMode, StoreNotification, StorePortalConfig, StorePortalTheme } from '../../types';
+import { LogoCropModal, LogoCropShape } from './LogoCropModal';
 import {
   DEFAULT_PORTAL_THEME,
   PORTAL_THEME_PRESETS,
@@ -118,16 +120,19 @@ export const StorePortalSettings: React.FC = () => {
     );
   };
 
+  const [cropModalSrc, setCropModalSrc] = useState<string | null>(null);
+
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        setConfig((prev) => ({ ...prev, logoUrl: reader.result as string }));
+        setCropModalSrc(reader.result);
       }
     };
     reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   const updateSocialLink = (id: string, patch: { url?: string; label?: string; enabled?: boolean }) => {
@@ -375,13 +380,72 @@ export const StorePortalSettings: React.FC = () => {
                 value={config.logoUrl || ''}
                 onChange={(e) => setConfig({ ...config, logoUrl: e.target.value })}
                 placeholder="https://... or upload image"
-                className="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="flex-1 min-w-0 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
+              {config.logoUrl && (
+                <button
+                  type="button"
+                  onClick={() => setCropModalSrc(config.logoUrl || null)}
+                  className="px-3 py-2 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg font-bold text-indigo-700 flex items-center gap-1 cursor-pointer shrink-0"
+                  title="Crop & resize current logo"
+                >
+                  <Crop className="w-3.5 h-3.5" />
+                  <span>Crop</span>
+                </button>
+              )}
               <label className="px-3 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg font-bold text-slate-700 flex items-center gap-1 cursor-pointer shrink-0">
                 <Upload className="w-3.5 h-3.5" />
                 <span>Upload</span>
                 <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
               </label>
+            </div>
+          </div>
+
+          <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">Header Display</label>
+              <select
+                value={config.logoDisplayMode || 'logo_and_name'}
+                onChange={(e) =>
+                  setConfig({ ...config, logoDisplayMode: e.target.value as LogoDisplayMode })
+                }
+                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="logo_and_name">Logo + Brand Name</option>
+                <option value="logo_only">Just Logo</option>
+                <option value="name_only">Just Brand Name</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">Logo Size</label>
+              <select
+                value={config.logoSize || 'md'}
+                onChange={(e) =>
+                  setConfig({ ...config, logoSize: e.target.value as 'sm' | 'md' | 'lg' | 'xl' })
+                }
+                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="sm">Small</option>
+                <option value="md">Medium (Default)</option>
+                <option value="lg">Large</option>
+                <option value="xl">Extra Large / Wide</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">Logo Shape</label>
+              <select
+                value={config.logoShape || 'auto'}
+                onChange={(e) =>
+                  setConfig({ ...config, logoShape: e.target.value as LogoCropShape })
+                }
+                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="auto">Original / Auto</option>
+                <option value="square">Square (1:1)</option>
+                <option value="wide">Wide (16:9)</option>
+                <option value="banner">Banner (3:1)</option>
+                <option value="circle">Circle</option>
+              </select>
             </div>
           </div>
         </div>
@@ -578,21 +642,39 @@ export const StorePortalSettings: React.FC = () => {
                       ...getPortalFontStyle(activeTheme.fontFamily),
                     }}
                   >
-                    <div className="w-11 h-11 rounded-xl mx-auto bg-white/90 p-1 flex items-center justify-center shadow">
-                      {config.logoUrl ? (
-                        <img
-                          src={config.logoUrl}
-                          alt="Preview"
-                          className="w-full h-full object-contain rounded-lg"
-                        />
-                      ) : (
-                        <span className="font-black text-indigo-700 text-sm">
-                          {(config.brandName || 'F').slice(0, 1)}
-                        </span>
-                      )}
-                    </div>
+                    {(config.logoDisplayMode || 'logo_and_name') !== 'name_only' && (
+                      <div
+                        className={`mx-auto bg-white/95 p-1 flex items-center justify-center shadow overflow-hidden ${
+                          config.logoShape === 'circle'
+                            ? 'rounded-full w-11 h-11'
+                            : config.logoShape === 'wide'
+                            ? 'rounded-xl w-24 h-12'
+                            : config.logoShape === 'banner'
+                            ? 'rounded-xl w-32 h-11'
+                            : config.logoShape === 'square'
+                            ? 'rounded-xl w-11 h-11'
+                            : 'rounded-xl max-w-[140px] h-12 px-2'
+                        }`}
+                      >
+                        {config.logoUrl ? (
+                          <img
+                            src={config.logoUrl}
+                            alt="Preview"
+                            className={`w-full h-full object-contain ${
+                              config.logoShape === 'circle' ? 'rounded-full' : 'rounded-lg'
+                            }`}
+                          />
+                        ) : (
+                          <span className="font-black text-indigo-700 text-sm">
+                            {(config.brandName || 'F').slice(0, 1)}
+                          </span>
+                        )}
+                      </div>
+                    )}
                     <div>
-                      <div className="font-extrabold text-xs truncate">{config.brandName}</div>
+                      {(config.logoDisplayMode || 'logo_and_name') !== 'logo_only' && (
+                        <div className="font-extrabold text-xs truncate">{config.brandName}</div>
+                      )}
                       <div className="text-[9px] opacity-75 truncate">{config.tagline}</div>
                     </div>
                     <div className="space-y-1.5 pt-1">
@@ -895,6 +977,22 @@ export const StorePortalSettings: React.FC = () => {
           </div>
         )}
       </div>
+
+      {cropModalSrc && (
+        <LogoCropModal
+          imageSrc={cropModalSrc}
+          initialShape={config.logoShape || 'auto'}
+          onCancel={() => setCropModalSrc(null)}
+          onApply={(croppedDataUrl, shape) => {
+            setConfig((prev) => ({
+              ...prev,
+              logoUrl: croppedDataUrl,
+              logoShape: shape,
+            }));
+            setCropModalSrc(null);
+          }}
+        />
+      )}
     </div>
   );
 };

@@ -698,36 +698,62 @@ export const CustomerPortalPage: React.FC = () => {
         }`}
       >
         <div className="max-w-lg mx-auto flex flex-col items-center text-center space-y-3">
-          {portalConfig.logoUrl ? (
-            <div
-              className="w-20 h-20 rounded-2xl bg-white p-1.5 shadow-xl overflow-hidden flex items-center justify-center"
-              style={{ boxShadow: `0 0 0 2px ${activeTheme.accentColor}` }}
-            >
-              <img
-                src={portalConfig.logoUrl}
-                alt={portalConfig.brandName}
-                className="w-full h-full object-contain rounded-xl"
-              />
-            </div>
-          ) : (
-            <div
-              className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-xl ring-2 ring-white/20"
-              style={{ backgroundColor: activeTheme.accentColor }}
-            >
-              <Store className="w-8 h-8 text-white" />
-            </div>
-          )}
+          {(() => {
+            const displayMode = portalConfig.logoDisplayMode || 'logo_and_name';
+            const size = portalConfig.logoSize || 'md';
+            const shape = portalConfig.logoShape || 'auto';
+            const heightCls =
+              size === 'sm' ? 'h-14' : size === 'lg' ? 'h-24' : size === 'xl' ? 'h-28' : 'h-20';
+            const shapeCls =
+              shape === 'circle'
+                ? 'aspect-square rounded-full p-1'
+                : shape === 'square'
+                ? 'aspect-square rounded-2xl p-1.5'
+                : shape === 'wide'
+                ? 'aspect-video max-w-[280px] rounded-2xl p-1.5'
+                : shape === 'banner'
+                ? 'aspect-[3/1] w-full max-w-[320px] rounded-2xl p-1.5'
+                : 'w-auto max-w-[280px] rounded-2xl px-2.5 py-1.5';
 
-          <div>
-            <h1 className={`text-2xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-950'}`}>
-              {isLoadingConfig ? 'Loading Store...' : portalConfig.brandName}
-            </h1>
-            {portalConfig.tagline && (
-              <p className={`text-xs mt-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-                {portalConfig.tagline}
-              </p>
-            )}
-          </div>
+            return (
+              <>
+                {displayMode !== 'name_only' && (
+                  portalConfig.logoUrl ? (
+                    <div
+                      className={`${heightCls} ${shapeCls} bg-white shadow-xl overflow-hidden flex items-center justify-center`}
+                      style={{ boxShadow: `0 0 0 2px ${activeTheme.accentColor}` }}
+                    >
+                      <img
+                        src={portalConfig.logoUrl}
+                        alt={portalConfig.brandName}
+                        className={`h-full w-full object-contain ${shape === 'circle' ? 'rounded-full' : 'rounded-xl'}`}
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-xl ring-2 ring-white/20"
+                      style={{ backgroundColor: activeTheme.accentColor }}
+                    >
+                      <Store className="w-8 h-8 text-white" />
+                    </div>
+                  )
+                )}
+
+                <div>
+                  {displayMode !== 'logo_only' && (
+                    <h1 className={`text-2xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-950'}`}>
+                      {isLoadingConfig ? 'Loading Store...' : portalConfig.brandName}
+                    </h1>
+                  )}
+                  {portalConfig.tagline && (
+                    <p className={`text-xs mt-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                      {portalConfig.tagline}
+                    </p>
+                  )}
+                </div>
+              </>
+            );
+          })()}
 
           {/* Action Pills: Install App + Notifications + QR Code */}
           <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
