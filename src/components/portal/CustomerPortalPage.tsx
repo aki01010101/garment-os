@@ -1012,10 +1012,12 @@ export const CustomerPortalPage: React.FC = () => {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-400/30 px-2.5 py-1 rounded-full">
-                    <Sparkles className="w-3 h-3" />
-                    <span>{signedInCustomer.loyaltyPoints} Pts</span>
-                  </div>
+                  {(portalConfig.showLoyaltyPoints ?? true) && (
+                    <div className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-400/30 px-2.5 py-1 rounded-full">
+                      <Sparkles className="w-3 h-3" />
+                      <span>{signedInCustomer.loyaltyPoints} Pts</span>
+                    </div>
+                  )}
                   {(signedInCustomer.outstandingCredit || 0) > 0 && (
                     <div className="text-[10px] text-rose-300 font-mono mt-1">
                       Khata Due: ₹{(signedInCustomer.outstandingCredit || 0).toLocaleString('en-IN')}

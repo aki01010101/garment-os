@@ -1130,6 +1130,7 @@ export interface StorePortalConfig {
   showInstallBanner?: boolean;
   showCallButton?: boolean;
   showCheckInCard?: boolean;
+  showLoyaltyPoints?: boolean;
   showSocialLinks?: boolean;
   showRequirementsForm?: boolean;
   showAddress?: boolean;

@@ -703,6 +703,7 @@ CREATE POLICY "Owner update customer requirements" ON customer_requirements FOR 
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_install_banner BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_call_button BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_check_in_card BOOLEAN DEFAULT true;
+ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_loyalty_points BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_social_links BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_requirements_form BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_address BOOLEAN DEFAULT true;
@@ -795,6 +796,7 @@ CREATE POLICY "Owner update customer requirements" ON customer_requirements FOR 
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_install_banner BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_call_button BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_check_in_card BOOLEAN DEFAULT true;
+ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_loyalty_points BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_social_links BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_requirements_form BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_address BOOLEAN DEFAULT true;

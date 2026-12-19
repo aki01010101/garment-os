@@ -642,6 +642,7 @@ export const StorePortalSettings: React.FC = () => {
               { key: 'showInstallBanner', label: 'Install App Button (PWA)' },
               { key: 'showCallButton', label: 'Direct Call & WhatsApp' },
               { key: 'showCheckInCard', label: 'Customer Sign-In & Check-in Card' },
+              { key: 'showLoyaltyPoints', label: 'Customer Loyalty Points' },
               { key: 'showPastBills', label: 'Previous Bills & Receipts' },
               { key: 'showWallet', label: 'Store Wallet, Credit Notes & Khata UPI' },
               { key: 'showAlterations', label: 'Live Alteration Tracker' },
