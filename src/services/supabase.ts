@@ -3042,21 +3042,45 @@ export async function fetchCustomerPortalDashboardData(
         .limit(1),
     ]);
 
-    const sales = (salesRes.data || [])
-      .map(mapSaleFromDb)
-      .filter((s) => s.customerId === customer.id || phoneMatches(s.customerPhone));
+    const dedupeByKeys = <T>(items: T[], getKeys: (item: T) => (string | undefined | null)[]): T[] => {
+      const seen = new Set<string>();
+      const out: T[] = [];
+      for (const item of items) {
+        const keys = getKeys(item).filter((k): k is string => Boolean(k && String(k).trim()));
+        if (keys.some((k) => seen.has(k))) continue;
+        for (const k of keys) seen.add(k);
+        out.push(item);
+      }
+      return out;
+    };
 
-    const creditNotes = (cnRes.data || [])
-      .map(mapCreditNoteFromDb)
-      .filter((cn) => (cn.remainingAmount > 0 || cn.status === 'active') && phoneMatches(cn.customerPhone));
+    const sales = dedupeByKeys(
+      (salesRes.data || [])
+        .map(mapSaleFromDb)
+        .filter((s) => s.customerId === customer.id || phoneMatches(s.customerPhone)),
+      (s) => [s.id, s.invoiceNumber]
+    );
 
-    const giftVouchers = (gvRes.data || [])
-      .map(mapGiftVoucherFromDb)
-      .filter((gv) => gv.isActive && gv.currentBalance > 0 && phoneMatches(gv.issuedToPhone));
+    const creditNotes = dedupeByKeys(
+      (cnRes.data || [])
+        .map(mapCreditNoteFromDb)
+        .filter((cn) => (cn.remainingAmount > 0 || cn.status === 'active') && phoneMatches(cn.customerPhone)),
+      (cn) => [cn.id, cn.code]
+    );
 
-    const alterations = (altRes.data || [])
-      .map(mapAlterationFromDb)
-      .filter((a) => phoneMatches(a.customerPhone));
+    const giftVouchers = dedupeByKeys(
+      (gvRes.data || [])
+        .map(mapGiftVoucherFromDb)
+        .filter((gv) => gv.isActive && gv.currentBalance > 0 && phoneMatches(gv.issuedToPhone)),
+      (gv) => [gv.id, gv.code]
+    );
+
+    const alterations = dedupeByKeys(
+      (altRes.data || [])
+        .map(mapAlterationFromDb)
+        .filter((a) => phoneMatches(a.customerPhone)),
+      (a) => [a.id]
+    );
 
     const newArrivals = (prodRes.data || []).map(mapProductFromDb);
     const latestSaleWithStamp = sales.find(

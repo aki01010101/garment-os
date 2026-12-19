@@ -918,7 +918,11 @@ export const CustomerPortalPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="text-[11px] font-semibold text-slate-300 hover:text-white flex items-center gap-1 px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 cursor-pointer"
+                className={`text-[11px] font-semibold flex items-center gap-1 px-2 py-1 rounded-lg border cursor-pointer transition-colors ${
+                  isDark
+                    ? 'text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border-white/10'
+                    : 'text-slate-600 hover:text-slate-900 bg-slate-900/5 hover:bg-slate-900/10 border-slate-900/10'
+                }`}
               >
                 <LogOut className="w-3 h-3" />
                 <span>Sign Out</span>
@@ -938,9 +942,12 @@ export const CustomerPortalPage: React.FC = () => {
                   }}
                   className={`py-2 rounded-lg font-bold transition-colors cursor-pointer ${
                     authMode === 'signin'
-                      ? 'bg-indigo-600 text-white shadow'
-                      : 'text-slate-300 hover:text-white'
+                      ? 'text-white shadow'
+                      : isDark
+                        ? 'text-slate-300 hover:text-white'
+                        : 'text-slate-600 hover:text-slate-900'
                   }`}
+                  style={authMode === 'signin' ? { backgroundColor: activeTheme.accentColor } : undefined}
                 >
                   Sign In
                 </button>
@@ -952,9 +959,12 @@ export const CustomerPortalPage: React.FC = () => {
                   }}
                   className={`py-2 rounded-lg font-bold transition-colors cursor-pointer ${
                     authMode === 'signup'
-                      ? 'bg-indigo-600 text-white shadow'
-                      : 'text-slate-300 hover:text-white'
+                      ? 'text-white shadow'
+                      : isDark
+                        ? 'text-slate-300 hover:text-white'
+                        : 'text-slate-600 hover:text-slate-900'
                   }`}
+                  style={authMode === 'signup' ? { backgroundColor: activeTheme.accentColor } : undefined}
                 >
                   Sign Up (New)
                 </button>
@@ -968,9 +978,9 @@ export const CustomerPortalPage: React.FC = () => {
                   }}
                   className="space-y-3"
                 >
-                  <p className="text-xs text-slate-300">
+                  <p className={`text-xs ${mutedTxt}`}>
                     Sign in with your 10-digit mobile number to view your{' '}
-                    <strong className="text-amber-300">Fantasy Check-in Card</strong>, previous bills, credit notes, and rewards.
+                    <strong style={{ color: activeTheme.accentColor }}>Fantasy Check-in Card</strong>, previous bills, credit notes, and rewards.
                   </p>
                   <div className="flex items-center gap-2">
                     <input
@@ -985,7 +995,8 @@ export const CustomerPortalPage: React.FC = () => {
                     <button
                       type="submit"
                       disabled={isSigningIn}
-                      className={`px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 text-white text-xs font-bold ${btnRadius} flex items-center gap-1.5 cursor-pointer shrink-0`}
+                      className={`px-4 py-2.5 disabled:opacity-60 text-white text-xs font-bold ${btnRadius} flex items-center gap-1.5 cursor-pointer shrink-0 shadow-sm hover:opacity-95 transition-opacity`}
+                      style={{ backgroundColor: activeTheme.accentColor }}
                     >
                       {isSigningIn ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -998,9 +1009,9 @@ export const CustomerPortalPage: React.FC = () => {
                 </form>
               ) : (
                 <form onSubmit={handleCustomerSignUp} className="space-y-2.5 text-xs">
-                  <p className="text-slate-300">
+                  <p className={mutedTxt}>
                     Join our Loyalty Club to get your digital{' '}
-                    <strong className="text-amber-300">Fantasy Check-in Card</strong> and track bills & offers!
+                    <strong style={{ color: activeTheme.accentColor }}>Fantasy Check-in Card</strong> and track bills & offers!
                   </p>
                   <input
                     type="text"
@@ -1030,7 +1041,8 @@ export const CustomerPortalPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isSigningIn}
-                    className={`w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 text-white text-xs font-bold ${btnRadius} flex items-center justify-center gap-1.5 cursor-pointer`}
+                    className={`w-full py-2.5 disabled:opacity-60 text-white text-xs font-bold ${btnRadius} flex items-center justify-center gap-1.5 cursor-pointer shadow-sm hover:opacity-95 transition-opacity`}
+                    style={{ backgroundColor: activeTheme.accentColor }}
                   >
                     {isSigningIn ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -1063,22 +1075,28 @@ export const CustomerPortalPage: React.FC = () => {
           ) : (
             <div className="space-y-4">
               {/* Customer Profile Summary */}
-              <div className="flex items-center justify-between bg-white/5 border border-white/10 rounded-xl p-3">
+              <div className={`flex items-center justify-between rounded-xl p-3 border ${subSurface}`}>
                 <div>
-                  <div className="text-sm font-extrabold text-white">{signedInCustomer.name}</div>
-                  <div className="text-[11px] font-mono text-slate-400">
+                  <div className={`text-sm font-extrabold ${headingTxt}`}>{signedInCustomer.name}</div>
+                  <div className={`text-[11px] font-mono ${mutedTxt}`}>
                     +91 {signedInCustomer.phone}
                   </div>
                 </div>
                 <div className="text-right">
                   {(portalConfig.showLoyaltyPoints ?? true) && (
-                    <div className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-400/30 px-2.5 py-1 rounded-full">
+                    <div
+                      className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border ${
+                        isDark
+                          ? 'text-amber-300 bg-amber-500/15 border-amber-400/30'
+                          : 'text-amber-800 bg-amber-100 border-amber-300'
+                      }`}
+                    >
                       <Sparkles className="w-3 h-3" />
                       <span>{signedInCustomer.loyaltyPoints} Pts</span>
                     </div>
                   )}
                   {(signedInCustomer.outstandingCredit || 0) > 0 && (
-                    <div className="text-[10px] text-rose-300 font-mono mt-1">
+                    <div className={`text-[10px] font-mono mt-1 ${isDark ? 'text-rose-300' : 'text-rose-700'}`}>
                       Khata Due: ₹{(signedInCustomer.outstandingCredit || 0).toLocaleString('en-IN')}
                     </div>
                   )}
@@ -1098,49 +1116,49 @@ export const CustomerPortalPage: React.FC = () => {
               {/* Check-In Card Details & Stamp History */}
               <div className={`${subSurface} border rounded-xl p-3.5 space-y-2.5`}>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-200">Check-in Card Details</span>
-                  <span className="font-mono text-amber-300 font-bold">
+                  <span className={`font-bold ${headingTxt}`}>Check-in Card Details</span>
+                  <span className="font-mono font-bold" style={{ color: activeTheme.accentColor }}>
                     {currentStamps}/10 Stamps · Cycle #{(signedInCustomer.stampCardCyclesCompleted || 0) + 1}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-[11px]">
-                  <div className="p-2 rounded-lg bg-white/5 border border-white/10">
-                    <div className="text-slate-400">5th Visit Reward</div>
-                    <div className="font-bold text-white mt-0.5">
+                  <div className={`p-2 rounded-lg border ${subSurface}`}>
+                    <div className={mutedTxt}>5th Visit Reward</div>
+                    <div className={`font-bold ${headingTxt} mt-0.5`}>
                       {currentStamps >= 5 ? 'Unlocked! ₹200 item free' : `${stampsLeftFor5th} more stamp(s)`}
                     </div>
                   </div>
-                  <div className="p-2 rounded-lg bg-white/5 border border-white/10">
-                    <div className="text-slate-400">10th Visit Reward</div>
-                    <div className="font-bold text-white mt-0.5">
+                  <div className={`p-2 rounded-lg border ${subSurface}`}>
+                    <div className={mutedTxt}>10th Visit Reward</div>
+                    <div className={`font-bold ${headingTxt} mt-0.5`}>
                       {currentStamps >= 10 ? 'Unlocked! ₹400 item free' : `${stampsLeftFor10th} more stamp(s)`}
                     </div>
                   </div>
                 </div>
 
                 {signedInCustomer.stampHistory && signedInCustomer.stampHistory.length > 0 && (
-                  <div className="pt-2 border-t border-white/10 space-y-1.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className={`pt-2 border-t space-y-1.5 ${isDark ? 'border-white/10' : 'border-slate-900/10'}`}>
+                    <div className={`text-[10px] font-bold uppercase tracking-wider ${mutedTxt}`}>
                       Recent Stamp Activity
                     </div>
                     <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
                       {signedInCustomer.stampHistory.slice(0, 8).map((log) => (
                         <div
                           key={log.id}
-                          className="flex items-center justify-between text-[11px] bg-white/5 px-2.5 py-1.5 rounded-lg"
+                          className={`flex items-center justify-between text-[11px] px-2.5 py-1.5 rounded-lg border ${subSurface}`}
                         >
                           <div>
-                            <span className="font-semibold text-white">
+                            <span className={`font-semibold ${headingTxt}`}>
                               {log.stampsDelta > 0 ? `+${log.stampsDelta} Stamp` : `${log.stampsDelta} Stamp`}
                             </span>
                             {log.invoiceNumber && (
-                              <span className="text-slate-400 font-mono ml-1.5">
+                              <span className={`${mutedTxt} font-mono ml-1.5`}>
                                 #{log.invoiceNumber}
                               </span>
                             )}
                           </div>
-                          <span className="text-slate-400 text-[10px]">
+                          <span className={`${mutedTxt} text-[10px]`}>
                             {new Date(log.date).toLocaleDateString('en-IN', {
                               day: '2-digit',
                               month: 'short',
@@ -1250,7 +1268,11 @@ export const CustomerPortalPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleClearAllNotifications}
-                    className="px-2.5 py-1 bg-white/10 hover:bg-rose-500/20 text-slate-200 hover:text-rose-200 text-[11px] font-bold rounded-lg flex items-center gap-1 cursor-pointer"
+                    className={`px-2.5 py-1 text-[11px] font-bold rounded-lg flex items-center gap-1 cursor-pointer border transition-colors ${
+                      isDark
+                        ? 'bg-white/10 hover:bg-rose-500/20 text-slate-200 hover:text-rose-200 border-white/10'
+                        : 'bg-slate-900/5 hover:bg-rose-100 text-slate-700 hover:text-rose-700 border-slate-900/10'
+                    }`}
                   >
                     <Trash2 className="w-3 h-3" />
                     <span>Clear All</span>
@@ -1260,7 +1282,7 @@ export const CustomerPortalPage: React.FC = () => {
             </div>
 
             {visibleNotifications.length === 0 ? (
-              <div className="py-10 text-center space-y-2 text-slate-400 text-xs">
+              <div className={`py-10 text-center space-y-2 ${mutedTxt} text-xs`}>
                 <Bell className="w-9 h-9 mx-auto opacity-40" />
                 <p>You're all caught up! No notifications right now.</p>
               </div>
@@ -1269,12 +1291,12 @@ export const CustomerPortalPage: React.FC = () => {
                 {visibleNotifications.map((n) => (
                   <div
                     key={n.id}
-                    className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs space-y-1.5"
+                    className={`p-3 rounded-xl border text-xs space-y-1.5 ${subSurface}`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <div className="font-bold text-white">{n.title}</div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className={`font-bold ${headingTxt}`}>{n.title}</div>
+                        <div className={`text-[10px] ${mutedTxt}`}>
                           {new Date(n.createdAt).toLocaleString('en-IN', {
                             day: '2-digit',
                             month: 'short',
@@ -1286,19 +1308,24 @@ export const CustomerPortalPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleDismissNotification(n.id)}
-                        className="p-1 text-slate-400 hover:text-rose-300 hover:bg-white/10 rounded-lg cursor-pointer shrink-0"
+                        className={`p-1 rounded-lg cursor-pointer shrink-0 transition-colors ${
+                          isDark
+                            ? 'text-slate-400 hover:text-rose-300 hover:bg-white/10'
+                            : 'text-slate-500 hover:text-rose-700 hover:bg-rose-100'
+                        }`}
                         title="Remove notification"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                    <p className="text-slate-300 text-[11px]">{n.body}</p>
+                    <p className={`${mutedTxt} text-[11px]`}>{n.body}</p>
                     {sanitizeSafeUrl(n.linkUrl) && (
                       <a
                         href={sanitizeSafeUrl(n.linkUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 hover:underline pt-0.5"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold hover:underline pt-0.5"
+                        style={{ color: activeTheme.accentColor }}
                       >
                         <span>View Details</span>
                         <ExternalLink className="w-3 h-3" />
@@ -1342,11 +1369,11 @@ export const CustomerPortalPage: React.FC = () => {
 
           <form onSubmit={handleSubmitRequirement} className="space-y-2.5 text-xs">
             {signedInCustomer ? (
-              <div className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-300 flex items-center justify-between">
+              <div className={`px-3 py-2 rounded-xl border text-[11px] flex items-center justify-between ${subSurface} ${mutedTxt}`}>
                 <span>
-                  Requesting as <strong className="text-white">{signedInCustomer.name}</strong>
+                  Requesting as <strong className={headingTxt}>{signedInCustomer.name}</strong>
                 </span>
-                <span className="font-mono text-amber-300">+91 {signedInCustomer.phone}</span>
+                <span className="font-mono font-bold" style={{ color: activeTheme.accentColor }}>+91 {signedInCustomer.phone}</span>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1377,7 +1404,7 @@ export const CustomerPortalPage: React.FC = () => {
               value={reqTitle}
               onChange={(e) => setReqTitle(e.target.value)}
               placeholder="What are you looking for? (e.g. Festive Kurti, Track Suit) *"
-              className="w-full px-3 py-2 bg-slate-950 border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className={`w-full px-3 py-2 ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
             />
 
             <div className="grid grid-cols-3 gap-2">
@@ -1406,7 +1433,7 @@ export const CustomerPortalPage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] text-slate-400 mb-1">
+                <label className={`block text-[10px] ${mutedTxt} mb-1`}>
                   Book Store Visit / Fitting Date (Optional)
                 </label>
                 <input
@@ -1417,7 +1444,7 @@ export const CustomerPortalPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-slate-400 mb-1">
+                <label className={`block text-[10px] ${mutedTxt} mb-1`}>
                   Color / Tailoring Notes (Optional)
                 </label>
                 <input
@@ -1433,7 +1460,8 @@ export const CustomerPortalPage: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmittingReq}
-              className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 text-white font-bold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              className={`w-full py-2.5 disabled:opacity-60 text-white font-bold ${btnRadius} flex items-center justify-center gap-1.5 cursor-pointer transition-opacity hover:opacity-95 shadow-sm`}
+              style={{ backgroundColor: activeTheme.accentColor }}
             >
               {isSubmittingReq ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -1444,7 +1472,13 @@ export const CustomerPortalPage: React.FC = () => {
             </button>
 
             {reqSuccessMsg && (
-              <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 space-y-2">
+              <div
+                className={`p-3 rounded-xl border space-y-2 ${
+                  isDark
+                    ? 'bg-emerald-500/15 border-emerald-400/30 text-emerald-200'
+                    : 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                }`}
+              >
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{reqSuccessMsg}</span>
@@ -1471,18 +1505,18 @@ export const CustomerPortalPage: React.FC = () => {
 
           {/* Customer's Submitted Requirements */}
           {customerRequirements.length > 0 && (
-            <div className="pt-3 border-t border-white/10 space-y-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div className={`pt-3 border-t space-y-2 ${isDark ? 'border-white/10' : 'border-slate-900/10'}`}>
+              <div className={`text-[11px] font-bold uppercase tracking-wider ${mutedTxt}`}>
                 Your Recent Requests
               </div>
               {customerRequirements.slice(0, 5).map((r) => (
                 <div
                   key={r.id}
-                  className="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2 text-xs"
+                  className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 text-xs ${subSurface}`}
                 >
                   <div>
-                    <div className="font-bold text-white">{r.requirementTitle}</div>
-                    <div className="text-[10px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                    <div className={`font-bold ${headingTxt}`}>{r.requirementTitle}</div>
+                    <div className={`text-[10px] ${mutedTxt} flex items-center gap-1.5 mt-0.5`}>
                       <Clock className="w-3 h-3" />
                       <span>{new Date(r.createdAt).toLocaleDateString('en-IN')}</span>
                       {r.preferredSize && <span>· Size: {r.preferredSize}</span>}
@@ -1491,10 +1525,16 @@ export const CustomerPortalPage: React.FC = () => {
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                       r.status === 'fulfilled'
-                        ? 'bg-emerald-500/20 text-emerald-300'
+                        ? isDark
+                          ? 'bg-emerald-500/20 text-emerald-300'
+                          : 'bg-emerald-100 text-emerald-800'
                         : r.status === 'contacted'
-                        ? 'bg-amber-500/20 text-amber-300'
-                        : 'bg-indigo-500/20 text-indigo-300'
+                        ? isDark
+                          ? 'bg-amber-500/20 text-amber-300'
+                          : 'bg-amber-100 text-amber-800'
+                        : isDark
+                        ? 'bg-indigo-500/20 text-indigo-300'
+                        : 'bg-indigo-100 text-indigo-800'
                     }`}
                   >
                     {r.status}

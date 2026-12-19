@@ -182,19 +182,31 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
               <h2 className={`text-sm font-extrabold ${headingTxt}`}>Store Wallet & Khata</h2>
             </div>
             {totalWalletCredit > 0 && (
-              <span className="text-[11px] font-mono font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">
+              <span
+                className={`text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${
+                  isDark
+                    ? 'text-emerald-300 bg-emerald-500/15 border-emerald-400/30'
+                    : 'text-emerald-800 bg-emerald-100 border-emerald-300'
+                }`}
+              >
                 ₹{totalWalletCredit.toLocaleString('en-IN')} Available
               </span>
             )}
           </div>
 
           {khataDue > 0 && (
-            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-400/30 flex flex-wrap items-center justify-between gap-3">
+            <div
+              className={`p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${
+                isDark
+                  ? 'bg-rose-500/10 border-rose-400/30'
+                  : 'bg-rose-50 border-rose-300'
+              }`}
+            >
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-rose-300">
+                <div className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-rose-300' : 'text-rose-700'}`}>
                   Pending Khata / Udhaar Due
                 </div>
-                <div className="text-xl font-black font-mono text-white mt-0.5">
+                <div className={`text-xl font-black font-mono ${headingTxt} mt-0.5`}>
                   ₹{khataDue.toLocaleString('en-IN')}
                 </div>
               </div>
@@ -227,18 +239,18 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
           {creditNotes.map((cn) => (
             <div
               key={cn.id}
-              className="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2 text-xs"
+              className={`p-3 rounded-xl border flex items-center justify-between gap-2 text-xs ${subSurface}`}
             >
               <div className="flex items-center gap-2.5">
-                <Ticket className="w-4 h-4 text-amber-300 shrink-0" />
+                <Ticket className={`w-4 h-4 shrink-0 ${isDark ? 'text-amber-300' : 'text-amber-600'}`} />
                 <div>
-                  <div className="font-mono font-bold text-white">{cn.code}</div>
-                  <div className="text-[10px] text-slate-400">
+                  <div className={`font-mono font-bold ${headingTxt}`}>{cn.code}</div>
+                  <div className={`text-[10px] ${mutedTxt}`}>
                     Store Credit Note · Valid till {cn.expiryDate}
                   </div>
                 </div>
               </div>
-              <div className="text-right font-mono font-extrabold text-emerald-300">
+              <div className={`text-right font-mono font-extrabold ${isDark ? 'text-emerald-300' : 'text-emerald-700'}`}>
                 ₹{cn.remainingAmount.toLocaleString('en-IN')}
               </div>
             </div>
@@ -247,18 +259,22 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
           {giftVouchers.map((gv) => (
             <div
               key={gv.id}
-              className="p-3 rounded-xl bg-gradient-to-r from-indigo-950/80 to-slate-900 border border-amber-400/25 flex items-center justify-between gap-2 text-xs"
+              className={`p-3 rounded-xl border flex items-center justify-between gap-2 text-xs ${
+                isDark
+                  ? 'bg-gradient-to-r from-indigo-950/80 to-slate-900 border-amber-400/25'
+                  : 'bg-amber-50 border-amber-300'
+              }`}
             >
               <div className="flex items-center gap-2.5">
-                <Gift className="w-4 h-4 text-amber-300 shrink-0" />
+                <Gift className={`w-4 h-4 shrink-0 ${isDark ? 'text-amber-300' : 'text-amber-600'}`} />
                 <div>
-                  <div className="font-mono font-bold text-amber-200">{gv.code}</div>
-                  <div className="text-[10px] text-slate-400">
+                  <div className={`font-mono font-bold ${isDark ? 'text-amber-200' : 'text-amber-900'}`}>{gv.code}</div>
+                  <div className={`text-[10px] ${mutedTxt}`}>
                     Gift Voucher · Valid till {gv.expiryDate}
                   </div>
                 </div>
               </div>
-              <div className="text-right font-mono font-extrabold text-amber-300">
+              <div className={`text-right font-mono font-extrabold ${isDark ? 'text-amber-300' : 'text-amber-700'}`}>
                 ₹{gv.currentBalance.toLocaleString('en-IN')}
               </div>
             </div>
@@ -277,23 +293,29 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
             {alterations.map((alt) => (
               <div
                 key={alt.id}
-                className="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2 text-xs"
+                className={`p-3 rounded-xl border flex items-center justify-between gap-2 text-xs ${subSurface}`}
               >
                 <div>
-                  <div className="font-bold text-white">
+                  <div className={`font-bold ${headingTxt}`}>
                     {alt.garmentName} ({alt.size})
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">
+                  <div className={`text-[10px] ${mutedTxt} mt-0.5`}>
                     {alt.alterationNotes} · Due: {alt.promisedDate}
                   </div>
                 </div>
                 <span
-                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${
+                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 border ${
                     alt.status === 'Ready for Pickup'
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
+                      ? isDark
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
+                        : 'bg-emerald-100 text-emerald-800 border-emerald-300'
                       : alt.status === 'Delivered'
-                      ? 'bg-slate-700 text-slate-300'
-                      : 'bg-amber-500/20 text-amber-300 border border-amber-400/30'
+                      ? isDark
+                        ? 'bg-slate-700 text-slate-300 border-slate-600'
+                        : 'bg-slate-200 text-slate-700 border-slate-300'
+                      : isDark
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-400/30'
+                      : 'bg-amber-100 text-amber-800 border-amber-300'
                   }`}
                 >
                   {alt.status}
@@ -383,47 +405,48 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
                 value={shirtSize}
                 onChange={(e) => setShirtSize(e.target.value)}
                 placeholder="Shirt / Top (e.g. M, 40)"
-                className="px-2.5 py-2 bg-slate-950 border border-white/15 rounded-xl text-white"
+                className={`px-2.5 py-2 ${inputSurface} border rounded-xl`}
               />
               <input
                 type="text"
                 value={trouserWaist}
                 onChange={(e) => setTrouserWaist(e.target.value)}
                 placeholder="Waist / Bottom (e.g. 32)"
-                className="px-2.5 py-2 bg-slate-950 border border-white/15 rounded-xl text-white"
+                className={`px-2.5 py-2 ${inputSurface} border rounded-xl`}
               />
               <input
                 type="text"
                 value={preferredFit}
                 onChange={(e) => setPreferredFit(e.target.value)}
                 placeholder="Fit (Slim / Regular)"
-                className="px-2.5 py-2 bg-slate-950 border border-white/15 rounded-xl text-white"
+                className={`px-2.5 py-2 ${inputSurface} border rounded-xl`}
               />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] text-slate-400 mb-1">Birthday</label>
+                <label className={`block text-[10px] ${mutedTxt} mb-1`}>Birthday</label>
                 <input
                   type="date"
                   value={birthday}
                   onChange={(e) => setBirthday(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-slate-950 border border-white/15 rounded-xl text-white"
+                  className={`w-full px-2.5 py-1.5 ${inputSurface} border rounded-xl`}
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-slate-400 mb-1">Anniversary</label>
+                <label className={`block text-[10px] ${mutedTxt} mb-1`}>Anniversary</label>
                 <input
                   type="date"
                   value={anniversary}
                   onChange={(e) => setAnniversary(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-slate-950 border border-white/15 rounded-xl text-white"
+                  className={`w-full px-2.5 py-1.5 ${inputSurface} border rounded-xl`}
                 />
               </div>
             </div>
             <button
               type="submit"
               disabled={isSavingProfile}
-              className="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full py-2 text-white font-bold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-95 transition-opacity"
+              style={{ backgroundColor: accentColor }}
             >
               {isSavingProfile ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
               <span>Save My Sizes & Dates</span>
@@ -453,23 +476,25 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
         )}
 
         {profileSavedMsg && (
-          <div className="text-[11px] text-emerald-300 font-semibold flex items-center gap-1.5">
+          <div className={`text-[11px] font-semibold flex items-center gap-1.5 ${isDark ? 'text-emerald-300' : 'text-emerald-700'}`}>
             <CheckCircle2 className="w-3.5 h-3.5" />
             <span>{profileSavedMsg}</span>
           </div>
         )}
 
         {/* Family Members List + Quick Add */}
-        <div className="pt-2 border-t border-white/10 space-y-2">
+        <div className={`pt-2 border-t space-y-2 ${isDark ? 'border-white/10' : 'border-slate-900/10'}`}>
           <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-slate-300 flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-pink-400" />
+            <span className={`font-bold flex items-center gap-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+              <Users className="w-3.5 h-3.5 text-pink-500" />
               <span>Family Sizes ({customer.profile?.familyMembers?.length || 0})</span>
             </span>
             <button
               type="button"
               onClick={() => setShowAddFamily((p) => !p)}
-              className="text-[11px] font-bold text-pink-300 hover:text-pink-200 flex items-center gap-1 cursor-pointer"
+              className={`text-[11px] font-bold flex items-center gap-1 cursor-pointer ${
+                isDark ? 'text-pink-300 hover:text-pink-200' : 'text-pink-600 hover:text-pink-700'
+              }`}
             >
               <Plus className="w-3 h-3" />
               <span>Add Family</span>
@@ -477,19 +502,19 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
           </div>
 
           {showAddFamily && (
-            <form onSubmit={handleAddFamilyMember} className="grid grid-cols-2 gap-2 text-xs bg-white/5 p-2.5 rounded-xl">
+            <form onSubmit={handleAddFamilyMember} className={`grid grid-cols-2 gap-2 text-xs p-2.5 rounded-xl border ${subSurface}`}>
               <input
                 type="text"
                 required
                 value={famName}
                 onChange={(e) => setFamName(e.target.value)}
                 placeholder="Member Name *"
-                className="px-2.5 py-1.5 bg-slate-950 border border-white/15 rounded-lg text-white"
+                className={`px-2.5 py-1.5 ${inputSurface} border rounded-lg`}
               />
               <select
                 value={famRelation}
                 onChange={(e) => setFamRelation(e.target.value)}
-                className="px-2.5 py-1.5 bg-slate-950 border border-white/15 rounded-lg text-white"
+                className={`px-2.5 py-1.5 ${inputSurface} border rounded-lg`}
               >
                 <option value="Spouse">Spouse</option>
                 <option value="Child">Child</option>
@@ -501,14 +526,14 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
                 value={famShirt}
                 onChange={(e) => setFamShirt(e.target.value)}
                 placeholder="Top Size"
-                className="px-2.5 py-1.5 bg-slate-950 border border-white/15 rounded-lg text-white"
+                className={`px-2.5 py-1.5 ${inputSurface} border rounded-lg`}
               />
               <input
                 type="text"
                 value={famWaist}
                 onChange={(e) => setFamWaist(e.target.value)}
                 placeholder="Bottom Size"
-                className="px-2.5 py-1.5 bg-slate-950 border border-white/15 rounded-lg text-white"
+                className={`px-2.5 py-1.5 ${inputSurface} border rounded-lg`}
               />
               <button
                 type="submit"
@@ -525,12 +550,12 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
               {customer.profile!.familyMembers!.map((fm) => (
                 <div
                   key={fm.id}
-                  className="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px]"
+                  className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${subSurface}`}
                 >
-                  <span className="font-bold text-white">{fm.name}</span>
-                  <span className="text-slate-400 ml-1">({fm.relation})</span>
+                  <span className={`font-bold ${headingTxt}`}>{fm.name}</span>
+                  <span className={`${mutedTxt} ml-1`}>({fm.relation})</span>
                   {(fm.preferredShirtSize || fm.preferredTrouserWaist) && (
-                    <span className="text-amber-300 font-mono ml-1.5">
+                    <span className="font-mono font-bold ml-1.5" style={{ color: accentColor }}>
                       {[fm.preferredShirtSize, fm.preferredTrouserWaist].filter(Boolean).join(' / ')}
                     </span>
                   )}
