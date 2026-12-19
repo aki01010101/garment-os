@@ -175,6 +175,13 @@ export const POSBilling: React.FC = () => {
   const [customerDisplayNotice, setCustomerDisplayNotice] = useState<string | null>(null);
   const [customInvoiceNumber, setCustomInvoiceNumber] = useState<string>('');
   const [isEditingInvoiceNo, setIsEditingInvoiceNo] = useState<boolean>(false);
+  const [isPromoApplied, setIsPromoApplied] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (cart.length === 0 && isPromoApplied) {
+      setIsPromoApplied(false);
+    }
+  }, [cart.length, isPromoApplied]);
 
   const flashCustomerDisplayNotice = (msg: string) => {
     setCustomerDisplayNotice(msg);
@@ -610,9 +617,11 @@ export const POSBilling: React.FC = () => {
       );
     }
 
-    // Promotional Engine Discounts (BOGO, Cart Slabs, Bundle Deals)
+    // Promotional Engine Discounts (BOGO, Cart Slabs, Bundle Deals) — never auto-applied; requires explicit cashier click
     const promoResult = calculatePromotionsDiscount(cart);
-    const promoDiscountAmount = promoResult.discountAmount;
+    const eligiblePromoRule = promoResult.appliedRule;
+    const eligiblePromoDiscount = promoResult.discountAmount;
+    const promoDiscountAmount = isPromoApplied ? eligiblePromoDiscount : 0;
 
     // Gift Card Voucher calculation
     const appliedGiftVoucher = appliedGiftCode ? lookupGiftVoucher(appliedGiftCode) : null;
@@ -656,7 +665,9 @@ export const POSBilling: React.FC = () => {
       totalInclusiveTax,
       isTaxInclusive,
       promoDiscountAmount,
-      appliedPromoRule: promoResult.appliedRule,
+      appliedPromoRule: isPromoApplied ? eligiblePromoRule : null,
+      eligiblePromoRule,
+      eligiblePromoDiscount,
       promoExplanation: promoResult.explanation,
       loyaltyDiscountAmount,
       couponDiscountAmount,
@@ -682,6 +693,7 @@ export const POSBilling: React.FC = () => {
     lookupGiftVoucher,
     calculatePromotionsDiscount,
     promotions,
+    isPromoApplied,
   ]);
 
   // Customer Khata (Credit Due) computation
@@ -1153,6 +1165,7 @@ export const POSBilling: React.FC = () => {
       setSplitCredit('');
       setSaleNotes('');
       setCreditNotesInput('');
+      setIsPromoApplied(false);
       setCapturedSignature(null);
       setPendingCheckoutAfterSign(false);
       setFriendReferralBonus(false);
@@ -2957,22 +2970,73 @@ export const POSBilling: React.FC = () => {
             </h3>
 
             {/* Active Promotional Offer Banner */}
-            {cartSummary.appliedPromoRule && (
-              <div className="p-2.5 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-300 rounded-lg flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+            {cartSummary.eligiblePromoRule && cartSummary.eligiblePromoDiscount > 0 && (
+              <div
+                className={`p-2.5 rounded-lg flex items-center justify-between gap-2 text-xs border ${
+                  isPromoApplied
+                    ? 'bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-300'
+                    : 'bg-gradient-to-r from-amber-50 to-orange-50 border-amber-300'
+                }`}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <div
+                    className={`w-6 h-6 rounded-full text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs ${
+                      isPromoApplied ? 'bg-emerald-600' : 'bg-amber-600'
+                    }`}
+                  >
                     %
                   </div>
-                  <div>
-                    <div className="font-bold text-emerald-950 flex items-center gap-1.5">
-                      <span>{cartSummary.appliedPromoRule.title}</span>
-                      <span className="text-[10px] px-1.5 py-0.2 bg-emerald-200 text-emerald-900 rounded font-semibold">APPLIED</span>
+                  <div className="min-w-0">
+                    <div
+                      className={`font-bold flex items-center gap-1.5 flex-wrap ${
+                        isPromoApplied ? 'text-emerald-950' : 'text-amber-950'
+                      }`}
+                    >
+                      <span className="truncate">{cartSummary.eligiblePromoRule.title}</span>
+                      <span
+                        className={`text-[10px] px-1.5 py-0.2 rounded font-semibold ${
+                          isPromoApplied
+                            ? 'bg-emerald-200 text-emerald-900'
+                            : 'bg-amber-200 text-amber-900'
+                        }`}
+                      >
+                        {isPromoApplied ? 'APPLIED' : 'ELIGIBLE'}
+                      </span>
                     </div>
-                    <div className="text-[10px] text-emerald-700 font-sans">{cartSummary.promoExplanation}</div>
+                    <div
+                      className={`text-[10px] font-sans ${
+                        isPromoApplied ? 'text-emerald-700' : 'text-amber-800'
+                      }`}
+                    >
+                      {cartSummary.promoExplanation}
+                    </div>
                   </div>
                 </div>
-                <div className="text-right font-mono font-bold text-emerald-800">
-                  -₹{cartSummary.promoDiscountAmount.toFixed(0)}
+                <div className="flex items-center gap-2 shrink-0">
+                  <div
+                    className={`text-right font-mono font-bold ${
+                      isPromoApplied ? 'text-emerald-800' : 'text-amber-900'
+                    }`}
+                  >
+                    -₹{cartSummary.eligiblePromoDiscount.toFixed(0)}
+                  </div>
+                  {isPromoApplied ? (
+                    <button
+                      type="button"
+                      onClick={() => setIsPromoApplied(false)}
+                      className="px-2 py-1 text-[10px] font-bold rounded bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setIsPromoApplied(true)}
+                      className="px-2.5 py-1 text-[10px] font-bold rounded bg-amber-600 hover:bg-amber-700 text-white shadow-xs cursor-pointer"
+                    >
+                      Apply Offer
+                    </button>
+                  )}
                 </div>
               </div>
             )}
