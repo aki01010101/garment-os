@@ -2684,12 +2684,18 @@ export async function lookupCustomerForPortal(
       .select('*')
       .eq('user_id', uid)
       .ilike('phone', `%${cleanPhone}%`)
-      .limit(5);
+      .limit(10);
 
-    const matchedRow = (custRows || []).find((r: any) => {
+    const matchingRows = (custRows || []).filter((r: any) => {
       const p = String(r.phone || '').replace(/\D/g, '');
       return p === cleanPhone || p.endsWith(cleanPhone);
     });
+    // If duplicate rows exist for the same customer, prefer the one with more visits/stamps
+    const matchedRow = matchingRows.sort((a: any, b: any) => {
+      const scoreA = (Number(a.loyalty_stamps) || 0) * 100 + (Number(a.total_visits) || 0);
+      const scoreB = (Number(b.loyalty_stamps) || 0) * 100 + (Number(b.total_visits) || 0);
+      return scoreB - scoreA;
+    })[0];
 
     let loyaltyConfig: LoyaltyConfig | undefined;
     const loyaltyKey = `user_${uid}_loyalty_config`;
@@ -2955,6 +2961,7 @@ export interface CustomerPortalDashboardData {
   newArrivals: Product[];
   storeUpiId?: string;
   storeUpiName?: string;
+  latestSaleStampBalance?: number;
 }
 
 export async function fetchCustomerPortalDashboardData(
@@ -3050,6 +3057,9 @@ export async function fetchCustomerPortalDashboardData(
       .filter((a) => phoneMatches(a.customerPhone));
 
     const newArrivals = (prodRes.data || []).map(mapProductFromDb);
+    const latestSaleWithStamp = sales.find(
+      (s) => typeof s.stampsBalanceAfterSale === 'number' && s.stampsBalanceAfterSale > 0
+    );
 
     return {
       sales,
@@ -3059,6 +3069,7 @@ export async function fetchCustomerPortalDashboardData(
       newArrivals,
       storeUpiId: upiIdRes.data?.[0]?.value || undefined,
       storeUpiName: upiNameRes.data?.[0]?.value || undefined,
+      latestSaleStampBalance: latestSaleWithStamp?.stampsBalanceAfterSale,
     };
   } catch (err) {
     console.warn('fetchCustomerPortalDashboardData error:', err);

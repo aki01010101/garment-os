@@ -157,7 +157,7 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
   return (
     <div className="space-y-5">
       {/* 1. Store Wallet: Credit Notes, Gift Vouchers & Khata + UPI Pay */}
-      {(sectionFilter === 'all' || sectionFilter === 'card') &&
+      {(sectionFilter === 'all' || sectionFilter === 'bills') &&
         showWallet &&
         (khataDue > 0 || creditNotes.length > 0 || giftVouchers.length > 0) && (
         <section className="bg-slate-900/90 border border-white/10 rounded-2xl p-4 shadow-lg space-y-3">

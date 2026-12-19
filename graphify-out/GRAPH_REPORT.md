@@ -1,7 +1,7 @@
 # Graph Report - Garment POS  (2026-12-19)
 
 ## Corpus Check
-- 98 files · ~233,599 words
+- 98 files · ~233,733 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: .example 1, (none) 1, .webmanifest 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d800fd66`
+- Built from commit: `67c6f5dc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -60,16 +60,16 @@
 10. `ThermalReceipt()` - 31 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `ExtractedInvoiceItem` --references--> `ClothingCategory`  [EXTRACTED]
-  src/components/vendors/InvoiceInwardingModal.tsx → src/types.ts
-- `StockTransferModalProps` --references--> `Product`  [EXTRACTED]
-  src/components/inventory/StockTransferModal.tsx → src/types.ts
 - `PortalPublicGrowthSectionsProps` --references--> `Product`  [EXTRACTED]
   src/components/portal/CustomerPortalDashboardSections.tsx → src/types.ts
 - `CustomerLedgerModalProps` --references--> `Customer`  [EXTRACTED]
   src/components/khata/CustomerLedgerModal.tsx → src/types.ts
 - `PaymentReminderModalProps` --references--> `Customer`  [EXTRACTED]
   src/components/khata/PaymentReminderModal.tsx → src/types.ts
+- `ExtractedInvoiceItem` --references--> `ClothingCategory`  [EXTRACTED]
+  src/components/vendors/InvoiceInwardingModal.tsx → src/types.ts
+- `StockTransferModalProps` --references--> `Product`  [EXTRACTED]
+  src/components/inventory/StockTransferModal.tsx → src/types.ts
 
 ## Import Cycles
 - None detected.

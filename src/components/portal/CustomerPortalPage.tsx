@@ -222,6 +222,23 @@ export const CustomerPortalPage: React.FC = () => {
     }
   }, [storeUserId, portalConfig.userId]);
 
+  // Refresh signed-in customer's stamps, bills, and wallet whenever switching to Check-in or Bills tab
+  useEffect(() => {
+    if (signedInCustomer && (activeTab === 'card' || activeTab === 'bills')) {
+      const targetUid = storeUserId || portalConfig.userId;
+      Promise.all([
+        lookupCustomerForPortal(signedInCustomer.phone, targetUid),
+        fetchCustomerPortalDashboardData(signedInCustomer, targetUid),
+      ])
+        .then(([lookupRes, dash]) => {
+          if (lookupRes.customer) setSignedInCustomer(lookupRes.customer);
+          if (lookupRes.loyaltyConfig) setLoyaltyConfig(lookupRes.loyaltyConfig);
+          setDashboardData(dash);
+        })
+        .catch(() => {});
+    }
+  }, [activeTab]);
+
   // PWA Install Event Listener
   useEffect(() => {
     const isStandalone =
@@ -587,7 +604,10 @@ export const CustomerPortalPage: React.FC = () => {
   );
 
   const stampConfig = loyaltyConfig?.stampCard || DEFAULT_STAMP_CARD_CONFIG;
-  const currentStamps = signedInCustomer?.loyaltyStamps || 0;
+  const currentStamps = Math.max(
+    signedInCustomer?.loyaltyStamps || 0,
+    dashboardData.latestSaleStampBalance || 0
+  );
   const stampsLeftFor5th = Math.max(0, 5 - currentStamps);
   const stampsLeftFor10th = Math.max(0, 10 - currentStamps);
 
@@ -1030,7 +1050,7 @@ export const CustomerPortalPage: React.FC = () => {
               <LoyaltyStampCard
                 customerName={signedInCustomer.name}
                 customerPhone={signedInCustomer.phone}
-                stamps={signedInCustomer.loyaltyStamps || 0}
+                stamps={currentStamps}
                 cyclesCompleted={signedInCustomer.stampCardCyclesCompleted || 0}
                 config={stampConfig}
                 showTermsInitially={false}

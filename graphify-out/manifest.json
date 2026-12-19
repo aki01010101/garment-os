@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/services/supabase.ts": {
-    "mtime": 1797673910.1436803,
-    "seen": 1797673938.2309563,
-    "ast_hash": "e39344a44e491b5e445b9f7740ffd922",
+    "mtime": 1797674587.4870236,
+    "seen": 1797674613.7477508,
+    "ast_hash": "c5efe460c1582030a85d9105c9bf37f4",
     "semantic_hash": ""
   },
   "src/types.ts": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "src/components/portal/CustomerPortalPage.tsx": {
-    "mtime": 1797673910.6421962,
-    "seen": 1797673938.2287216,
-    "ast_hash": "493285a26acf3fac17f9372f0361b141",
+    "mtime": 1797674587.588545,
+    "seen": 1797674613.7456863,
+    "ast_hash": "eb07156f1949562277711670718e03bf",
     "semantic_hash": ""
   },
   "src/components/settings/StorePortalSettings.tsx": {
@@ -594,9 +594,9 @@
     "semantic_hash": ""
   },
   "src/components/portal/CustomerPortalDashboardSections.tsx": {
-    "mtime": 1797663718.5950036,
-    "seen": 1797663809.0434713,
-    "ast_hash": "d3a17ff585e3d94c69a9b1265a2ff2d4",
+    "mtime": 1797674587.4084213,
+    "seen": 1797674613.7456834,
+    "ast_hash": "48ae00b2371c2981e0f47ede0d4e1c9f",
     "semantic_hash": ""
   },
   "src/utils/portalThemes.ts": {
