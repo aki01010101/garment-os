@@ -37,9 +37,51 @@ const RouteFallback: React.FC<{ dark?: boolean }> = ({ dark = false }) => (
   </div>
 );
 
-const AppContent: React.FC = () => {
+const VALID_TABS = new Set([
+  'pos',
+  'sales-register',
+  'inventory',
+  'tags',
+  'vendors',
+  'returns',
+  'khata',
+  'alterations',
+  'cash',
+  'crm',
+  'reports',
+  'customer-display',
+  'settings',
+  'companies',
+  'landing',
+]);
 
-  const [currentTab, setCurrentTab] = useState<string>('pos');
+const TAB_TITLES: Record<string, string> = {
+  pos: 'POS Billing',
+  'sales-register': 'Sales Register',
+  inventory: 'Inventory',
+  tags: 'Price Tags',
+  vendors: 'Vendors & Stock',
+  returns: 'Returns & Credit',
+  khata: 'Customer Khata',
+  alterations: 'Alterations',
+  cash: 'Day Register (Z)',
+  crm: 'CRM & Loyalty',
+  reports: 'Reports & Taxes',
+  'customer-display': 'Customer Screen Studio',
+  settings: 'Settings',
+  companies: 'Settings',
+  landing: 'Welcome',
+};
+
+function getTabFromPath(): string {
+  if (typeof window === 'undefined') return 'pos';
+  const seg = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (!seg) return 'pos';
+  return VALID_TABS.has(seg) ? seg : 'pos';
+}
+
+const AppContent: React.FC = () => {
+  const [currentTab, setCurrentTab] = useState<string>(() => getTabFromPath());
   const [isPrinterGuideOpen, setIsPrinterGuideOpen] = useState(false);
   const [accessDeniedNotice, setAccessDeniedNotice] = useState<string | null>(null);
 
@@ -74,6 +116,41 @@ const AppContent: React.FC = () => {
     setIsOnboardingOpen,
   } = useApp();
 
+  const navigateToTab = (tab: string, replace = false) => {
+    const normalized = VALID_TABS.has(tab) ? tab : 'pos';
+    setCurrentTab(normalized);
+    if (typeof window !== 'undefined') {
+      const targetPath = `/${normalized}`;
+      if (window.location.pathname !== targetPath) {
+        if (replace) {
+          window.history.replaceState({ tab: normalized }, '', `${targetPath}${window.location.search}${window.location.hash}`);
+        } else {
+          window.history.pushState({ tab: normalized }, '', targetPath);
+        }
+      }
+    }
+  };
+
+  // Keep URL in sync on initial load (e.g. / -> /pos) and handle browser Back/Forward
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const isOAuthHash = window.location.hash.includes('access_token') || window.location.search.includes('code=');
+    if (!isOAuthHash && window.location.pathname === '/') {
+      window.history.replaceState({ tab: currentTab }, '', `/${currentTab}${window.location.search}${window.location.hash}`);
+    }
+    const onPopState = () => {
+      setCurrentTab(getTabFromPath());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Update browser tab title
+  useEffect(() => {
+    const label = TAB_TITLES[currentTab] || 'Garment OS';
+    document.title = `${label} - Garment OS`;
+  }, [currentTab]);
+
   // Route protection guard: if role loses access to active tab, redirect to POS
   useEffect(() => {
     if (hasPermission(currentTab)) {
@@ -83,14 +160,14 @@ const AppContent: React.FC = () => {
     setAccessDeniedNotice(
       `Tab restricted: Role "${currentUser.role.replace('_', ' ')}" is not authorized to view this section.`
     );
-    setCurrentTab('pos');
+    navigateToTab('pos', true);
     const timer = setTimeout(() => setAccessDeniedNotice(null), 4000);
     return () => clearTimeout(timer);
   }, [currentTab, currentUser.role, hasPermission]);
 
   const handleTabChange = (tab: string) => {
     if (hasPermission(tab)) {
-      setCurrentTab(tab);
+      navigateToTab(tab);
     } else {
       setAccessDeniedNotice(`Access restricted for ${currentUser.fullName} (${currentUser.role}).`);
       setTimeout(() => setAccessDeniedNotice(null), 3000);
@@ -139,7 +216,7 @@ const AppContent: React.FC = () => {
               {currentTab === 'pos' && <POSBilling />}
               {currentTab === 'sales-register' && hasPermission('sales-register') && <SalesRegister />}
               {currentTab === 'inventory' && hasPermission('inventory') && (
-                <InventoryManager onNavigateToTags={() => setCurrentTab('tags')} />
+                <InventoryManager onNavigateToTags={() => navigateToTab('tags')} />
               )}
               {currentTab === 'tags' && hasPermission('tags') && <PriceTagGenerator />}
               {currentTab === 'vendors' && hasPermission('vendors') && <VendorPurchaseManager />}
@@ -157,8 +234,8 @@ const AppContent: React.FC = () => {
               )}
               {currentTab === 'landing' && (
                 <LandingPage
-                  onNavigateToPOS={() => setCurrentTab('pos')}
-                  onNavigateToTab={(t) => setCurrentTab(t)}
+                  onNavigateToPOS={() => navigateToTab('pos')}
+                  onNavigateToTab={(t) => navigateToTab(t)}
                 />
               )}
             </Suspense>
