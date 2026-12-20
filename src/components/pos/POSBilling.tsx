@@ -1496,480 +1496,425 @@ export const POSBilling: React.FC = () => {
           {/* Customer Attachment Zone */}
           <div className="flex-1">
             {selectedCustomer ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 p-2 bg-indigo-50/70 border border-indigo-100 rounded-lg">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
-                    <UserCheck className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setIsCustomerHistoryOpen(true)}
-                        className="text-xs font-bold text-indigo-950 hover:text-indigo-600 hover:underline flex items-center gap-1"
-                        title="Click to view previous garment sizes & purchases"
-                      >
-                        <span>{selectedCustomer.name}</span>
-                        <History className="w-3 h-3 text-slate-400 hover:text-indigo-600" />
-                      </button>
+              <div className="p-2.5 bg-indigo-50/70 border border-indigo-200/80 rounded-xl space-y-2">
+                {/* Top Header Row: Customer Identity (Left) + Redeem & Change (Right) */}
+                <div className="flex flex-wrap items-start justify-between gap-2.5">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 shadow-2xs">
+                      <UserCheck className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setIsCustomerHistoryOpen(true)}
+                          className="text-xs font-extrabold text-indigo-950 hover:text-indigo-600 hover:underline flex items-center gap-1 cursor-pointer"
+                          title="Click to view previous garment sizes & purchases"
+                        >
+                          <span>{selectedCustomer.name}</span>
+                          <History className="w-3 h-3 text-slate-400 hover:text-indigo-600" />
+                        </button>
 
-                      {computeCustomerSpendMetrics(selectedCustomer, sales, loyaltyConfig.vipMonthlyThreshold).isVip && (
-                        <span className="px-2 py-0.2 rounded-full text-[10px] font-bold bg-amber-400 text-slate-950 flex items-center gap-0.5 shadow-2xs ring-1 ring-amber-300">
-                          <Crown className="w-2.5 h-2.5 fill-current" />
-                          <span>VIP Client</span>
+                        {(() => {
+                          const isVip = computeCustomerSpendMetrics(selectedCustomer, sales, loyaltyConfig.vipMonthlyThreshold).isVip;
+                          const tierInfo = getCustomerTier(selectedCustomer.totalSpend);
+                          if (isVip) {
+                            return (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-950 flex items-center gap-0.5 shadow-2xs ring-1 ring-amber-300">
+                                <Crown className="w-2.5 h-2.5 fill-current" />
+                                <span>VIP Client</span>
+                              </span>
+                            );
+                          }
+                          return (
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold border flex items-center gap-1 shadow-2xs ${tierInfo.badgeClass}`}
+                              title={`Tier: ${tierInfo.tier} (${tierInfo.multiplier}x points multiplier). Perks: ${tierInfo.perks}`}
+                            >
+                              <Sparkles className="w-2.5 h-2.5" />
+                              <span>{tierInfo.tier} ({tierInfo.multiplier}x)</span>
+                            </span>
+                          );
+                        })()}
+
+                        <span className="text-[11px] font-mono text-slate-500">
+                          {selectedCustomer.phone} · {selectedCustomer.totalVisits} visits
                         </span>
-                      )}
 
-                      {(() => {
-                        const tierInfo = getCustomerTier(selectedCustomer.totalSpend);
-                        return (
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border flex items-center gap-1 shadow-2xs ${tierInfo.badgeClass}`}
-                            title={`Tier: ${tierInfo.tier} (${tierInfo.multiplier}x points multiplier). Perks: ${tierInfo.perks}`}
-                          >
-                            <Sparkles className="w-2.5 h-2.5" />
-                            <span>{tierInfo.tier} Tier ({tierInfo.multiplier}x)</span>
+                        {(selectedCustomer.profile?.preferredShirtSize || selectedCustomer.profile?.preferredTrouserWaist) && (
+                          <span className="text-[10px] font-semibold text-indigo-900 bg-white px-1.5 py-0.5 rounded border border-indigo-200">
+                            Fit: {selectedCustomer.profile.preferredShirtSize ? `Shirt ${selectedCustomer.profile.preferredShirtSize}` : ''} {selectedCustomer.profile.preferredTrouserWaist ? `· W${selectedCustomer.profile.preferredTrouserWaist}"` : ''}
                           </span>
-                        );
-                      })()}
+                        )}
+                      </div>
 
-                      <span className="text-[11px] font-mono text-slate-500">
-                        ({selectedCustomer.phone})
-                      </span>
-                      <span className="text-[10px] text-slate-500">
-                        · {selectedCustomer.totalVisits} visits
-                      </span>
-
-                      <button
-                        type="button"
-                        onClick={() => setIsCustomerHistoryOpen(true)}
-                        className="text-[10px] font-semibold text-indigo-600 hover:text-indigo-800 underline ml-1"
-                      >
-                        Past Purchases
-                      </button>
-
-                      {(selectedCustomer.profile?.preferredShirtSize || selectedCustomer.profile?.preferredTrouserWaist) && (
-                        <span className="text-[10px] font-semibold text-indigo-900 bg-white px-1.5 py-0.2 rounded border border-indigo-200">
-                          Fit: {selectedCustomer.profile.preferredShirtSize ? `Shirt ${selectedCustomer.profile.preferredShirtSize}` : ''} {selectedCustomer.profile.preferredTrouserWaist ? `· W${selectedCustomer.profile.preferredTrouserWaist}"` : ''}
+                      {/* Sub-row: Loyalty Value + Consistent Action Pills */}
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <span className="inline-flex items-center gap-1 text-indigo-900 font-medium mr-1">
+                          <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                          <span>Loyalty:</span>
+                          <strong className="font-mono text-slate-900 font-bold">
+                            {selectedCustomer.loyaltyPoints} pts
+                          </strong>
+                          <span className="text-slate-500 text-[10px]">
+                            (₹{selectedCustomer.loyaltyPoints * loyaltyConfig.pointRedemptionValue})
+                          </span>
                         </span>
-                      )}
 
-                      {selectedCustomer.profile?.familyMembers && selectedCustomer.profile.familyMembers.length > 0 ? (
                         <button
                           type="button"
-                          onClick={() => setIsFamilySizingModalOpen(true)}
-                          className="text-[10px] font-bold text-pink-700 bg-pink-50 hover:bg-pink-100 px-2 py-0.5 rounded border border-pink-200 flex items-center gap-1 cursor-pointer transition-colors shadow-2xs ml-1"
-                          title="View family member garment sizing and preferences"
+                          onClick={() => setIsCustomerHistoryOpen(true)}
+                          className="text-[10px] font-bold text-indigo-700 bg-white hover:bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 cursor-pointer transition-colors"
                         >
-                          <Users className="w-3 h-3 text-pink-600" />
-                          <span>Family Sizing ({selectedCustomer.profile.familyMembers.length})</span>
+                          Past Purchases
                         </button>
-                      ) : (
+
+                        {selectedCustomer.profile?.familyMembers && selectedCustomer.profile.familyMembers.length > 0 ? (
+                          <button
+                            type="button"
+                            onClick={() => setIsFamilySizingModalOpen(true)}
+                            className="text-[10px] font-bold text-pink-700 bg-pink-50 hover:bg-pink-100 px-2 py-0.5 rounded border border-pink-200 flex items-center gap-1 cursor-pointer transition-colors"
+                            title="View family member garment sizing and preferences"
+                          >
+                            <Users className="w-3 h-3 text-pink-600" />
+                            <span>Family ({selectedCustomer.profile.familyMembers.length})</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setIsPosProfileModalOpen(true)}
+                            className="text-[10px] font-bold text-slate-700 bg-white hover:bg-pink-50 hover:text-pink-700 px-2 py-0.5 rounded border border-slate-200 hover:border-pink-200 flex items-center gap-1 cursor-pointer transition-colors"
+                            title="Link family members"
+                          >
+                            <Plus className="w-2.5 h-2.5" />
+                            <span>Family</span>
+                          </button>
+                        )}
+
                         <button
                           type="button"
-                          onClick={() => setIsPosProfileModalOpen(true)}
-                          className="text-[10px] font-semibold text-slate-500 hover:text-pink-600 flex items-center gap-0.5 hover:underline cursor-pointer ml-1"
-                          title="Link family members"
+                          onClick={() => setIsPosMeasurementModalOpen(true)}
+                          className="text-[10px] font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 px-2 py-0.5 rounded border border-purple-200 flex items-center gap-1 cursor-pointer transition-colors"
+                          title="View custom tailor measurements & print tailor slip"
                         >
-                          <Plus className="w-2.5 h-2.5" />
-                          <span>+ Family</span>
+                          <Ruler className="w-3 h-3 text-purple-600" />
+                          <span>Fit Card ({selectedCustomer.profile?.measurementProfiles?.length || 0})</span>
                         </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => setIsPosMeasurementModalOpen(true)}
-                        className="text-[10px] font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 px-2 py-0.5 rounded border border-purple-200 flex items-center gap-1 cursor-pointer transition-colors shadow-2xs ml-1"
-                        title="View custom tailor measurements & print tailor slip"
-                      >
-                        <Ruler className="w-3 h-3 text-purple-600" />
-                        <span>Fit Card ({selectedCustomer.profile?.measurementProfiles?.length || 0})</span>
-                      </button>
+                      </div>
                     </div>
-                    <div className="text-[11px] text-indigo-800 flex items-center gap-1.5 font-medium mt-0.5">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                      <span>Available Loyalty: </span>
-                      <strong className="font-mono text-slate-900 font-bold">
-                        {selectedCustomer.loyaltyPoints} pts
-                      </strong>
-                      <span className="text-slate-500 text-[10px]">
-                        (₹{selectedCustomer.loyaltyPoints * loyaltyConfig.pointRedemptionValue} value)
+                  </div>
+
+                  {/* Top-Right Controls: Redeem Pts + Change Customer */}
+                  <div className="flex items-center gap-2 shrink-0">
+                    {selectedCustomer.loyaltyPoints >= loyaltyConfig.minimumPointsToRedeem ? (
+                      <div className="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-indigo-200 text-xs shadow-2xs">
+                        <span className="text-slate-600 font-medium text-[11px]">Redeem Pts:</span>
+                        <input
+                          type="number"
+                          min="0"
+                          max={cartSummary.maxRedeemablePoints}
+                          value={redeemedPoints}
+                          onChange={(e) =>
+                            setRedeemedPoints(Math.max(0, parseInt(e.target.value) || 0))
+                          }
+                          className="w-14 px-1.5 py-0.5 text-right font-mono text-xs border border-slate-200 rounded font-bold"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setRedeemedPoints(cartSummary.maxRedeemablePoints)}
+                          className="px-2 py-0.5 text-[10px] font-bold bg-indigo-100 text-indigo-800 hover:bg-indigo-200 rounded cursor-pointer"
+                        >
+                          Max
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="text-[10px] text-slate-500 bg-white/70 px-2 py-1 rounded-lg border border-slate-200">
+                        Min {loyaltyConfig.minimumPointsToRedeem} pts to redeem
                       </span>
-                    </div>
+                    )}
 
-                    {/* Loyalty Check-in Stamp Card Widget */}
-                    {Boolean(loyaltyConfig?.stampCard?.enabled !== false) && (() => {
-                      const stampCfg = loyaltyConfig.stampCard || DEFAULT_STAMP_CARD_CONFIG;
-                      const minSpend = stampCfg.minPurchaseAmount || 1000;
-                      const qualifiesByBill = cartSummary.grandTotal >= minSpend;
-                      const autoEarned = qualifiesByBill ? 1 : 0;
-                      const refEarned = friendReferralBonus ? (stampCfg.friendReferralBonus || 1) : 0;
-                      const effectiveEarned = isStampOverrideActive ? stampsOverrideVal : (autoEarned + refEarned);
-                      const currentStamps = selectedCustomer.loyaltyStamps ?? 0;
-                      const newBal = Math.max(0, currentStamps + effectiveEarned);
-                      const reaches5 = newBal >= 5;
-                      const reaches10 = newBal >= 10;
-                      const cycles = selectedCustomer.stampCardCyclesCompleted ?? 0;
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCustomerId(null);
+                        setRedeemedPoints(0);
+                      }}
+                      className="text-[11px] text-rose-600 hover:text-rose-800 font-semibold px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer"
+                    >
+                      Change
+                    </button>
+                  </div>
+                </div>
 
-                      return (
-                        <div className="mt-2.5 pt-2.5 border-t border-indigo-200/60 space-y-2">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-1.5 font-bold text-blue-900 text-xs">
-                              <Award className="w-3.5 h-3.5 text-blue-600" />
-                              <span>Fantasy Check-in Card</span>
-                              {cycles > 0 && (
-                                <span className="text-[9px] bg-blue-100 text-blue-800 px-1.5 py-0.2 rounded-full font-bold">
-                                  Cycle #{cycles + 1}
-                                </span>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono text-xs font-black text-blue-800">
-                                {currentStamps} / 10 Stamps
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => setIsStampModalOpen(true)}
-                                className="text-[10px] text-blue-600 hover:text-blue-800 underline font-semibold cursor-pointer"
-                              >
-                                View Card
-                              </button>
-                            </div>
-                          </div>
+                {/* Compact 1-Row Fantasy Check-in Strip */}
+                {Boolean(loyaltyConfig?.stampCard?.enabled !== false) && (() => {
+                  const stampCfg = loyaltyConfig.stampCard || DEFAULT_STAMP_CARD_CONFIG;
+                  const minSpend = stampCfg.minPurchaseAmount || 1000;
+                  const qualifiesByBill = cartSummary.grandTotal >= minSpend;
+                  const autoEarned = qualifiesByBill ? 1 : 0;
+                  const refEarned = friendReferralBonus ? (stampCfg.friendReferralBonus || 1) : 0;
+                  const effectiveEarned = isStampOverrideActive ? stampsOverrideVal : (autoEarned + refEarned);
+                  const currentStamps = selectedCustomer.loyaltyStamps ?? 0;
+                  const newBal = Math.max(0, currentStamps + effectiveEarned);
+                  const reaches5 = newBal >= 5;
+                  const reaches10 = newBal >= 10;
+                  const cycles = selectedCustomer.stampCardCyclesCompleted ?? 0;
 
-                          {/* 10 Stamp Slots Grid */}
-                          <div className="bg-white p-2 rounded-lg border border-blue-100 shadow-2xs">
-                            <div className="flex items-center justify-between gap-1 mb-1">
-                              {[1, 2, 3, 4, 5].map((n) => {
-                                const isStamped = n <= currentStamps;
-                                const isWillEarn = !isStamped && n <= newBal;
-                                return (
-                                  <div
-                                    key={n}
-                                    className={`flex flex-col items-center justify-center rounded-full text-center select-none shrink-0 aspect-square overflow-hidden ${
-                                      isStamped
-                                        ? 'bg-blue-600 text-white font-bold ring-1 ring-blue-400'
-                                        : isWillEarn
-                                        ? 'bg-emerald-100 text-emerald-800 border-2 border-emerald-500 font-bold animate-pulse'
-                                        : n === 5
-                                        ? 'bg-amber-50 border border-dashed border-amber-400 text-amber-900 font-bold'
-                                        : 'bg-slate-50 border border-slate-200 text-slate-400'
-                                    }`}
-                                    style={{ width: '28px', height: '28px', minWidth: '28px', minHeight: '28px' }}
-                                    title={n === 5 ? '5th Visit: Free Small Gift' : `Stamp #${n}`}
-                                  >
-                                    {isStamped ? (
-                                      <div className="relative w-full h-full flex flex-col items-center justify-center leading-none overflow-hidden">
-                                        {/* Reduced tic mark moved to the side */}
-                                        <div className="absolute bottom-0.5 left-0.5 pointer-events-none opacity-30 z-0">
-                                          <Check className="w-2.5 h-2.5 stroke-[3.5] text-white" />
-                                        </div>
-                                        {/* Slanted Fantasy text with zero line breaks */}
-                                        <div
-                                          className="relative z-10 flex flex-col items-center justify-center leading-none"
-                                          style={{ transform: 'rotate(-18deg)', width: '100%' }}
-                                        >
-                                          <span
-                                            className="text-[6px] font-black text-white tracking-tight leading-none"
-                                            style={{
-                                              fontFamily: 'Georgia, serif',
-                                              whiteSpace: 'nowrap',
-                                            }}
-                                          >
-                                            Fantasy
-                                          </span>
-                                          <span className="text-[4.5px] font-bold text-blue-100 font-mono leading-none mt-0.5">
-                                            #{n}
-                                          </span>
-                                        </div>
-                                      </div>
-                                    ) : isWillEarn ? (
-                                      <span className="text-[9px] font-black">+1</span>
-                                    ) : n === 5 ? (
-                                      <Gift className="w-3 h-3 text-amber-600" />
-                                    ) : (
-                                      <span className="text-[10px] font-mono">{n}</span>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                            <div className="flex items-center justify-between gap-1">
-                              {[6, 7, 8, 9, 10].map((n) => {
-                                const isStamped = n <= currentStamps;
-                                const isWillEarn = !isStamped && n <= newBal;
-                                return (
-                                  <div
-                                    key={n}
-                                    className={`flex flex-col items-center justify-center rounded-full text-center select-none shrink-0 aspect-square overflow-hidden ${
-                                      isStamped
-                                        ? 'bg-blue-600 text-white font-bold ring-1 ring-blue-400'
-                                        : isWillEarn
-                                        ? 'bg-emerald-100 text-emerald-800 border-2 border-emerald-500 font-bold animate-pulse'
-                                        : n === 10
-                                        ? 'bg-blue-50 border border-dashed border-blue-500 text-blue-900 font-bold'
-                                        : 'bg-slate-50 border border-slate-200 text-slate-400'
-                                    }`}
-                                    style={{ width: '28px', height: '28px', minWidth: '28px', minHeight: '28px' }}
-                                    title={n === 10 ? '10th Visit: Free Gift' : `Stamp #${n}`}
-                                  >
-                                    {isStamped ? (
-                                      <div className="relative w-full h-full flex flex-col items-center justify-center leading-none overflow-hidden">
-                                        {/* Reduced tic mark moved to the side */}
-                                        <div className="absolute bottom-0.5 left-0.5 pointer-events-none opacity-30 z-0">
-                                          <Check className="w-2.5 h-2.5 stroke-[3.5] text-white" />
-                                        </div>
-                                        {/* Slanted Fantasy text with zero line breaks */}
-                                        <div
-                                          className="relative z-10 flex flex-col items-center justify-center leading-none"
-                                          style={{ transform: 'rotate(-18deg)', width: '100%' }}
-                                        >
-                                          <span
-                                            className="text-[6px] font-black text-white tracking-tight leading-none"
-                                            style={{
-                                              fontFamily: 'Georgia, serif',
-                                              whiteSpace: 'nowrap',
-                                            }}
-                                          >
-                                            Fantasy
-                                          </span>
-                                          <span className="text-[4.5px] font-bold text-blue-100 font-mono leading-none mt-0.5">
-                                            #{n}
-                                          </span>
-                                        </div>
-                                      </div>
-                                    ) : isWillEarn ? (
-                                      <span className="text-[9px] font-black">+1</span>
-                                    ) : n === 10 ? (
-                                      <Sparkles className="w-3 h-3 text-blue-600" />
-                                    ) : (
-                                      <span className="text-[10px] font-mono">{n}</span>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-
-                          {/* Live Qualification Callout & Staff Controls */}
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                            {qualifiesByBill ? (
-                              <span className="inline-flex items-center gap-1 font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
-                                <Check className="w-3 h-3 text-emerald-600" />
-                                <span>+1 Stamp Qualified (Bill ≥ ₹{minSpend.toLocaleString('en-IN')})</span>
-                              </span>
-                            ) : (
-                              <span className="text-slate-500 text-[10.5px]">
-                                Add <strong className="text-blue-700">₹{(minSpend - cartSummary.grandTotal).toFixed(0)}</strong> more to earn +1 Stamp
+                  return (
+                    <div className="pt-2 border-t border-indigo-200/70 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-blue-100 shadow-2xs">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div className="flex items-center gap-1 font-bold text-blue-900 text-[11px]">
+                            <Award className="w-3.5 h-3.5 text-blue-600" />
+                            <span>Check-in</span>
+                            <span className="font-mono font-black text-blue-700 ml-0.5">{currentStamps}/10</span>
+                            {cycles > 0 && (
+                              <span className="text-[9px] bg-blue-100 text-blue-800 px-1.5 py-0.2 rounded-full font-bold">
+                                #{cycles + 1}
                               </span>
                             )}
-
-                            <div className="flex items-center gap-1.5">
-                              {/* Friend Referral Bonus Toggle */}
-                              <label
-                                className={`flex items-center gap-1 cursor-pointer select-none text-[10.5px] font-bold px-2 py-0.5 rounded border transition-colors ${
-                                  friendReferralBonus
-                                    ? 'bg-purple-600 text-white border-purple-600'
-                                    : 'bg-purple-50 text-purple-800 hover:bg-purple-100 border-purple-200'
-                                }`}
-                                title="Customer brought a friend who spent ₹1000+ (+1 stamp)"
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={friendReferralBonus}
-                                  onChange={(e) => setFriendReferralBonus(e.target.checked)}
-                                  className="sr-only"
-                                />
-                                <span>+1 Friend Referral</span>
-                              </label>
-
-                              {/* Manual Override Button */}
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setIsStampOverrideActive(!isStampOverrideActive);
-                                  if (!isStampOverrideActive) setStampsOverrideVal(effectiveEarned);
-                                }}
-                                className={`text-[10px] font-bold px-2 py-0.5 rounded border cursor-pointer transition-colors ${
-                                  isStampOverrideActive
-                                    ? 'bg-amber-500 text-slate-950 border-amber-600'
-                                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                                }`}
-                              >
-                                {isStampOverrideActive ? 'Override Active' : 'Override...'}
-                              </button>
-                            </div>
                           </div>
 
-                          {/* Salesperson Override Controls Drawer */}
-                          {isStampOverrideActive && (
-                            <div className="p-2 bg-amber-50 border border-amber-200 rounded-lg text-xs space-y-1.5 animate-in fade-in duration-150">
-                              <div className="flex items-center justify-between">
-                                <span className="font-bold text-amber-950 text-[11px]">Staff Stamp Override:</span>
-                                <div className="flex items-center gap-1">
-                                  <button
-                                    type="button"
-                                    onClick={() => setStampsOverrideVal(Math.max(0, stampsOverrideVal - 1))}
-                                    className="w-5 h-5 rounded bg-white border border-amber-300 font-bold flex items-center justify-center text-xs hover:bg-amber-100 cursor-pointer"
-                                  >
-                                    -
-                                  </button>
-                                  <span className="w-8 text-center font-mono font-black text-amber-950">{stampsOverrideVal}</span>
-                                  <button
-                                    type="button"
-                                    onClick={() => setStampsOverrideVal(stampsOverrideVal + 1)}
-                                    className="w-5 h-5 rounded bg-white border border-amber-300 font-bold flex items-center justify-center text-xs hover:bg-amber-100 cursor-pointer"
-                                  >
-                                    +
-                                  </button>
-                                  <span className="text-[10px] text-amber-800 ml-1">stamps this bill</span>
+                          {/* Single-row 10 Stamp Circles */}
+                          <div className="flex items-center gap-1 flex-wrap">
+                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => {
+                              const isStamped = n <= currentStamps;
+                              const isWillEarn = !isStamped && n <= newBal;
+                              return (
+                                <div
+                                  key={n}
+                                  className={`flex flex-col items-center justify-center rounded-full text-center select-none shrink-0 aspect-square overflow-hidden ${
+                                    isStamped
+                                      ? 'bg-blue-600 text-white font-bold ring-1 ring-blue-400'
+                                      : isWillEarn
+                                      ? 'bg-emerald-100 text-emerald-800 border-2 border-emerald-500 font-bold animate-pulse'
+                                      : n === 5
+                                      ? 'bg-amber-50 border border-dashed border-amber-400 text-amber-900 font-bold'
+                                      : n === 10
+                                      ? 'bg-blue-50 border border-dashed border-blue-500 text-blue-900 font-bold'
+                                      : 'bg-slate-50 border border-slate-200 text-slate-400'
+                                  }`}
+                                  style={{ width: '25px', height: '25px', minWidth: '25px', minHeight: '25px' }}
+                                  title={
+                                    n === 5
+                                      ? '5th Visit: Small Gift'
+                                      : n === 10
+                                      ? '10th Visit: Free Gift'
+                                      : `Stamp #${n}`
+                                  }
+                                >
+                                  {isStamped ? (
+                                    <div className="relative w-full h-full flex flex-col items-center justify-center leading-none overflow-hidden">
+                                      <div className="absolute bottom-0.5 left-0.5 pointer-events-none opacity-30 z-0">
+                                        <Check className="w-2 h-2 stroke-[3.5] text-white" />
+                                      </div>
+                                      <div
+                                        className="relative z-10 flex flex-col items-center justify-center leading-none"
+                                        style={{ transform: 'rotate(-18deg)', width: '100%' }}
+                                      >
+                                        <span
+                                          className="text-[5.5px] font-black text-white tracking-tight leading-none"
+                                          style={{ fontFamily: 'Georgia, serif', whiteSpace: 'nowrap' }}
+                                        >
+                                          Fantasy
+                                        </span>
+                                        <span className="text-[4px] font-bold text-blue-100 font-mono leading-none mt-0.5">
+                                          #{n}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  ) : isWillEarn ? (
+                                    <span className="text-[8px] font-black">+1</span>
+                                  ) : n === 5 ? (
+                                    <Gift className="w-2.5 h-2.5 text-amber-600" />
+                                  ) : n === 10 ? (
+                                    <Sparkles className="w-2.5 h-2.5 text-blue-600" />
+                                  ) : (
+                                    <span className="text-[9px] font-mono">{n}</span>
+                                  )}
                                 </div>
-                              </div>
-                              <input
-                                type="text"
-                                value={stampOverrideReason}
-                                onChange={(e) => setStampOverrideReason(e.target.value)}
-                                placeholder="Reason for manual override (e.g. Physical card stamped, Referral, Manager permission)..."
-                                className="w-full text-[11px] px-2 py-1 bg-white border border-amber-200 rounded focus:outline-hidden"
-                              />
-                            </div>
+                              );
+                            })}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setIsStampModalOpen(true)}
+                            className="text-[10px] text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded border border-blue-200 font-bold cursor-pointer"
+                          >
+                            View Card
+                          </button>
+                        </div>
+
+                        {/* Right: Qualification + Action Chips */}
+                        <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                          {qualifiesByBill ? (
+                            <span className="inline-flex items-center gap-1 font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+                              <Check className="w-3 h-3 text-emerald-600" />
+                              <span>+1 Stamp Qualified</span>
+                            </span>
+                          ) : (
+                            <span className="text-slate-500">
+                              Add <strong className="text-blue-700">₹{(minSpend - cartSummary.grandTotal).toFixed(0)}</strong> for +1 Stamp
+                            </span>
                           )}
 
-                          {/* Milestone Reward Alerts */}
-                          {reaches10 && (
-                            <div className="p-2 bg-emerald-50 border border-emerald-300 rounded-lg text-xs space-y-1">
-                              <div className="flex items-center justify-between">
-                                <span className="font-bold text-emerald-950 flex items-center gap-1">
-                                  <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                                  <span>10th Visit Complete! Free Gift (₹400)</span>
-                                </span>
-                                <label className="flex items-center gap-1 cursor-pointer font-bold text-emerald-900 bg-white px-2 py-0.5 rounded border border-emerald-300">
-                                  <input
-                                    type="checkbox"
-                                    checked={milestoneClaimed}
-                                    onChange={(e) => setMilestoneClaimed(e.target.checked)}
-                                    className="w-3.5 h-3.5 text-emerald-600 rounded"
-                                  />
-                                  <span>Claim Gift Today</span>
-                                </label>
-                              </div>
-                            </div>
-                          )}
-                          {!reaches10 && reaches5 && (
-                            <div className="p-2 bg-amber-50 border border-amber-300 rounded-lg text-xs space-y-1">
-                              <div className="flex items-center justify-between">
-                                <span className="font-bold text-amber-950 flex items-center gap-1">
-                                  <Gift className="w-3.5 h-3.5 text-amber-600" />
-                                  <span>5th Visit Reached! Small Gift (₹200-₹300)</span>
-                                </span>
-                                <label className="flex items-center gap-1 cursor-pointer font-bold text-amber-900 bg-white px-2 py-0.5 rounded border border-amber-300">
-                                  <input
-                                    type="checkbox"
-                                    checked={milestoneClaimed}
-                                    onChange={(e) => setMilestoneClaimed(e.target.checked)}
-                                    className="w-3.5 h-3.5 text-amber-600 rounded"
-                                  />
-                                  <span>Claim Gift Today</span>
-                                </label>
-                              </div>
-                            </div>
+                          <label
+                            className={`flex items-center gap-1 cursor-pointer select-none font-bold px-2 py-0.5 rounded border transition-colors ${
+                              friendReferralBonus
+                                ? 'bg-purple-600 text-white border-purple-600'
+                                : 'bg-purple-50 text-purple-800 hover:bg-purple-100 border-purple-200'
+                            }`}
+                            title="Customer brought a friend who spent ₹1000+ (+1 stamp)"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={friendReferralBonus}
+                              onChange={(e) => setFriendReferralBonus(e.target.checked)}
+                              className="sr-only"
+                            />
+                            <span>+1 Friend Referral</span>
+                          </label>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsStampOverrideActive(!isStampOverrideActive);
+                              if (!isStampOverrideActive) setStampsOverrideVal(effectiveEarned);
+                            }}
+                            className={`font-bold px-2 py-0.5 rounded border cursor-pointer transition-colors ${
+                              isStampOverrideActive
+                                ? 'bg-amber-500 text-slate-950 border-amber-600'
+                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                            }`}
+                          >
+                            {isStampOverrideActive ? 'Override Active' : 'Stamp Override'}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Salesperson Override Controls Drawer */}
+                      {isStampOverrideActive && (
+                        <div className="p-2 bg-amber-50 border border-amber-200 rounded-lg text-xs flex flex-wrap items-center justify-between gap-2 animate-in fade-in duration-150">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-bold text-amber-950 text-[11px]">Staff Stamp Override:</span>
+                            <button
+                              type="button"
+                              onClick={() => setStampsOverrideVal(Math.max(0, stampsOverrideVal - 1))}
+                              className="w-5 h-5 rounded bg-white border border-amber-300 font-bold flex items-center justify-center text-xs hover:bg-amber-100 cursor-pointer"
+                            >
+                              -
+                            </button>
+                            <span className="w-7 text-center font-mono font-black text-amber-950">{stampsOverrideVal}</span>
+                            <button
+                              type="button"
+                              onClick={() => setStampsOverrideVal(stampsOverrideVal + 1)}
+                              className="w-5 h-5 rounded bg-white border border-amber-300 font-bold flex items-center justify-center text-xs hover:bg-amber-100 cursor-pointer"
+                            >
+                              +
+                            </button>
+                            <span className="text-[10px] text-amber-800">stamps this bill</span>
+                          </div>
+                          <input
+                            type="text"
+                            value={stampOverrideReason}
+                            onChange={(e) => setStampOverrideReason(e.target.value)}
+                            placeholder="Reason (e.g. Physical card stamped, Manager permission)..."
+                            className="flex-1 min-w-[200px] text-[11px] px-2 py-1 bg-white border border-amber-200 rounded focus:outline-hidden"
+                          />
+                        </div>
+                      )}
+
+                      {/* Milestone Reward Alerts */}
+                      {reaches10 && (
+                        <div className="p-2 bg-emerald-50 border border-emerald-300 rounded-lg text-xs flex items-center justify-between">
+                          <span className="font-bold text-emerald-950 flex items-center gap-1">
+                            <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                            <span>10th Visit Complete! Free Gift (₹400)</span>
+                          </span>
+                          <label className="flex items-center gap-1 cursor-pointer font-bold text-emerald-900 bg-white px-2 py-0.5 rounded border border-emerald-300">
+                            <input
+                              type="checkbox"
+                              checked={milestoneClaimed}
+                              onChange={(e) => setMilestoneClaimed(e.target.checked)}
+                              className="w-3.5 h-3.5 text-emerald-600 rounded"
+                            />
+                            <span>Claim Gift Today</span>
+                          </label>
+                        </div>
+                      )}
+                      {!reaches10 && reaches5 && (
+                        <div className="p-2 bg-amber-50 border border-amber-300 rounded-lg text-xs flex items-center justify-between">
+                          <span className="font-bold text-amber-950 flex items-center gap-1">
+                            <Gift className="w-3.5 h-3.5 text-amber-600" />
+                            <span>5th Visit Reached! Small Gift (₹200)</span>
+                          </span>
+                          <label className="flex items-center gap-1 cursor-pointer font-bold text-amber-900 bg-white px-2 py-0.5 rounded border border-amber-300">
+                            <input
+                              type="checkbox"
+                              checked={milestoneClaimed}
+                              onChange={(e) => setMilestoneClaimed(e.target.checked)}
+                              className="w-3.5 h-3.5 text-amber-600 rounded"
+                            />
+                            <span>Claim Gift Today</span>
+                          </label>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                {customerCreditNotes.length > 0 && (
+                  <div className="pt-2 border-t border-indigo-200/60 flex flex-wrap items-center gap-2">
+                    <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1 shadow-2xs">
+                      <Wallet className="w-3.5 h-3.5 text-emerald-700" />
+                      <span>Store Credit Available:</span>
+                      <span className="font-mono font-extrabold text-emerald-950">
+                        ₹{totalCustomerCredit.toFixed(2)}
+                      </span>
+                    </span>
+
+                    {customerCreditNotes.map((cn) => {
+                      const isApplied = appliedCreditNote?.code === cn.code;
+                      return (
+                        <div key={cn.id} className="flex items-center gap-1">
+                          {isApplied ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-white border border-emerald-300 px-2 py-0.5 rounded shadow-2xs">
+                              <Check className="w-3 h-3 text-emerald-700" />
+                              <span className="font-mono">{cn.code}</span>
+                              <span>Applied (-₹{cartSummary.creditNoteDiscountAmount.toFixed(2)})</span>
+                              <button
+                                type="button"
+                                onClick={removeCreditNote}
+                                className="text-rose-600 hover:text-rose-800 text-[10px] ml-1 font-bold underline cursor-pointer"
+                                title="Remove this credit note"
+                              >
+                                Remove
+                              </button>
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleApplyCreditNoteDirect(cn.code)}
+                              className="inline-flex items-center gap-1 text-[11px] font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-2.5 py-0.5 rounded shadow-2xs transition-colors cursor-pointer"
+                              title={`Redeem ${cn.code} (Remaining: ₹${cn.remainingAmount})`}
+                            >
+                              <span>Apply {cn.code} (₹{cn.remainingAmount})</span>
+                            </button>
                           )}
                         </div>
                       );
-                    })()}
+                    })}
 
-                    {customerCreditNotes.length > 0 && (
-                      <div className="mt-2.5 pt-2.5 border-t border-indigo-200/60 flex flex-wrap items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1 shadow-2xs">
-                          <Wallet className="w-3.5 h-3.5 text-emerald-700" />
-                          <span>Store Credit Available:</span>
-                          <span className="font-mono font-extrabold text-emerald-950">
-                            ₹{totalCustomerCredit.toFixed(2)}
-                          </span>
-                        </span>
-
-                        {customerCreditNotes.map((cn) => {
-                          const isApplied = appliedCreditNote?.code === cn.code;
-                          return (
-                            <div key={cn.id} className="flex items-center gap-1">
-                              {isApplied ? (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-white border border-emerald-300 px-2 py-0.5 rounded shadow-2xs">
-                                  <Check className="w-3 h-3 text-emerald-700" />
-                                  <span className="font-mono">{cn.code}</span>
-                                  <span>Applied (-₹{cartSummary.creditNoteDiscountAmount.toFixed(2)})</span>
-                                  <button
-                                    type="button"
-                                    onClick={removeCreditNote}
-                                    className="text-rose-600 hover:text-rose-800 text-[10px] ml-1 font-bold underline cursor-pointer"
-                                    title="Remove this credit note"
-                                  >
-                                    Remove
-                                  </button>
-                                </span>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => handleApplyCreditNoteDirect(cn.code)}
-                                  className="inline-flex items-center gap-1 text-[11px] font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-2.5 py-0.5 rounded shadow-2xs transition-colors cursor-pointer"
-                                  title={`Redeem ${cn.code} (Remaining: ₹${cn.remainingAmount})`}
-                                >
-                                  <span>Apply {cn.code} (₹{cn.remainingAmount})</span>
-                                </button>
-                              )}
-                            </div>
-                          );
-                        })}
-
-                        <button
-                          type="button"
-                          onClick={() => setIsCreditNoteModalOpen(true)}
-                          className="text-[11px] text-indigo-700 hover:text-indigo-900 font-semibold underline cursor-pointer ml-1"
-                        >
-                          View Details →
-                        </button>
-                      </div>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => setIsCreditNoteModalOpen(true)}
+                      className="text-[11px] text-indigo-700 hover:text-indigo-900 font-semibold underline cursor-pointer ml-1"
+                    >
+                      View Details →
+                    </button>
                   </div>
-                </div>
-
-                {/* Loyalty Points Redemption Controls */}
-                <div className="flex items-center gap-3">
-                  {selectedCustomer.loyaltyPoints >= loyaltyConfig.minimumPointsToRedeem ? (
-                    <div className="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-md border border-indigo-200 text-xs">
-                      <span className="text-slate-600 font-medium">Redeem Pts:</span>
-                      <input
-                        type="number"
-                        min="0"
-                        max={cartSummary.maxRedeemablePoints}
-                        value={redeemedPoints}
-                        onChange={(e) =>
-                          setRedeemedPoints(Math.max(0, parseInt(e.target.value) || 0))
-                        }
-                        className="w-16 px-1.5 py-0.5 text-right font-mono text-xs border border-slate-200 rounded font-bold"
-                      />
-                      <button
-                        onClick={() => setRedeemedPoints(cartSummary.maxRedeemablePoints)}
-                        className="px-2 py-0.5 text-[10px] font-bold bg-indigo-100 text-indigo-800 hover:bg-indigo-200 rounded cursor-pointer"
-                      >
-                        Max
-                      </button>
-                    </div>
-                  ) : (
-                    <span className="text-[11px] text-slate-400">
-                      (Min {loyaltyConfig.minimumPointsToRedeem} pts to redeem)
-                    </span>
-                  )}
-
-                  <button
-                    onClick={() => {
-                      setSelectedCustomerId(null);
-                      setRedeemedPoints(0);
-                    }}
-                    className="text-xs text-rose-600 hover:text-rose-800 font-medium px-2 py-1 rounded hover:bg-rose-50 transition-colors cursor-pointer"
-                  >
-                    Change Customer
-                  </button>
-                </div>
+                )}
               </div>
             ) : (
               <div className="flex flex-col sm:flex-row sm:items-center gap-2">
