@@ -31,7 +31,14 @@ import {
   Receipt,
   ShoppingBag,
   Trash2,
+  Lock,
+  KeyRound,
 } from 'lucide-react';
+import {
+  getOrCreateDeviceToken,
+  getStoredDeviceToken,
+  clearStoredDeviceToken,
+} from '../../utils/portalPinAuth';
 import {
   Customer,
   CustomerRequirement,
@@ -54,6 +61,7 @@ import {
   registerCustomerForPortal,
   savePushSubscription,
   submitCustomerRequirement,
+  verifyOrSetupCustomerPortalPin,
 } from '../../services/supabase';
 import { DEFAULT_STAMP_CARD_CONFIG } from '../../data/seedData';
 import { LoyaltyStampCard } from '../loyalty/LoyaltyStampCard';
@@ -123,6 +131,12 @@ export const CustomerPortalPage: React.FC = () => {
   const [signupName, setSignupName] = useState('');
   const [signupPhone, setSignupPhone] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
+  const [signupPin, setSignupPin] = useState('');
+  const [pinStep, setPinStep] = useState<'phone' | 'enter_pin' | 'set_pin'>('phone');
+  const [pendingPinCustomer, setPendingPinCustomer] = useState<Customer | null>(null);
+  const [pendingLoyaltyConfig, setPendingLoyaltyConfig] = useState<LoyaltyConfig | undefined>(undefined);
+  const [pinInput, setPinInput] = useState('');
+  const [pinConfirmInput, setPinConfirmInput] = useState('');
   const [signedInCustomer, setSignedInCustomer] = useState<Customer | null>(null);
   const [loyaltyConfig, setLoyaltyConfig] = useState<LoyaltyConfig | undefined>(undefined);
   const [isSigningIn, setIsSigningIn] = useState(false);
@@ -433,6 +447,28 @@ export const CustomerPortalPage: React.FC = () => {
     }
   };
 
+  const completeCustomerLogin = async (customer: Customer, lCfg?: LoyaltyConfig) => {
+    const targetUid = storeUserId || portalConfig.userId;
+    const cleanPhone = (customer.phone || '').replace(/\D/g, '').slice(-10);
+    setSignedInCustomer(customer);
+    if (lCfg) setLoyaltyConfig(lCfg);
+    setReqName(customer.name);
+    setReqPhone(cleanPhone);
+    setPinStep('phone');
+    setPendingPinCustomer(null);
+    setPinInput('');
+    setPinConfirmInput('');
+    try {
+      localStorage.setItem(PORTAL_CUSTOMER_PHONE_KEY, cleanPhone);
+    } catch {}
+    const [reqs, dash] = await Promise.all([
+      fetchCustomerRequirements(targetUid, cleanPhone),
+      fetchCustomerPortalDashboardData(customer, targetUid),
+    ]);
+    setCustomerRequirements(reqs);
+    setDashboardData(dash);
+  };
+
   const handleCustomerSignIn = async (phoneArg?: string, silent = false) => {
     const cleanPhone = (phoneArg ?? loginPhone).replace(/\D/g, '').slice(0, 10);
     if (cleanPhone.length !== 10) {
@@ -446,19 +482,22 @@ export const CustomerPortalPage: React.FC = () => {
     try {
       const { customer, loyaltyConfig: lCfg } = await lookupCustomerForPortal(cleanPhone, targetUid);
       if (customer) {
-        setSignedInCustomer(customer);
-        if (lCfg) setLoyaltyConfig(lCfg);
-        setReqName(customer.name);
-        setReqPhone(cleanPhone);
-        try {
-          localStorage.setItem(PORTAL_CUSTOMER_PHONE_KEY, cleanPhone);
-        } catch {}
-        const [reqs, dash] = await Promise.all([
-          fetchCustomerRequirements(targetUid, cleanPhone),
-          fetchCustomerPortalDashboardData(customer, targetUid),
-        ]);
-        setCustomerRequirements(reqs);
-        setDashboardData(dash);
+        const storedToken = getStoredDeviceToken(targetUid, cleanPhone) || '';
+        const pinCheck = await verifyOrSetupCustomerPortalPin({
+          customer,
+          storeUserId: targetUid,
+          mode: 'auto',
+          deviceToken: storedToken,
+        });
+        if (pinCheck.success) {
+          await completeCustomerLogin(customer, lCfg);
+        } else if (!silent) {
+          setPendingPinCustomer(customer);
+          setPendingLoyaltyConfig(lCfg);
+          setPinInput('');
+          setPinConfirmInput('');
+          setPinStep(pinCheck.needsPinSetup ? 'set_pin' : 'enter_pin');
+        }
       } else {
         if (!silent) {
           setSignInError(
@@ -469,6 +508,69 @@ export const CustomerPortalPage: React.FC = () => {
       }
     } catch {
       if (!silent) setSignInError('Unable to check your card right now. Please try again.');
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleVerifyPinSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingPinCustomer) return;
+    if (pinInput.length !== 4) {
+      setSignInError('Please enter your 4-digit PIN.');
+      return;
+    }
+    const targetUid = storeUserId || portalConfig.userId;
+    setIsSigningIn(true);
+    setSignInError(null);
+    try {
+      const deviceToken = getOrCreateDeviceToken(targetUid, pendingPinCustomer.phone);
+      const res = await verifyOrSetupCustomerPortalPin({
+        customer: pendingPinCustomer,
+        storeUserId: targetUid,
+        mode: 'verify_pin',
+        pin: pinInput,
+        deviceToken,
+      });
+      if (res.success && res.customer) {
+        await completeCustomerLogin(res.customer, pendingLoyaltyConfig);
+      } else {
+        if (res.customer) setPendingPinCustomer(res.customer);
+        setSignInError(res.error || 'Incorrect 4-digit PIN.');
+      }
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleSetPinSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingPinCustomer) return;
+    if (pinInput.length !== 4) {
+      setSignInError('Please enter a 4-digit PIN.');
+      return;
+    }
+    if (pinInput !== pinConfirmInput) {
+      setSignInError('PINs do not match. Please enter the same 4-digit PIN.');
+      return;
+    }
+    const targetUid = storeUserId || portalConfig.userId;
+    setIsSigningIn(true);
+    setSignInError(null);
+    try {
+      const deviceToken = getOrCreateDeviceToken(targetUid, pendingPinCustomer.phone);
+      const res = await verifyOrSetupCustomerPortalPin({
+        customer: pendingPinCustomer,
+        storeUserId: targetUid,
+        mode: 'set_pin',
+        pin: pinInput,
+        deviceToken,
+      });
+      if (res.success && res.customer) {
+        await completeCustomerLogin(res.customer, pendingLoyaltyConfig);
+      } else {
+        setSignInError(res.error || 'Could not save PIN. Please try again.');
+      }
     } finally {
       setIsSigningIn(false);
     }
@@ -486,27 +588,31 @@ export const CustomerPortalPage: React.FC = () => {
       setSignInError('Please enter a valid 10-digit mobile number.');
       return;
     }
+    if (signupPin.length !== 4) {
+      setSignInError('Please set a 4-digit PIN for your account.');
+      return;
+    }
     setIsSigningIn(true);
     setSignInError(null);
     try {
+      const deviceToken = getOrCreateDeviceToken(targetUid, cleanPhone);
       const res = await registerCustomerForPortal(
-        { name: signupName.trim(), phone: cleanPhone, email: signupEmail.trim() || undefined },
+        {
+          name: signupName.trim(),
+          phone: cleanPhone,
+          email: signupEmail.trim() || undefined,
+          pin: signupPin,
+          deviceToken,
+        },
         targetUid
       );
       if (res.success && res.customer) {
-        setSignedInCustomer(res.customer);
+        setSignupPin('');
+        await completeCustomerLogin(res.customer);
+      } else if (res.existingCustomer) {
+        setAuthMode('signin');
         setLoginPhone(cleanPhone);
-        setReqName(res.customer.name);
-        setReqPhone(cleanPhone);
-        try {
-          localStorage.setItem(PORTAL_CUSTOMER_PHONE_KEY, cleanPhone);
-        } catch {}
-        const [reqs, dash] = await Promise.all([
-          fetchCustomerRequirements(targetUid, cleanPhone),
-          fetchCustomerPortalDashboardData(res.customer, targetUid),
-        ]);
-        setCustomerRequirements(reqs);
-        setDashboardData(dash);
+        setSignInError(res.error || 'Mobile already registered. Please enter your 4-digit PIN.');
       } else {
         setSignInError(res.error || 'Unable to sign up right now.');
       }
@@ -516,9 +622,17 @@ export const CustomerPortalPage: React.FC = () => {
   };
 
   const handleSignOut = () => {
+    const targetUid = storeUserId || portalConfig.userId;
+    if (signedInCustomer?.phone) {
+      clearStoredDeviceToken(targetUid, signedInCustomer.phone);
+    }
     setSignedInCustomer(null);
     setCustomerRequirements([]);
     setLoginPhone('');
+    setPinStep('phone');
+    setPendingPinCustomer(null);
+    setPinInput('');
+    setPinConfirmInput('');
     try {
       localStorage.removeItem(PORTAL_CUSTOMER_PHONE_KEY);
     } catch {}
@@ -1023,6 +1137,125 @@ export const CustomerPortalPage: React.FC = () => {
               </div>
 
               {authMode === 'signin' ? (
+                pinStep === 'enter_pin' && pendingPinCustomer ? (
+                  <form onSubmit={handleVerifyPinSubmit} className="space-y-3">
+                    <div className={`p-2.5 rounded-xl border text-xs flex items-center justify-between ${subSurface}`}>
+                      <div>
+                        <div className={`font-bold ${headingTxt}`}>{pendingPinCustomer.name}</div>
+                        <div className={`text-[11px] font-mono ${mutedTxt}`}>+91 {pendingPinCustomer.phone}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPinStep('phone');
+                          setPendingPinCustomer(null);
+                          setPinInput('');
+                          setSignInError(null);
+                        }}
+                        className="text-[11px] font-bold underline cursor-pointer"
+                        style={{ color: activeTheme.accentColor }}
+                      >
+                        Change No.
+                      </button>
+                    </div>
+                    <p className={`text-xs ${mutedTxt}`}>
+                      New device detected — enter your <strong className={headingTxt}>4-digit PIN</strong> to continue. (You won't be asked again on this device.)
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        maxLength={4}
+                        autoFocus
+                        value={pinInput}
+                        onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                        placeholder="4-Digit PIN"
+                        className={`flex-1 min-w-0 px-3 py-2.5 text-center text-base tracking-[0.5em] font-mono ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
+                      />
+                      <button
+                        type="submit"
+                        disabled={isSigningIn || pinInput.length !== 4}
+                        className={`px-4 py-2.5 disabled:opacity-50 text-white text-xs font-bold ${btnRadius} flex items-center gap-1.5 cursor-pointer shrink-0 shadow-sm`}
+                        style={{ backgroundColor: activeTheme.accentColor }}
+                      >
+                        {isSigningIn ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
+                        <span>Verify</span>
+                      </button>
+                    </div>
+                    {portalConfig.whatsappPhone && (
+                      <a
+                        href={`https://wa.me/91${portalConfig.whatsappPhone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(
+                          `Hi ${portalConfig.brandName}, I forgot my Customer App 4-digit PIN for +91 ${pendingPinCustomer.phone}. Please reset it.`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold hover:underline"
+                        style={{ color: activeTheme.accentColor }}
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        <span>Forgot PIN? Request reset on WhatsApp</span>
+                      </a>
+                    )}
+                  </form>
+                ) : pinStep === 'set_pin' && pendingPinCustomer ? (
+                  <form onSubmit={handleSetPinSubmit} className="space-y-2.5 text-xs">
+                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${subSurface}`}>
+                      <div>
+                        <div className={`font-bold ${headingTxt}`}>Welcome, {pendingPinCustomer.name}!</div>
+                        <div className={`text-[11px] font-mono ${mutedTxt}`}>+91 {pendingPinCustomer.phone}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPinStep('phone');
+                          setPendingPinCustomer(null);
+                          setPinInput('');
+                          setPinConfirmInput('');
+                          setSignInError(null);
+                        }}
+                        className="text-[11px] font-bold underline cursor-pointer"
+                        style={{ color: activeTheme.accentColor }}
+                      >
+                        Change No.
+                      </button>
+                    </div>
+                    <p className={mutedTxt}>
+                      Create a <strong className={headingTxt}>4-digit PIN</strong> to protect your bills & Khata when signing in from other devices:
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        maxLength={4}
+                        autoFocus
+                        required
+                        value={pinInput}
+                        onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                        placeholder="Set 4-Digit PIN"
+                        className={`w-full px-3 py-2.5 text-center font-mono tracking-[0.35em] ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
+                      />
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        maxLength={4}
+                        required
+                        value={pinConfirmInput}
+                        onChange={(e) => setPinConfirmInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                        placeholder="Confirm PIN"
+                        className={`w-full px-3 py-2.5 text-center font-mono tracking-[0.35em] ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={isSigningIn}
+                      className={`w-full py-2.5 disabled:opacity-60 text-white text-xs font-bold ${btnRadius} flex items-center justify-center gap-1.5 cursor-pointer shadow-sm`}
+                      style={{ backgroundColor: activeTheme.accentColor }}
+                    >
+                      {isSigningIn ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
+                      <span>Save PIN & Open My Card</span>
+                    </button>
+                  </form>
+                ) : (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -1059,6 +1292,7 @@ export const CustomerPortalPage: React.FC = () => {
                     </button>
                   </div>
                 </form>
+                )
               ) : (
                 <form onSubmit={handleCustomerSignUp} className="space-y-2.5 text-xs">
                   <p className={mutedTxt}>
@@ -1081,6 +1315,16 @@ export const CustomerPortalPage: React.FC = () => {
                     value={signupPhone}
                     onChange={(e) => setSignupPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                     placeholder="10-Digit Mobile Number *"
+                    className={`w-full px-3.5 py-2.5 font-mono ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
+                  />
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    maxLength={4}
+                    required
+                    value={signupPin}
+                    onChange={(e) => setSignupPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    placeholder="Set 4-Digit Security PIN *"
                     className={`w-full px-3.5 py-2.5 font-mono ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
                   />
                   <input

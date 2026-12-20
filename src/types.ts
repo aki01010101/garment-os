@@ -306,6 +306,14 @@ export interface FamilyMember {
   linkedCustomerId?: string;
 }
 
+export interface CustomerPortalAuth {
+  pinHash?: string;
+  trustedDeviceTokens?: string[];
+  failedAttempts?: number;
+  lockedUntil?: string;
+  pinUpdatedAt?: string;
+}
+
 export interface CustomerProfile {
   birthday?: string; // YYYY-MM-DD
   anniversary?: string; // YYYY-MM-DD
@@ -328,6 +336,7 @@ export interface CustomerProfile {
   alternatePhone?: string;
   gstin?: string;
   specialInstructions?: string;
+  portalAuth?: CustomerPortalAuth;
   familyMembers?: FamilyMember[];
   measurementProfiles?: GarmentMeasurementProfile[];
   loyaltyStamps?: number;

@@ -33,6 +33,8 @@ import {
   TrendingUp,
   CheckCircle2,
   Share2,
+  KeyRound,
+  MessageCircle,
   Tag,
   AlertCircle,
   Clock,
@@ -59,6 +61,7 @@ import { RFMCampaignsManager } from './RFMCampaignsManager';
 import { CelebrationsManager } from './CelebrationsManager';
 import { WhatsAppLookbookModal } from './WhatsAppLookbookModal';
 import { CustomerRequirementsInbox } from './CustomerRequirementsInbox';
+import { resetCustomerPortalPinByAdmin, getCloudUser } from '../../services/supabase';
 
 export const CustomerCRM: React.FC = () => {
   const {
@@ -93,6 +96,49 @@ export const CustomerCRM: React.FC = () => {
   const [profileModalMemberToEdit, setProfileModalMemberToEdit] = useState<FamilyMember | null>(null);
 
   // Customer Measurement Modal
+  const [pinResetCustomer, setPinResetCustomer] = useState<Customer | null>(null);
+  const [tempPinInput, setTempPinInput] = useState('');
+  const [isResettingPin, setIsResettingPin] = useState(false);
+  const [pinResetDoneMsg, setPinResetDoneMsg] = useState<string | null>(null);
+
+  const handleOpenPinReset = (cust: Customer) => {
+    const random4 = String(Math.floor(1000 + Math.random() * 9000));
+    setPinResetCustomer(cust);
+    setTempPinInput(random4);
+    setPinResetDoneMsg(null);
+  };
+
+  const handleApplyPinReset = async (mode: 'temp' | 'clear', sendWa = false) => {
+    if (!pinResetCustomer) return;
+    const pinToSet = mode === 'temp' ? tempPinInput.replace(/\D/g, '').slice(0, 4) : undefined;
+    if (mode === 'temp' && (!pinToSet || pinToSet.length !== 4)) return;
+
+    setIsResettingPin(true);
+    try {
+      const cloudUser = await getCloudUser();
+      const { success, updatedCustomer } = await resetCustomerPortalPinByAdmin(
+        pinResetCustomer,
+        cloudUser?.id,
+        pinToSet
+      );
+      updateCustomer(updatedCustomer);
+      if (sendWa && pinToSet) {
+        const cleanPhone = pinResetCustomer.phone.replace(/\D/g, '').slice(-10);
+        const brand = companies[0]?.name || 'our store';
+        const msg = `Hi ${pinResetCustomer.name}, your ${brand} Customer App 4-digit PIN has been reset. Your temporary PIN is: *${pinToSet}*. Please use it to sign in on your new device.`;
+        window.open(`https://wa.me/91${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      }
+      setPinResetDoneMsg(
+        success
+          ? mode === 'temp'
+            ? `Temporary PIN ${pinToSet} saved & synced!`
+            : 'PIN cleared! Customer can set a new 4-digit PIN on next login.'
+          : 'Updated locally (cloud sync pending).'
+      );
+    } finally {
+      setIsResettingPin(false);
+    }
+  };
   const [isMeasurementModalOpen, setIsMeasurementModalOpen] = useState(false);
 
   // WhatsApp Digital Lookbook Modal
@@ -871,6 +917,15 @@ export const CustomerCRM: React.FC = () => {
                   >
                     <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                     <span>Points</span>
+                  </button>
+
+                  <button
+                    onClick={() => handleOpenPinReset(selectedCustomer)}
+                    className="px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 rounded-lg flex items-center gap-1.5 border border-amber-200 transition-colors cursor-pointer"
+                    title="Reset Customer App 4-digit login PIN"
+                  >
+                    <KeyRound className="w-3.5 h-3.5 text-amber-600" />
+                    <span>App PIN</span>
                   </button>
                 </div>
               </div>
@@ -2309,6 +2364,85 @@ export const CustomerCRM: React.FC = () => {
         }}
         targetCustomer={lookbookTargetCustomer}
       />
+
+      {/* Customer App 4-Digit PIN Reset Modal */}
+      {pinResetCustomer && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <KeyRound className="w-4 h-4 text-amber-600" />
+                <h3 className="text-sm font-extrabold text-slate-900">Customer App 4-Digit PIN</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPinResetCustomer(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="text-xs text-slate-600 space-y-1">
+              <div>
+                Customer: <strong className="text-slate-900">{pinResetCustomer.name}</strong> (+91 {pinResetCustomer.phone})
+              </div>
+              <div>
+                Status:{' '}
+                <span className="font-semibold text-slate-800">
+                  {pinResetCustomer.profile?.portalAuth?.pinHash ? 'PIN Active' : 'Not Set Yet'}
+                </span>
+              </div>
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                Temporary 4-Digit PIN
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={4}
+                value={tempPinInput}
+                onChange={(e) => setTempPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                className="w-full px-3 py-2 text-center font-mono text-lg font-extrabold tracking-[0.4em] border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            {pinResetDoneMsg && (
+              <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+                {pinResetDoneMsg}
+              </div>
+            )}
+            <div className="space-y-2">
+              <button
+                type="button"
+                disabled={isResettingPin || tempPinInput.length !== 4}
+                onClick={() => handleApplyPinReset('temp', true)}
+                className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Set Temp PIN & Send on WhatsApp</span>
+              </button>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={isResettingPin || tempPinInput.length !== 4}
+                  onClick={() => handleApplyPinReset('temp', false)}
+                  className="py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold rounded-xl cursor-pointer"
+                >
+                  Save PIN Only
+                </button>
+                <button
+                  type="button"
+                  disabled={isResettingPin}
+                  onClick={() => handleApplyPinReset('clear', false)}
+                  className="py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl cursor-pointer"
+                >
+                  Clear PIN
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -31,6 +31,7 @@ import {
   DEFAULT_CUSTOMER_DISPLAY_CONFIG,
 } from '../utils/customerDisplayConfig';
 import { DEFAULT_PORTAL_THEME } from '../utils/portalThemes';
+import { hashCustomerPin } from '../utils/portalPinAuth';
 
 export const SUPABASE_STORAGE_KEYS = {
   URL: 'garment_os_supabase_url',
@@ -2629,9 +2630,9 @@ export async function updateCustomerRequirementStatus(
 }
 
 export async function registerCustomerForPortal(
-  payload: { name: string; phone: string; email?: string; birthday?: string },
+  payload: { name: string; phone: string; email?: string; birthday?: string; pin?: string; deviceToken?: string },
   storeUserId?: string
-): Promise<{ success: boolean; customer?: Customer; error?: string }> {
+): Promise<{ success: boolean; customer?: Customer; existingCustomer?: boolean; error?: string }> {
   const supabase = getSupabase();
   if (!supabase) return { success: false, error: 'Cloud database not connected.' };
 
@@ -2647,8 +2648,18 @@ export async function registerCustomerForPortal(
     // Check if customer already exists for this store
     const { customer: existing } = await lookupCustomerForPortal(cleanPhone, uid);
     if (existing) {
-      return { success: true, customer: existing };
+      return {
+        success: false,
+        existingCustomer: true,
+        error: 'This mobile number is already registered. Please use Sign In to verify your 4-digit PIN.',
+      };
     }
+
+    const cleanPin = (payload.pin || '').replace(/\D/g, '');
+    if (cleanPin.length !== 4) {
+      return { success: false, error: 'Please set a 4-digit PIN for your account.' };
+    }
+    const pinHash = await hashCustomerPin(cleanPhone, cleanPin);
 
     const newCustomer: Customer = {
       id: `cust_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -2662,7 +2673,15 @@ export async function registerCustomerForPortal(
       loyaltyStamps: 0,
       stampCardCyclesCompleted: 0,
       lifetimeStamps: 0,
-      profile: payload.birthday ? { birthday: payload.birthday } : undefined,
+      profile: {
+        ...(payload.birthday ? { birthday: payload.birthday } : {}),
+        portalAuth: {
+          pinHash,
+          trustedDeviceTokens: payload.deviceToken ? [payload.deviceToken] : [],
+          failedAttempts: 0,
+          pinUpdatedAt: new Date().toISOString(),
+        },
+      },
     };
 
     const res = await safeUpsert('customers', mapCustomerToDb(newCustomer, uid), uid);
@@ -2673,6 +2692,154 @@ export async function registerCustomerForPortal(
   } catch (err: any) {
     return { success: false, error: err?.message || 'Registration failed.' };
   }
+}
+
+const MAX_PIN_ATTEMPTS = 5;
+const PIN_LOCK_MINUTES = 15;
+
+export async function verifyOrSetupCustomerPortalPin(payload: {
+  customer: Customer;
+  storeUserId?: string;
+  mode: 'auto' | 'verify_pin' | 'set_pin';
+  pin?: string;
+  deviceToken: string;
+}): Promise<{
+  success: boolean;
+  needsPinSetup?: boolean;
+  needsPinEntry?: boolean;
+  customer?: Customer;
+  error?: string;
+}> {
+  const { customer, storeUserId, mode, pin, deviceToken } = payload;
+  const auth = customer.profile?.portalAuth || {};
+  const trustedTokens = Array.isArray(auth.trustedDeviceTokens) ? auth.trustedDeviceTokens : [];
+
+  // 1. Auto-login check: same device has a matching trusted token
+  if (mode === 'auto') {
+    if (deviceToken && trustedTokens.includes(deviceToken)) {
+      return { success: true, customer };
+    }
+    if (!auth.pinHash) {
+      return { success: false, needsPinSetup: true };
+    }
+    return { success: false, needsPinEntry: true };
+  }
+
+  // 2. First-time PIN setup (for existing POS customers who have no PIN yet)
+  if (mode === 'set_pin') {
+    const cleanPin = (pin || '').replace(/\D/g, '');
+    if (cleanPin.length !== 4) {
+      return { success: false, error: 'Please enter a valid 4-digit numeric PIN.' };
+    }
+    const pinHash = await hashCustomerPin(customer.phone, cleanPin);
+    const nextTokens = Array.from(new Set([...trustedTokens, deviceToken])).slice(-5);
+    const updatedCustomer: Customer = {
+      ...customer,
+      profile: {
+        ...(customer.profile || {}),
+        portalAuth: {
+          pinHash,
+          trustedDeviceTokens: nextTokens,
+          failedAttempts: 0,
+          lockedUntil: undefined,
+          pinUpdatedAt: new Date().toISOString(),
+        },
+      },
+    };
+    await updateCustomerProfileFromPortal(updatedCustomer, storeUserId);
+    return { success: true, customer: updatedCustomer };
+  }
+
+  // 3. Verify 4-digit PIN (new/untrusted device)
+  if (auth.lockedUntil) {
+    const lockMs = new Date(auth.lockedUntil).getTime() - Date.now();
+    if (lockMs > 0) {
+      const minsLeft = Math.max(1, Math.ceil(lockMs / 60000));
+      return {
+        success: false,
+        error: `Too many wrong PIN attempts. Try again in ${minsLeft} min(s) or ask the store to reset your PIN on WhatsApp.`,
+      };
+    }
+  }
+
+  if (!auth.pinHash) {
+    return { success: false, needsPinSetup: true };
+  }
+
+  const cleanPin = (pin || '').replace(/\D/g, '');
+  if (cleanPin.length !== 4) {
+    return { success: false, error: 'Please enter your 4-digit PIN.' };
+  }
+
+  const enteredHash = await hashCustomerPin(customer.phone, cleanPin);
+  if (enteredHash !== auth.pinHash) {
+    const nextAttempts = (auth.failedAttempts || 0) + 1;
+    const isNowLocked = nextAttempts >= MAX_PIN_ATTEMPTS;
+    const updatedCustomer: Customer = {
+      ...customer,
+      profile: {
+        ...(customer.profile || {}),
+        portalAuth: {
+          ...auth,
+          failedAttempts: isNowLocked ? 0 : nextAttempts,
+          lockedUntil: isNowLocked
+            ? new Date(Date.now() + PIN_LOCK_MINUTES * 60000).toISOString()
+            : undefined,
+        },
+      },
+    };
+    await updateCustomerProfileFromPortal(updatedCustomer, storeUserId);
+    return {
+      success: false,
+      customer: updatedCustomer,
+      error: isNowLocked
+        ? `Locked for ${PIN_LOCK_MINUTES} minutes after ${MAX_PIN_ATTEMPTS} wrong attempts. Ask the store to reset your PIN on WhatsApp.`
+        : `Incorrect PIN. ${MAX_PIN_ATTEMPTS - nextAttempts} attempt(s) remaining.`,
+    };
+  }
+
+  // Success! Trust this device so future visits on this same device skip PIN
+  const nextTokens = Array.from(new Set([...trustedTokens, deviceToken])).slice(-5);
+  const updatedCustomer: Customer = {
+    ...customer,
+    profile: {
+      ...(customer.profile || {}),
+      portalAuth: {
+        ...auth,
+        trustedDeviceTokens: nextTokens,
+        failedAttempts: 0,
+        lockedUntil: undefined,
+      },
+    },
+  };
+  await updateCustomerProfileFromPortal(updatedCustomer, storeUserId);
+  return { success: true, customer: updatedCustomer };
+}
+
+export async function resetCustomerPortalPinByAdmin(
+  customer: Customer,
+  storeUserId?: string,
+  tempPin?: string
+): Promise<{ success: boolean; updatedCustomer: Customer }> {
+  const cleanTemp = tempPin ? tempPin.replace(/\D/g, '').slice(0, 4) : '';
+  const pinHash =
+    cleanTemp.length === 4 ? await hashCustomerPin(customer.phone, cleanTemp) : undefined;
+
+  const updatedCustomer: Customer = {
+    ...customer,
+    profile: {
+      ...(customer.profile || {}),
+      portalAuth: {
+        pinHash,
+        trustedDeviceTokens: [],
+        failedAttempts: 0,
+        lockedUntil: undefined,
+        pinUpdatedAt: new Date().toISOString(),
+      },
+    },
+  };
+  const ok = await updateCustomerProfileFromPortal(updatedCustomer, storeUserId);
+  return { success: ok, updatedCustomer };
 }
 
 export async function lookupCustomerForPortal(
