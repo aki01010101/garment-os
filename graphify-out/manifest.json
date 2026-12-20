@@ -12,8 +12,8 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1797750818.676269,
-    "seen": 1797750879.1196527,
+    "mtime": 1797750990.7061942,
+    "seen": 1797751133.4627461,
     "ast_hash": "c91dec7c72476970458d688ec9a1ebf0",
     "semantic_hash": ""
   },
@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "src/components/Sidebar.tsx": {
-    "mtime": 1794644866.794482,
-    "seen": 1794652056.4057076,
-    "ast_hash": "0cd77a2d128497798501d3ca8b926c48",
+    "mtime": 1797751107.9172628,
+    "seen": 1797751133.462947,
+    "ast_hash": "1e4208bb3c54404acdb0c6d7bd795bb1",
     "semantic_hash": ""
   },
   "src/components/alterations/AlterationNotifyModal.tsx": {
