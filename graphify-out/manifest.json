@@ -24,8 +24,8 @@
     "semantic_hash": ""
   },
   "src/components/Sidebar.tsx": {
-    "mtime": 1797751107.9172628,
-    "seen": 1797751133.462947,
+    "mtime": 1797751220.813732,
+    "seen": 1797751737.3045564,
     "ast_hash": "1e4208bb3c54404acdb0c6d7bd795bb1",
     "semantic_hash": ""
   },
@@ -528,9 +528,9 @@
     "semantic_hash": ""
   },
   "src/components/pos/CustomerDisplayManager.tsx": {
-    "mtime": 1797678338.7052238,
-    "seen": 1797678376.4045846,
-    "ast_hash": "14335e946e039093d58cb15198d2d5ce",
+    "mtime": 1797751682.7364943,
+    "seen": 1797751737.316533,
+    "ast_hash": "72e567bc22e4757ba80ffeabad24dff0",
     "semantic_hash": ""
   },
   "src/utils/customerDisplayConfig.ts": {
@@ -576,9 +576,9 @@
     "semantic_hash": ""
   },
   "src/components/settings/StorePortalSettings.tsx": {
-    "mtime": 1797679739.3582416,
-    "seen": 1797679797.5382178,
-    "ast_hash": "da87b870207be7dd7f2c69a33fd3eef8",
+    "mtime": 1797751705.1260538,
+    "seen": 1797751737.3190613,
+    "ast_hash": "1d8457b233ed962f595c0f689e09c3f6",
     "semantic_hash": ""
   },
   "public/icon-192.png": {

@@ -43,13 +43,14 @@ import {
 } from '../../services/supabase';
 
 export const StorePortalSettings: React.FC = () => {
-  const { activeCompany, cloudUser } = useApp();
+  const { activeCompany, cloudUser, storeGoogleReviewUrl } = useApp();
   const [config, setConfig] = useState<StorePortalConfig>(DEFAULT_STORE_PORTAL_CONFIG);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState('');
+  const [showProfileOverrides, setShowProfileOverrides] = useState(false);
 
   // Push Notification Composer State
   const [notifTitle, setNotifTitle] = useState('');
@@ -108,8 +109,19 @@ export const StorePortalSettings: React.FC = () => {
     e.preventDefault();
     setIsSaving(true);
     setSaveMessage(null);
+    const cleanWa = (config.whatsappPhone || config.callPhone || '').replace(/\D/g, '').slice(-10);
+    const enrichedSocialLinks = config.socialLinks.map((l) => {
+      if (l.platform === 'whatsapp' && !l.url && cleanWa.length === 10) {
+        return { ...l, url: `https://wa.me/91${cleanWa}` };
+      }
+      if (l.platform === 'google_review' && !l.url && storeGoogleReviewUrl) {
+        return { ...l, url: storeGoogleReviewUrl };
+      }
+      return l;
+    });
     const res = await saveStorePortalConfig({
       ...config,
+      socialLinks: enrichedSocialLinks,
       userId: cloudUser?.id || config.userId,
     });
     setIsSaving(false);
@@ -269,71 +281,110 @@ export const StorePortalSettings: React.FC = () => {
       <form onSubmit={handleSave} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-5 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
           <div>
-            <h4 className="text-sm font-extrabold text-slate-900">Store Profile (Auto-synced from Business Entities)</h4>
+            <h4 className="text-sm font-extrabold text-slate-900">Store Profile (Synced from Billing Entity)</h4>
             <p className="text-[11px] text-slate-500">
-              Automatically populated from <strong>{activeCompany?.name || 'your active entity'}</strong>. You can customize or re-sync anytime.
+              Showing <strong>{config.brandName || activeCompany?.name}</strong> · +91 {config.callPhone || '—'} ·{' '}
+              <span className="truncate">{config.address || 'Address from entity'}</span>
             </p>
           </div>
-          {activeCompany && (
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() =>
-                setConfig((prev) => ({
-                  ...prev,
-                  brandName: activeCompany.name || prev.brandName,
-                  tagline: activeCompany.tagline || prev.tagline,
-                  logoUrl: activeCompany.logoUrl || prev.logoUrl,
-                  callPhone: (activeCompany.phone || prev.callPhone).replace(/\D/g, '').slice(-10),
-                  whatsappPhone: (activeCompany.phone || prev.whatsappPhone || '').replace(/\D/g, '').slice(-10),
-                  address: [activeCompany.address, activeCompany.city].filter(Boolean).join(', ') || prev.address,
-                }))
-              }
-              className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg font-bold flex items-center gap-1.5 cursor-pointer"
+              onClick={() => setShowProfileOverrides((p) => !p)}
+              className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg font-bold cursor-pointer"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Sync from Active Entity</span>
+              {showProfileOverrides ? 'Hide Details' : 'Edit / Override Details'}
             </button>
-          )}
+            {activeCompany && (
+              <button
+                type="button"
+                onClick={() => {
+                  const syncedPhone = (activeCompany.phone || config.callPhone || '').replace(/\D/g, '').slice(-10);
+                  setConfig((prev) => ({
+                    ...prev,
+                    brandName: activeCompany.name || prev.brandName,
+                    tagline: activeCompany.tagline || prev.tagline,
+                    logoUrl: activeCompany.logoUrl || prev.logoUrl,
+                    callPhone: syncedPhone,
+                    whatsappPhone: syncedPhone || prev.whatsappPhone,
+                    address: [activeCompany.address, activeCompany.city].filter(Boolean).join(', ') || prev.address,
+                    socialLinks: prev.socialLinks.map((l) => {
+                      if (l.platform === 'whatsapp' && syncedPhone.length === 10) {
+                        return { ...l, url: `https://wa.me/91${syncedPhone}` };
+                      }
+                      if (l.platform === 'google_review' && storeGoogleReviewUrl) {
+                        return { ...l, url: storeGoogleReviewUrl };
+                      }
+                      return l;
+                    }),
+                  }));
+                }}
+                className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Sync Latest</span>
+              </button>
+            )}
+          </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block font-bold text-slate-700 mb-1">Brand Name (Top Header) *</label>
-            <input
-              type="text"
-              required
-              value={config.brandName}
-              onChange={(e) => setConfig({ ...config, brandName: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
-          <div>
-            <label className="block font-bold text-slate-700 mb-1">Tagline / Subtitle</label>
-            <input
-              type="text"
-              value={config.tagline}
-              onChange={(e) => setConfig({ ...config, tagline: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
-          <div>
-            <label className="block font-bold text-slate-700 mb-1">
-              <span className="inline-flex items-center gap-1">
-                <Phone className="w-3.5 h-3.5 text-indigo-600" />
-                Direct Call Phone Number (10 Digits) *
-              </span>
-            </label>
-            <input
-              type="tel"
-              inputMode="numeric"
-              maxLength={10}
-              required
-              value={config.callPhone}
-              onChange={(e) =>
-                setConfig({ ...config, callPhone: e.target.value.replace(/\D/g, '').slice(0, 10) })
-              }
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
+          {showProfileOverrides && (
+            <>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Brand Name (Top Header) *</label>
+                <input
+                  type="text"
+                  required
+                  value={config.brandName}
+                  onChange={(e) => setConfig({ ...config, brandName: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Tagline / Subtitle</label>
+                <input
+                  type="text"
+                  value={config.tagline}
+                  onChange={(e) => setConfig({ ...config, tagline: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">
+                  <span className="inline-flex items-center gap-1">
+                    <Phone className="w-3.5 h-3.5 text-indigo-600" />
+                    Direct Call Phone Number (10 Digits) *
+                  </span>
+                </label>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  required
+                  value={config.callPhone}
+                  onChange={(e) =>
+                    setConfig({ ...config, callPhone: e.target.value.replace(/\D/g, '').slice(0, 10) })
+                  }
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block font-bold text-slate-700 mb-1">
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 text-rose-600" />
+                    Store Address (Shown at Bottom of Page) *
+                  </span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={config.address}
+                  onChange={(e) => setConfig({ ...config, address: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </>
+          )}
           <div>
             <label className="block font-bold text-slate-700 mb-1">WhatsApp Number (10 Digits)</label>
             <input
@@ -345,21 +396,6 @@ export const StorePortalSettings: React.FC = () => {
                 setConfig({ ...config, whatsappPhone: e.target.value.replace(/\D/g, '').slice(0, 10) })
               }
               className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
-          <div className="md:col-span-2">
-            <label className="block font-bold text-slate-700 mb-1">
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-rose-600" />
-                Store Address (Shown at Bottom of Page) *
-              </span>
-            </label>
-            <input
-              type="text"
-              required
-              value={config.address}
-              onChange={(e) => setConfig({ ...config, address: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <div>
@@ -792,7 +828,13 @@ export const StorePortalSettings: React.FC = () => {
                   type="url"
                   value={link.url}
                   onChange={(e) => updateSocialLink(link.id, { url: e.target.value })}
-                  placeholder="https://..."
+                  placeholder={
+                    link.platform === 'whatsapp'
+                      ? 'Auto-filled from WhatsApp Number above'
+                      : link.platform === 'google_review'
+                      ? 'Auto-filled from Terminal Google Review URL'
+                      : 'https://...'
+                  }
                   className="md:col-span-5 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg font-mono"
                 />
                 <div className="md:col-span-1 flex justify-end">

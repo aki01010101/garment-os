@@ -121,6 +121,19 @@ export const CustomerDisplayManager: React.FC = () => {
   const [simulatorMode, setSimulatorMode] = useState<'idle' | 'cart' | 'payment' | 'completed'>('idle');
   const [simActiveSlide, setSimActiveSlide] = useState(0);
   const [simUpiQrDataUrl, setSimUpiQrDataUrl] = useState<string>('');
+  const [showBrandOverrides, setShowBrandOverrides] = useState<boolean>(() =>
+    Boolean(config.brandNameOverride || config.brandTaglineOverride)
+  );
+  const [showUpiOverrides, setShowUpiOverrides] = useState<boolean>(() =>
+    Boolean(config.upiIdOverride || config.upiMerchantNameOverride)
+  );
+  const [showReviewOverride, setShowReviewOverride] = useState<boolean>(() =>
+    Boolean(
+      config.googleReviewUrl &&
+        config.googleReviewUrl !== DEFAULT_CUSTOMER_DISPLAY_CONFIG.googleReviewUrl &&
+        config.googleReviewUrl !== storeGoogleReviewUrl
+    )
+  );
 
   // Handle configuration updates
   const updateConfig = <K extends keyof CustomerDisplayCustomConfig>(
@@ -555,69 +568,87 @@ export const CustomerDisplayManager: React.FC = () => {
                 </div>
               </div>
 
-              {/* Brand Header Customization */}
+              {/* Brand Header Customization (Inherited from Billing Entity) */}
               <div className="pt-4 border-t border-slate-100 space-y-3">
-                <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider text-slate-400">
-                  Store Brand Identity Overrides
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <label className="block font-semibold text-slate-700 mb-1">
-                      Custom Store Name:
-                    </label>
-                    <input
-                      type="text"
-                      value={config.brandNameOverride}
-                      onChange={(e) => updateConfig('brandNameOverride', e.target.value)}
-                      placeholder={activeCompany.name || 'e.g. Couture Boutique'}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white transition-colors"
-                    />
-                    <span className="text-[10px] text-slate-400 mt-1 block">
-                      Leave blank to use "{activeCompany.name}"
-                    </span>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Store Brand Identity (Inherited from Billing Entity)
+                    </h4>
+                    <p className="text-[11px] text-slate-600 mt-0.5">
+                      Showing <strong>{config.brandNameOverride || activeCompany.name}</strong>
+                      {(config.brandTaglineOverride || activeCompany.tagline) && (
+                        <> · {config.brandTaglineOverride || activeCompany.tagline}</>
+                      )}
+                      {activeCompany.phone && <> · {config.storePhone || activeCompany.phone}</>}
+                    </p>
                   </div>
-
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">
-                      Store Tagline / Slogan:
-                    </label>
-                    <input
-                      type="text"
-                      value={config.brandTaglineOverride}
-                      onChange={(e) => updateConfig('brandTaglineOverride', e.target.value)}
-                      placeholder={activeCompany.tagline || 'e.g. Handcrafted Luxury Fashion'}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white transition-colors"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1 flex items-center gap-1">
-                      <Phone className="w-3 h-3 text-slate-400" />
-                      <span>Customer Care Phone:</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={config.storePhone}
-                      onChange={(e) => updateConfig('storePhone', e.target.value)}
-                      placeholder="+91 98765 43210"
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white transition-colors"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1 flex items-center gap-1">
-                      <Instagram className="w-3 h-3 text-slate-400" />
-                      <span>Instagram / Social Handle:</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={config.storeInstagram}
-                      onChange={(e) => updateConfig('storeInstagram', e.target.value)}
-                      placeholder="@couture_apparel"
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white transition-colors"
-                    />
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowBrandOverrides((p) => !p)}
+                    className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+                  >
+                    {showBrandOverrides ? 'Hide Overrides' : 'Customize / Override'}
+                  </button>
                 </div>
+
+                {showBrandOverrides && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">
+                        Override Store Name:
+                      </label>
+                      <input
+                        type="text"
+                        value={config.brandNameOverride}
+                        onChange={(e) => updateConfig('brandNameOverride', e.target.value)}
+                        placeholder={activeCompany.name || 'e.g. Couture Boutique'}
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">
+                        Override Tagline:
+                      </label>
+                      <input
+                        type="text"
+                        value={config.brandTaglineOverride}
+                        onChange={(e) => updateConfig('brandTaglineOverride', e.target.value)}
+                        placeholder={activeCompany.tagline || 'e.g. Handcrafted Luxury Fashion'}
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1 flex items-center gap-1">
+                        <Phone className="w-3 h-3 text-slate-400" />
+                        <span>Override Display Phone:</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={config.storePhone}
+                        onChange={(e) => updateConfig('storePhone', e.target.value)}
+                        placeholder={activeCompany.phone || '+91 98765 43210'}
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1 flex items-center gap-1">
+                        <Instagram className="w-3 h-3 text-slate-400" />
+                        <span>Instagram Handle:</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={config.storeInstagram}
+                        onChange={(e) => updateConfig('storeInstagram', e.target.value)}
+                        placeholder="@couture_apparel"
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -1077,36 +1108,56 @@ export const CustomerDisplayManager: React.FC = () => {
                 </label>
               </div>
 
-              {/* UPI ID Customization */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Store UPI VPA / ID:
-                  </label>
-                  <input
-                    type="text"
-                    value={config.upiIdOverride}
-                    onChange={(e) => updateConfig('upiIdOverride', e.target.value)}
-                    placeholder={storeUpiId || 'retailstore@upi'}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono"
-                  />
-                  <span className="text-[10px] text-slate-400 mt-1 block">
-                    Defaults to {storeUpiId || 'store UPI in settings'}
-                  </span>
+              {/* UPI ID Customization (Inherited from Terminal Settings) */}
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-bold text-slate-800">UPI Source:</span>{' '}
+                    <span className="font-mono text-indigo-700 font-semibold">
+                      {config.upiIdOverride || storeUpiId || 'Not set in Terminal Settings'}
+                    </span>
+                    <span className="text-slate-500 ml-1.5">
+                      ({config.upiMerchantNameOverride || storeUpiName || activeCompany.name})
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowUpiOverrides((p) => !p)}
+                    className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 cursor-pointer"
+                  >
+                    {showUpiOverrides ? 'Hide UPI Override' : 'Override UPI'}
+                  </button>
                 </div>
 
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Merchant Name on UPI App:
-                  </label>
-                  <input
-                    type="text"
-                    value={config.upiMerchantNameOverride}
-                    onChange={(e) => updateConfig('upiMerchantNameOverride', e.target.value)}
-                    placeholder={storeUpiName || activeCompany.name}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
-                  />
-                </div>
+                {showUpiOverrides && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">
+                        Override UPI VPA / ID:
+                      </label>
+                      <input
+                        type="text"
+                        value={config.upiIdOverride}
+                        onChange={(e) => updateConfig('upiIdOverride', e.target.value)}
+                        placeholder={storeUpiId || 'retailstore@upi'}
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-mono"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">
+                        Override Merchant Name:
+                      </label>
+                      <input
+                        type="text"
+                        value={config.upiMerchantNameOverride}
+                        onChange={(e) => updateConfig('upiMerchantNameOverride', e.target.value)}
+                        placeholder={storeUpiName || activeCompany.name}
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Customer Greeting & Privacy */}
@@ -1192,17 +1243,31 @@ export const CustomerDisplayManager: React.FC = () => {
               </div>
 
               <div className="space-y-3 text-xs">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Google Review URL:
-                  </label>
-                  <input
-                    type="url"
-                    value={config.googleReviewUrl}
-                    onChange={(e) => updateConfig('googleReviewUrl', e.target.value)}
-                    placeholder="https://g.page/r/your-store/review"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-[11px]"
-                  />
+                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="font-bold text-slate-800">Google Review Link:</span>{' '}
+                      <span className="font-mono text-[11px] text-indigo-700 truncate">
+                        {config.googleReviewUrl || storeGoogleReviewUrl || 'Set in Terminal Settings'}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowReviewOverride((p) => !p)}
+                      className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 cursor-pointer shrink-0"
+                    >
+                      {showReviewOverride ? 'Hide Override' : 'Override URL'}
+                    </button>
+                  </div>
+                  {showReviewOverride && (
+                    <input
+                      type="url"
+                      value={config.googleReviewUrl}
+                      onChange={(e) => updateConfig('googleReviewUrl', e.target.value)}
+                      placeholder={storeGoogleReviewUrl || 'https://g.page/r/your-store/review'}
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-mono text-[11px]"
+                    />
+                  )}
                 </div>
 
                 <div>
