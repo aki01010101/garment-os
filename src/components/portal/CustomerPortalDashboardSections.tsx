@@ -86,11 +86,19 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
 
   // Size & Family Profile Editor State
   const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [emailInput, setEmailInput] = useState(customer.email || '');
+  const [alternatePhone, setAlternatePhone] = useState(customer.profile?.alternatePhone || '');
   const [shirtSize, setShirtSize] = useState(customer.profile?.preferredShirtSize || '');
   const [trouserWaist, setTrouserWaist] = useState(customer.profile?.preferredTrouserWaist || '');
   const [preferredFit, setPreferredFit] = useState(customer.profile?.preferredFit || '');
   const [birthday, setBirthday] = useState(customer.profile?.birthday || '');
   const [anniversary, setAnniversary] = useState(customer.profile?.anniversary || '');
+  const [address, setAddress] = useState(customer.profile?.address || '');
+  const [city, setCity] = useState(customer.profile?.city || '');
+  const [pincode, setPincode] = useState(customer.profile?.pincode || '');
+  const [preferredStyles, setPreferredStyles] = useState<string[]>(customer.profile?.preferredStyles || []);
+  const [preferredColors, setPreferredColors] = useState<string[]>(customer.profile?.preferredColors || []);
+  const [specialInstructions, setSpecialInstructions] = useState(customer.profile?.specialInstructions || '');
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileSavedMsg, setProfileSavedMsg] = useState<string | null>(null);
 
@@ -98,8 +106,34 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
   const [showAddFamily, setShowAddFamily] = useState(false);
   const [famName, setFamName] = useState('');
   const [famRelation, setFamRelation] = useState('Spouse');
+  const [famPhone, setFamPhone] = useState('');
+  const [famBirthday, setFamBirthday] = useState('');
   const [famShirt, setFamShirt] = useState('');
   const [famWaist, setFamWaist] = useState('');
+
+  const STYLE_OPTIONS = [
+    'Ethnic Kurtis',
+    'Formal Shirts',
+    'Denim Jeans',
+    'Sarees & Suits',
+    'Casual Tees',
+    'Kids Wear',
+    'Winter Wear',
+    'Party / Wedding',
+  ];
+  const COLOR_OPTIONS = [
+    'Black',
+    'White',
+    'Navy Blue',
+    'Pastels',
+    'Red / Maroon',
+    'Olive / Earthy',
+    'Yellow / Mustard',
+    'Pink',
+  ];
+  const toggleChip = (list: string[], setList: React.Dispatch<React.SetStateAction<string[]>>, val: string) => {
+    setList((prev) => (prev.includes(val) ? prev.filter((x) => x !== val) : [...prev, val]));
+  };
 
   const khataDue = customer.outstandingCredit || 0;
   const upiPayLink =
@@ -117,13 +151,21 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
     setProfileSavedMsg(null);
     const updated: Customer = {
       ...customer,
+      email: emailInput.trim() || undefined,
       profile: {
         ...(customer.profile || {}),
+        alternatePhone: alternatePhone.replace(/\D/g, '').slice(0, 10) || undefined,
         preferredShirtSize: shirtSize.trim() || undefined,
         preferredTrouserWaist: trouserWaist.trim() || undefined,
         preferredFit: preferredFit.trim() || undefined,
         birthday: birthday || undefined,
         anniversary: anniversary || undefined,
+        address: address.trim() || undefined,
+        city: city.trim() || undefined,
+        pincode: pincode.replace(/\D/g, '').slice(0, 6) || undefined,
+        preferredStyles: preferredStyles.length > 0 ? preferredStyles : undefined,
+        preferredColors: preferredColors.length > 0 ? preferredColors : undefined,
+        specialInstructions: specialInstructions.trim() || undefined,
       },
     };
     const ok = await updateCustomerProfileFromPortal(updated, storeUserId);
@@ -131,7 +173,7 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
     if (ok) {
       onCustomerUpdated(updated);
       setIsEditingProfile(false);
-      setProfileSavedMsg('Your sizes & dates have been saved!');
+      setProfileSavedMsg('Your profile, celebrations & preferences have been saved!');
       setTimeout(() => setProfileSavedMsg(null), 3000);
     }
   };
@@ -144,6 +186,8 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
       id: `fam_${Date.now()}`,
       name: famName.trim(),
       relation: famRelation,
+      phone: famPhone.replace(/\D/g, '').slice(0, 10) || undefined,
+      birthday: famBirthday || undefined,
       preferredShirtSize: famShirt.trim() || undefined,
       preferredTrouserWaist: famWaist.trim() || undefined,
     };
@@ -159,6 +203,8 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
     if (ok) {
       onCustomerUpdated(updated);
       setFamName('');
+      setFamPhone('');
+      setFamBirthday('');
       setFamShirt('');
       setFamWaist('');
       setShowAddFamily(false);
@@ -384,7 +430,7 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Ruler className="w-4 h-4 text-pink-500" />
-            <h2 className={`text-sm font-extrabold ${headingTxt}`}>My Sizes & Family Profile</h2>
+            <h2 className={`text-sm font-extrabold ${headingTxt}`}>My Profile, Sizes & Celebrations</h2>
           </div>
           <button
             type="button"
@@ -393,38 +439,46 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
             style={{ color: accentColor }}
           >
             <Edit2 className="w-3 h-3" />
-            <span>{isEditingProfile ? 'Cancel' : 'Edit Sizes'}</span>
+            <span>{isEditingProfile ? 'Cancel' : 'Edit Profile'}</span>
           </button>
         </div>
 
         {isEditingProfile ? (
-          <form onSubmit={handleSaveSizes} className="space-y-2.5 text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input
-                type="text"
-                value={shirtSize}
-                onChange={(e) => setShirtSize(e.target.value)}
-                placeholder="Shirt / Top (e.g. M, 40)"
-                className={`px-2.5 py-2 ${inputSurface} border rounded-xl`}
-              />
-              <input
-                type="text"
-                value={trouserWaist}
-                onChange={(e) => setTrouserWaist(e.target.value)}
-                placeholder="Waist / Bottom (e.g. 32)"
-                className={`px-2.5 py-2 ${inputSurface} border rounded-xl`}
-              />
-              <input
-                type="text"
-                value={preferredFit}
-                onChange={(e) => setPreferredFit(e.target.value)}
-                placeholder="Fit (Slim / Regular)"
-                className={`px-2.5 py-2 ${inputSurface} border rounded-xl`}
-              />
+          <form onSubmit={handleSaveSizes} className="space-y-3 text-xs">
+            <p className={`text-[11px] ${mutedTxt}`}>
+              All fields below are optional — add what you like to receive birthday/anniversary discounts & tailored new arrival picks!
+            </p>
+
+            {/* Contact */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label className={`block text-[10px] ${mutedTxt} mb-1`}>Email (Optional)</label>
+                <input
+                  type="email"
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
+                  placeholder="you@example.com"
+                  className={`w-full px-2.5 py-2 ${inputSurface} border rounded-xl`}
+                />
+              </div>
+              <div>
+                <label className={`block text-[10px] ${mutedTxt} mb-1`}>Alternate / Family Phone (Optional)</label>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  value={alternatePhone}
+                  onChange={(e) => setAlternatePhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  placeholder="10-digit number"
+                  className={`w-full px-2.5 py-2 font-mono ${inputSurface} border rounded-xl`}
+                />
+              </div>
             </div>
+
+            {/* Celebration Dates */}
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className={`block text-[10px] ${mutedTxt} mb-1`}>Birthday</label>
+                <label className={`block text-[10px] ${mutedTxt} mb-1`}>Birthday (Optional)</label>
                 <input
                   type="date"
                   value={birthday}
@@ -433,7 +487,7 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
                 />
               </div>
               <div>
-                <label className={`block text-[10px] ${mutedTxt} mb-1`}>Anniversary</label>
+                <label className={`block text-[10px] ${mutedTxt} mb-1`}>Anniversary (Optional)</label>
                 <input
                   type="date"
                   value={anniversary}
@@ -442,36 +496,214 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
                 />
               </div>
             </div>
+
+            {/* Sizes & Fit */}
+            <div>
+              <label className={`block text-[10px] ${mutedTxt} mb-1`}>Sizes & Fit (Optional)</label>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input
+                  type="text"
+                  value={shirtSize}
+                  onChange={(e) => setShirtSize(e.target.value)}
+                  placeholder="Shirt / Top (e.g. M, 40)"
+                  className={`px-2.5 py-2 ${inputSurface} border rounded-xl`}
+                />
+                <input
+                  type="text"
+                  value={trouserWaist}
+                  onChange={(e) => setTrouserWaist(e.target.value)}
+                  placeholder="Waist / Bottom (e.g. 32)"
+                  className={`px-2.5 py-2 ${inputSurface} border rounded-xl`}
+                />
+                <input
+                  type="text"
+                  value={preferredFit}
+                  onChange={(e) => setPreferredFit(e.target.value)}
+                  placeholder="Fit (Slim / Regular)"
+                  className={`px-2.5 py-2 ${inputSurface} border rounded-xl`}
+                />
+              </div>
+            </div>
+
+            {/* Address / City / Pincode */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div className="sm:col-span-3">
+                <label className={`block text-[10px] ${mutedTxt} mb-1`}>Area / Street Address (Optional)</label>
+                <input
+                  type="text"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="House / Sector / Locality"
+                  className={`w-full px-2.5 py-2 ${inputSurface} border rounded-xl`}
+                />
+              </div>
+              <input
+                type="text"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                placeholder="City"
+                className={`sm:col-span-2 px-2.5 py-2 ${inputSurface} border rounded-xl`}
+              />
+              <input
+                type="tel"
+                inputMode="numeric"
+                maxLength={6}
+                value={pincode}
+                onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                placeholder="Pincode"
+                className={`px-2.5 py-2 font-mono ${inputSurface} border rounded-xl`}
+              />
+            </div>
+
+            {/* Preferred Styles */}
+            <div>
+              <label className={`block text-[10px] ${mutedTxt} mb-1.5`}>Favorite Categories / Styles (Optional)</label>
+              <div className="flex flex-wrap gap-1.5">
+                {STYLE_OPTIONS.map((style) => {
+                  const active = preferredStyles.includes(style);
+                  return (
+                    <button
+                      key={style}
+                      type="button"
+                      onClick={() => toggleChip(preferredStyles, setPreferredStyles, style)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer transition-colors ${
+                        active
+                          ? 'text-white border-transparent'
+                          : `${subSurface} ${mutedTxt}`
+                      }`}
+                      style={active ? { backgroundColor: accentColor } : undefined}
+                    >
+                      {style}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Favorite Colors */}
+            <div>
+              <label className={`block text-[10px] ${mutedTxt} mb-1.5`}>Favorite Colors (Optional)</label>
+              <div className="flex flex-wrap gap-1.5">
+                {COLOR_OPTIONS.map((color) => {
+                  const active = preferredColors.includes(color);
+                  return (
+                    <button
+                      key={color}
+                      type="button"
+                      onClick={() => toggleChip(preferredColors, setPreferredColors, color)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer transition-colors ${
+                        active
+                          ? 'text-white border-transparent'
+                          : `${subSurface} ${mutedTxt}`
+                      }`}
+                      style={active ? { backgroundColor: accentColor } : undefined}
+                    >
+                      {color}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Shopping Notes */}
+            <div>
+              <label className={`block text-[10px] ${mutedTxt} mb-1`}>Fabric / Shopping Preferences (Optional)</label>
+              <input
+                type="text"
+                value={specialInstructions}
+                onChange={(e) => setSpecialInstructions(e.target.value)}
+                placeholder="e.g. Pure cotton only, prefer pastel shades, gift wrap..."
+                className={`w-full px-2.5 py-2 ${inputSurface} border rounded-xl`}
+              />
+            </div>
+
             <button
               type="submit"
               disabled={isSavingProfile}
-              className="w-full py-2 text-white font-bold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-95 transition-opacity"
+              className="w-full py-2.5 text-white font-bold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-95 transition-opacity"
               style={{ backgroundColor: accentColor }}
             >
               {isSavingProfile ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
-              <span>Save My Sizes & Dates</span>
+              <span>Save Profile & Preferences</span>
             </button>
           </form>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
-            <div className={`p-2.5 rounded-xl ${subSurface} border`}>
-              <div className={mutedTxt}>Shirt / Top</div>
-              <div className={`font-bold mt-0.5 ${headingTxt}`}>
-                {customer.profile?.preferredShirtSize || 'Not set'}
+          <div className="space-y-2.5">
+            {(!customer.profile?.birthday || !customer.profile?.anniversary) && (
+              <button
+                type="button"
+                onClick={() => setIsEditingProfile(true)}
+                className={`w-full text-left p-2.5 rounded-xl border text-[11px] flex items-center justify-between gap-2 cursor-pointer ${subSurface}`}
+              >
+                <span className={mutedTxt}>
+                  Add your <strong className={headingTxt}>Birthday & Anniversary</strong> for special surprise discounts & wishes!
+                </span>
+                <span className="font-bold shrink-0" style={{ color: accentColor }}>Add →</span>
+              </button>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+              <div className={`p-2.5 rounded-xl ${subSurface} border`}>
+                <div className={mutedTxt}>Shirt / Top</div>
+                <div className={`font-bold mt-0.5 ${headingTxt}`}>
+                  {customer.profile?.preferredShirtSize || 'Not set'}
+                </div>
+              </div>
+              <div className={`p-2.5 rounded-xl ${subSurface} border`}>
+                <div className={mutedTxt}>Waist / Bottom</div>
+                <div className={`font-bold mt-0.5 ${headingTxt}`}>
+                  {customer.profile?.preferredTrouserWaist || 'Not set'}
+                </div>
+              </div>
+              <div className={`p-2.5 rounded-xl ${subSurface} border`}>
+                <div className={mutedTxt}>Preferred Fit</div>
+                <div className={`font-bold mt-0.5 ${headingTxt}`}>
+                  {customer.profile?.preferredFit || 'Not set'}
+                </div>
               </div>
             </div>
-            <div className={`p-2.5 rounded-xl ${subSurface} border`}>
-              <div className={mutedTxt}>Waist / Bottom</div>
-              <div className={`font-bold mt-0.5 ${headingTxt}`}>
-                {customer.profile?.preferredTrouserWaist || 'Not set'}
+
+            {(customer.profile?.birthday || customer.profile?.anniversary || customer.email || customer.profile?.city) && (
+              <div className="grid grid-cols-2 gap-2 text-[11px]">
+                {customer.profile?.birthday && (
+                  <div className={`p-2 rounded-xl ${subSurface} border`}>
+                    <div className={mutedTxt}>Birthday</div>
+                    <div className={`font-bold mt-0.5 ${headingTxt}`}>{customer.profile.birthday}</div>
+                  </div>
+                )}
+                {customer.profile?.anniversary && (
+                  <div className={`p-2 rounded-xl ${subSurface} border`}>
+                    <div className={mutedTxt}>Anniversary</div>
+                    <div className={`font-bold mt-0.5 ${headingTxt}`}>{customer.profile.anniversary}</div>
+                  </div>
+                )}
+                {customer.email && (
+                  <div className={`p-2 rounded-xl ${subSurface} border`}>
+                    <div className={mutedTxt}>Email</div>
+                    <div className={`font-bold mt-0.5 truncate ${headingTxt}`}>{customer.email}</div>
+                  </div>
+                )}
+                {customer.profile?.city && (
+                  <div className={`p-2 rounded-xl ${subSurface} border`}>
+                    <div className={mutedTxt}>City</div>
+                    <div className={`font-bold mt-0.5 ${headingTxt}`}>{customer.profile.city}</div>
+                  </div>
+                )}
               </div>
-            </div>
-            <div className={`p-2.5 rounded-xl ${subSurface} border`}>
-              <div className={mutedTxt}>Preferred Fit</div>
-              <div className={`font-bold mt-0.5 ${headingTxt}`}>
-                {customer.profile?.preferredFit || 'Not set'}
+            )}
+
+            {((customer.profile?.preferredStyles?.length || 0) > 0 || (customer.profile?.preferredColors?.length || 0) > 0) && (
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {[...(customer.profile?.preferredStyles || []), ...(customer.profile?.preferredColors || [])].map((tag) => (
+                  <span
+                    key={tag}
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${subSurface} ${headingTxt}`}
+                  >
+                    {tag}
+                  </span>
+                ))}
               </div>
-            </div>
+            )}
           </div>
         )}
 
@@ -525,14 +757,30 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
                 type="text"
                 value={famShirt}
                 onChange={(e) => setFamShirt(e.target.value)}
-                placeholder="Top Size"
+                placeholder="Top Size (Optional)"
                 className={`px-2.5 py-1.5 ${inputSurface} border rounded-lg`}
               />
               <input
                 type="text"
                 value={famWaist}
                 onChange={(e) => setFamWaist(e.target.value)}
-                placeholder="Bottom Size"
+                placeholder="Bottom Size (Optional)"
+                className={`px-2.5 py-1.5 ${inputSurface} border rounded-lg`}
+              />
+              <input
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                value={famPhone}
+                onChange={(e) => setFamPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                placeholder="Phone (Optional)"
+                className={`px-2.5 py-1.5 font-mono ${inputSurface} border rounded-lg`}
+              />
+              <input
+                type="date"
+                value={famBirthday}
+                onChange={(e) => setFamBirthday(e.target.value)}
+                title="Family Member Birthday (Optional)"
                 className={`px-2.5 py-1.5 ${inputSurface} border rounded-lg`}
               />
               <button
@@ -558,6 +806,9 @@ export const PortalSignedInSections: React.FC<PortalSignedInSectionsProps> = ({
                     <span className="font-mono font-bold ml-1.5" style={{ color: accentColor }}>
                       {[fm.preferredShirtSize, fm.preferredTrouserWaist].filter(Boolean).join(' / ')}
                     </span>
+                  )}
+                  {fm.birthday && (
+                    <span className={`${mutedTxt} ml-1.5`}>· 🎂 {fm.birthday}</span>
                   )}
                 </div>
               ))}

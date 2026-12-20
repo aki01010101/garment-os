@@ -147,6 +147,8 @@ export const CustomerPortalPage: React.FC = () => {
   const [signupName, setSignupName] = useState('');
   const [signupPhone, setSignupPhone] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
+  const [signupBirthday, setSignupBirthday] = useState('');
+  const [signupAnniversary, setSignupAnniversary] = useState('');
   const [signupPin, setSignupPin] = useState('');
   const [pinStep, setPinStep] = useState<'phone' | 'enter_pin' | 'set_pin'>('phone');
   const [pendingPinCustomer, setPendingPinCustomer] = useState<Customer | null>(null);
@@ -643,6 +645,8 @@ export const CustomerPortalPage: React.FC = () => {
           name: signupName.trim(),
           phone: cleanPhone,
           email: signupEmail.trim() || undefined,
+          birthday: signupBirthday || undefined,
+          anniversary: signupAnniversary || undefined,
           pin: signupPin,
           deviceToken,
         },
@@ -1373,9 +1377,29 @@ export const CustomerPortalPage: React.FC = () => {
                     type="email"
                     value={signupEmail}
                     onChange={(e) => setSignupEmail(e.target.value)}
-                    placeholder="Email (optional)"
+                    placeholder="Email (optional — for digital bills & offers)"
                     className={`w-full px-3.5 py-2.5 ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
                   />
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className={`block text-[10px] ${mutedTxt} mb-1`}>Birthday (Optional)</label>
+                      <input
+                        type="date"
+                        value={signupBirthday}
+                        onChange={(e) => setSignupBirthday(e.target.value)}
+                        className={`w-full px-2.5 py-2 ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
+                      />
+                    </div>
+                    <div>
+                      <label className={`block text-[10px] ${mutedTxt} mb-1`}>Anniversary (Optional)</label>
+                      <input
+                        type="date"
+                        value={signupAnniversary}
+                        onChange={(e) => setSignupAnniversary(e.target.value)}
+                        className={`w-full px-2.5 py-2 ${inputSurface} border rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500`}
+                      />
+                    </div>
+                  </div>
                   <button
                     type="submit"
                     disabled={isSigningIn}

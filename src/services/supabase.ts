@@ -2630,7 +2630,7 @@ export async function updateCustomerRequirementStatus(
 }
 
 export async function registerCustomerForPortal(
-  payload: { name: string; phone: string; email?: string; birthday?: string; pin?: string; deviceToken?: string },
+  payload: { name: string; phone: string; email?: string; birthday?: string; anniversary?: string; city?: string; pin?: string; deviceToken?: string },
   storeUserId?: string
 ): Promise<{ success: boolean; customer?: Customer; existingCustomer?: boolean; error?: string }> {
   const supabase = getSupabase();
@@ -2675,6 +2675,8 @@ export async function registerCustomerForPortal(
       lifetimeStamps: 0,
       profile: {
         ...(payload.birthday ? { birthday: payload.birthday } : {}),
+        ...(payload.anniversary ? { anniversary: payload.anniversary } : {}),
+        ...(payload.city?.trim() ? { city: payload.city.trim() } : {}),
         portalAuth: {
           pinHash,
           trustedDeviceTokens: payload.deviceToken ? [payload.deviceToken] : [],
