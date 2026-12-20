@@ -72,16 +72,16 @@ export const OfflineSyncIndicator: React.FC = () => {
 
   return (
     <div className="relative">
-      {/* Status Pill in Navbar */}
+      {/* Status Button in Navbar (matches Cloud Synced style) */}
       <button
         type="button"
         onClick={() => setIsDetailsOpen(!isDetailsOpen)}
-        className={`px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs border ${
+        className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs border ${
           !isOnline
-            ? 'bg-amber-100 text-amber-900 border-amber-300 animate-pulse'
+            ? 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100 animate-pulse'
             : outbox.length > 0
-            ? 'bg-sky-50 text-sky-800 border-sky-300'
-            : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+            ? 'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100'
+            : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
         }`}
         title={
           !isOnline
@@ -94,7 +94,7 @@ export const OfflineSyncIndicator: React.FC = () => {
         {!isOnline ? (
           <>
             <WifiOff className="w-3.5 h-3.5 text-amber-700" />
-            <span className="hidden sm:inline">Offline Mode</span>
+            <span className="hidden sm:inline font-bold">Offline Mode</span>
             {outbox.length > 0 && (
               <span className="bg-amber-200 text-amber-950 px-1.5 py-0.2 rounded-full text-[10px] font-mono">
                 {outbox.length}
@@ -104,17 +104,17 @@ export const OfflineSyncIndicator: React.FC = () => {
         ) : isSyncing ? (
           <>
             <RefreshCw className="w-3.5 h-3.5 text-sky-600 animate-spin" />
-            <span className="hidden sm:inline">Syncing...</span>
+            <span className="hidden sm:inline font-bold">Syncing...</span>
           </>
         ) : outbox.length > 0 ? (
           <>
             <RefreshCw className="w-3.5 h-3.5 text-sky-600" />
-            <span className="hidden sm:inline">Sync ({outbox.length})</span>
+            <span className="hidden sm:inline font-bold">Sync ({outbox.length})</span>
           </>
         ) : (
           <>
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="hidden md:inline">Online</span>
+            <span className="hidden md:inline font-bold">Online</span>
           </>
         )}
       </button>

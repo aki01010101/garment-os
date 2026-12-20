@@ -12,15 +12,15 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1797752841.733462,
-    "seen": 1797752870.9846,
+    "mtime": 1797752938.1412404,
+    "seen": 1797754325.652617,
     "ast_hash": "ecf278cb61f752d5109a23cc9fdc0a4f",
     "semantic_hash": ""
   },
   "src/components/Navbar.tsx": {
-    "mtime": 1797675332.562502,
-    "seen": 1797675401.7233956,
-    "ast_hash": "67fb8aaa43ed7856634dbc8eb6eb95e2",
+    "mtime": 1797754289.1258836,
+    "seen": 1797754325.6526198,
+    "ast_hash": "5d60787ae13a8235fb4a2e532ffc076f",
     "semantic_hash": ""
   },
   "src/components/Sidebar.tsx": {
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "src/components/common/OfflineSyncIndicator.tsx": {
-    "mtime": 1794394304.203641,
-    "seen": 1794401017.725194,
-    "ast_hash": "eec751a2318fe2cf249bb449dcb7e09f",
+    "mtime": 1797754274.9584057,
+    "seen": 1797754325.653822,
+    "ast_hash": "810a898bf14616594a4e2e7fc1e81230",
     "semantic_hash": ""
   },
   "src/components/crm/CelebrationsManager.tsx": {

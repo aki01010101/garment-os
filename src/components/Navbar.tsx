@@ -9,7 +9,6 @@ import {
   updateCustomerRequirementStatus,
 } from '../services/supabase';
 import {
-  RotateCcw,
   HelpCircle,
   Menu,
   ChevronDown,
@@ -46,7 +45,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     activeCompanyId,
     activeCompany,
     setActiveCompanyId,
-    resetToSampleData,
     currentUser,
     lockScreen,
     cloudUser,
@@ -86,16 +84,6 @@ export const Navbar: React.FC<NavbarProps> = ({
       if (channel && supabase) supabase.removeChannel(channel);
     };
   }, [cloudUser?.id]);
-
-  const handleReset = () => {
-    if (
-      confirm(
-        'Reset application state to sample clothing shop data? (Restores 2 companies, sample inventory, dual-ledger vendors, and CRM customers)'
-      )
-    ) {
-      resetToSampleData();
-    }
-  };
 
   const getRoleStyle = (role: string) => {
     switch (role) {
@@ -434,17 +422,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <HelpCircle className="w-4 h-4" />
           </button>
-
-          {/* Reset Seed Data (Admin Only) */}
-          {currentUser.role === 'admin' && (
-            <button
-              onClick={handleReset}
-              title="Reset to Sample Seed Data"
-              className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors hidden sm:flex cursor-pointer"
-            >
-              <RotateCcw className="w-4 h-4" />
-            </button>
-          )}
         </div>
       </div>
     </header>
