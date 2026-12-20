@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1797655361.852634,
-    "seen": 1797655486.5292945,
-    "ast_hash": "a3c22a3bd1ad59d414a09f92aeb18eaa",
+    "mtime": 1797750818.676269,
+    "seen": 1797750879.1196527,
+    "ast_hash": "c91dec7c72476970458d688ec9a1ebf0",
     "semantic_hash": ""
   },
   "src/components/Navbar.tsx": {
@@ -330,8 +330,8 @@
     "semantic_hash": ""
   },
   "src/services/supabase.ts": {
-    "mtime": 1797750339.1991792,
-    "seen": 1797750480.2031007,
+    "mtime": 1797750500.2319393,
+    "seen": 1797750879.1302123,
     "ast_hash": "1ea27a307b1573b70d97457c110185d3",
     "semantic_hash": ""
   },
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "src/components/portal/CustomerPortalPage.tsx": {
-    "mtime": 1797750410.261408,
-    "seen": 1797750480.2010581,
-    "ast_hash": "8c6a75baa44ca41e6fd89343d91f8c32",
+    "mtime": 1797750832.921067,
+    "seen": 1797750879.126234,
+    "ast_hash": "b636c885d4fb0c79177d9352db687669",
     "semantic_hash": ""
   },
   "src/components/settings/StorePortalSettings.tsx": {
@@ -612,9 +612,9 @@
     "semantic_hash": ""
   },
   "src/components/settings/LogoCropModal.tsx": {
-    "mtime": 1797679710.680585,
-    "seen": 1797679797.537813,
-    "ast_hash": "8133a58701d5dbcbf3f6100bc932594a",
+    "mtime": 1797750851.4008625,
+    "seen": 1797750879.1284103,
+    "ast_hash": "56f88af66bde13359d32efb002fcc79a",
     "semantic_hash": ""
   },
   "src/utils/portalPinAuth.ts": {

@@ -1,50 +1,43 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
-import { POSBilling } from './components/pos/POSBilling';
-import { SalesRegister } from './components/sales/SalesRegister';
-import { InventoryManager } from './components/inventory/InventoryManager';
-import { PriceTagGenerator } from './components/tags/PriceTagGenerator';
-import { VendorPurchaseManager } from './components/vendors/VendorPurchaseManager';
-import { ReturnsExchangeManager } from './components/returns/ReturnsExchangeManager';
-import { AlterationsManager } from './components/alterations/AlterationsManager';
-import { CustomerKhataManager } from './components/khata/CustomerKhataManager';
-import { DayRegisterManager } from './components/cash/DayRegisterManager';
-import { CustomerCRM } from './components/crm/CustomerCRM';
-import { ReportsDashboard } from './components/reports/ReportsDashboard';
 import { ThermalReceipt } from './components/pos/ThermalReceipt';
 import { PrinterGuideModal } from './components/printer/PrinterGuideModal';
 import { LoginLockScreen } from './components/auth/LoginLockScreen';
-import { SettingsManager } from './components/settings/SettingsManager';
 import { FirstTimeSetupModal } from './components/onboarding/FirstTimeSetupModal';
 import { CloudAuthModal } from './components/auth/CloudAuthModal';
-import { LandingPage } from './components/landing/LandingPage';
-import { CustomerDisplay } from './components/pos/CustomerDisplay';
-import { CustomerDisplayManager } from './components/pos/CustomerDisplayManager';
-import { CustomerPortalPage } from './components/portal/CustomerPortalPage';
-import { ShieldAlert } from 'lucide-react';
+import { ShieldAlert, Loader2 } from 'lucide-react';
+
+const POSBilling = lazy(() => import('./components/pos/POSBilling').then((m) => ({ default: m.POSBilling })));
+const SalesRegister = lazy(() => import('./components/sales/SalesRegister').then((m) => ({ default: m.SalesRegister })));
+const InventoryManager = lazy(() => import('./components/inventory/InventoryManager').then((m) => ({ default: m.InventoryManager })));
+const PriceTagGenerator = lazy(() => import('./components/tags/PriceTagGenerator').then((m) => ({ default: m.PriceTagGenerator })));
+const VendorPurchaseManager = lazy(() => import('./components/vendors/VendorPurchaseManager').then((m) => ({ default: m.VendorPurchaseManager })));
+const ReturnsExchangeManager = lazy(() => import('./components/returns/ReturnsExchangeManager').then((m) => ({ default: m.ReturnsExchangeManager })));
+const AlterationsManager = lazy(() => import('./components/alterations/AlterationsManager').then((m) => ({ default: m.AlterationsManager })));
+const CustomerKhataManager = lazy(() => import('./components/khata/CustomerKhataManager').then((m) => ({ default: m.CustomerKhataManager })));
+const DayRegisterManager = lazy(() => import('./components/cash/DayRegisterManager').then((m) => ({ default: m.DayRegisterManager })));
+const CustomerCRM = lazy(() => import('./components/crm/CustomerCRM').then((m) => ({ default: m.CustomerCRM })));
+const ReportsDashboard = lazy(() => import('./components/reports/ReportsDashboard').then((m) => ({ default: m.ReportsDashboard })));
+const SettingsManager = lazy(() => import('./components/settings/SettingsManager').then((m) => ({ default: m.SettingsManager })));
+const LandingPage = lazy(() => import('./components/landing/LandingPage').then((m) => ({ default: m.LandingPage })));
+const CustomerDisplay = lazy(() => import('./components/pos/CustomerDisplay').then((m) => ({ default: m.CustomerDisplay })));
+const CustomerDisplayManager = lazy(() => import('./components/pos/CustomerDisplayManager').then((m) => ({ default: m.CustomerDisplayManager })));
+const CustomerPortalPage = lazy(() => import('./components/portal/CustomerPortalPage').then((m) => ({ default: m.CustomerPortalPage })));
+
+const RouteFallback: React.FC<{ dark?: boolean }> = ({ dark = false }) => (
+  <div
+    className={`min-h-[60vh] flex flex-col items-center justify-center gap-2 text-xs font-semibold ${
+      dark ? 'min-h-screen bg-slate-950 text-slate-300' : 'text-slate-500'
+    }`}
+  >
+    <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
+    <span>Loading...</span>
+  </div>
+);
 
 const AppContent: React.FC = () => {
-  // Check if this window is the public Customer-Facing Store Portal / PWA (/store, /connect, or ?page=store)
-  const isCustomerPortalMode =
-    typeof window !== 'undefined' &&
-    (window.location.pathname === '/store' ||
-      window.location.pathname === '/connect' ||
-      window.location.search.includes('page=store'));
-
-  if (isCustomerPortalMode) {
-    return <CustomerPortalPage />;
-  }
-
-  // Check if this window was opened as a dedicated Customer-Facing Secondary Display
-  const isCustomerDisplayMode =
-    typeof window !== 'undefined' &&
-    (window.location.search.includes('display=customer') || window.name === 'GarmentPOS_CustomerDisplay');
-
-  if (isCustomerDisplayMode) {
-    return <CustomerDisplay />;
-  }
 
   const [currentTab, setCurrentTab] = useState<string>('pos');
   const [isPrinterGuideOpen, setIsPrinterGuideOpen] = useState(false);
@@ -142,31 +135,33 @@ const AppContent: React.FC = () => {
         {/* Main Workspace Viewport */}
         <main className={`flex-1 min-w-0 overflow-y-auto no-print ${currentTab === 'landing' ? 'p-0' : 'p-2 sm:p-4 md:p-6'}`}>
           <div className={currentTab === 'landing' ? 'w-full' : 'max-w-7xl mx-auto'}>
-            {currentTab === 'pos' && <POSBilling />}
-            {currentTab === 'sales-register' && hasPermission('sales-register') && <SalesRegister />}
-            {currentTab === 'inventory' && hasPermission('inventory') && (
-              <InventoryManager onNavigateToTags={() => setCurrentTab('tags')} />
-            )}
-            {currentTab === 'tags' && hasPermission('tags') && <PriceTagGenerator />}
-            {currentTab === 'vendors' && hasPermission('vendors') && <VendorPurchaseManager />}
-            {currentTab === 'returns' && hasPermission('returns') && <ReturnsExchangeManager />}
-            {currentTab === 'khata' && hasPermission('khata') && <CustomerKhataManager />}
-            {currentTab === 'alterations' && hasPermission('alterations') && <AlterationsManager />}
-            {currentTab === 'cash' && hasPermission('cash') && <DayRegisterManager />}
-            {currentTab === 'crm' && hasPermission('crm') && <CustomerCRM />}
-            {currentTab === 'reports' && hasPermission('reports') && <ReportsDashboard />}
-            {currentTab === 'customer-display' && hasPermission('customer-display') && (
-              <CustomerDisplayManager />
-            )}
-            {(currentTab === 'settings' || currentTab === 'companies') && hasPermission('settings') && (
-              <SettingsManager />
-            )}
-            {currentTab === 'landing' && (
-              <LandingPage
-                onNavigateToPOS={() => setCurrentTab('pos')}
-                onNavigateToTab={(t) => setCurrentTab(t)}
-              />
-            )}
+            <Suspense fallback={<RouteFallback />}>
+              {currentTab === 'pos' && <POSBilling />}
+              {currentTab === 'sales-register' && hasPermission('sales-register') && <SalesRegister />}
+              {currentTab === 'inventory' && hasPermission('inventory') && (
+                <InventoryManager onNavigateToTags={() => setCurrentTab('tags')} />
+              )}
+              {currentTab === 'tags' && hasPermission('tags') && <PriceTagGenerator />}
+              {currentTab === 'vendors' && hasPermission('vendors') && <VendorPurchaseManager />}
+              {currentTab === 'returns' && hasPermission('returns') && <ReturnsExchangeManager />}
+              {currentTab === 'khata' && hasPermission('khata') && <CustomerKhataManager />}
+              {currentTab === 'alterations' && hasPermission('alterations') && <AlterationsManager />}
+              {currentTab === 'cash' && hasPermission('cash') && <DayRegisterManager />}
+              {currentTab === 'crm' && hasPermission('crm') && <CustomerCRM />}
+              {currentTab === 'reports' && hasPermission('reports') && <ReportsDashboard />}
+              {currentTab === 'customer-display' && hasPermission('customer-display') && (
+                <CustomerDisplayManager />
+              )}
+              {(currentTab === 'settings' || currentTab === 'companies') && hasPermission('settings') && (
+                <SettingsManager />
+              )}
+              {currentTab === 'landing' && (
+                <LandingPage
+                  onNavigateToPOS={() => setCurrentTab('pos')}
+                  onNavigateToTab={(t) => setCurrentTab(t)}
+                />
+              )}
+            </Suspense>
           </div>
         </main>
       </div>
@@ -201,6 +196,32 @@ const AppContent: React.FC = () => {
 };
 
 export default function App() {
+  const isCustomerPortalMode =
+    typeof window !== 'undefined' &&
+    (window.location.pathname === '/store' ||
+      window.location.pathname === '/connect' ||
+      window.location.search.includes('page=store'));
+
+  if (isCustomerPortalMode) {
+    return (
+      <Suspense fallback={<RouteFallback dark />}>
+        <CustomerPortalPage />
+      </Suspense>
+    );
+  }
+
+  const isCustomerDisplayMode =
+    typeof window !== 'undefined' &&
+    (window.location.search.includes('display=customer') || window.name === 'GarmentPOS_CustomerDisplay');
+
+  if (isCustomerDisplayMode) {
+    return (
+      <Suspense fallback={<RouteFallback dark />}>
+        <CustomerDisplay />
+      </Suspense>
+    );
+  }
+
   return (
     <AppProvider>
       <AppContent />

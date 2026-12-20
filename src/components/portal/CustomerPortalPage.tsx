@@ -105,8 +105,24 @@ export const CustomerPortalPage: React.FC = () => {
     }
   }, []);
 
-  const [portalConfig, setPortalConfig] = useState<StorePortalConfig>(DEFAULT_STORE_PORTAL_CONFIG);
-  const [isLoadingConfig, setIsLoadingConfig] = useState(true);
+  const cacheSuffix = storeUserId || 'default';
+  const cfgCacheKey = `garment_os_portal_cfg_cache_${cacheSuffix}`;
+  const arrivalsCacheKey = `garment_os_portal_arrivals_cache_${cacheSuffix}`;
+
+  const [portalConfig, setPortalConfig] = useState<StorePortalConfig>(() => {
+    try {
+      const raw = localStorage.getItem(cfgCacheKey);
+      if (raw) return { ...DEFAULT_STORE_PORTAL_CONFIG, ...JSON.parse(raw) };
+    } catch {}
+    return DEFAULT_STORE_PORTAL_CONFIG;
+  });
+  const [isLoadingConfig, setIsLoadingConfig] = useState<boolean>(() => {
+    try {
+      return !localStorage.getItem(cfgCacheKey);
+    } catch {
+      return true;
+    }
+  });
   const [activeTab, setActiveTab] = useState<'home' | 'card' | 'bills' | 'alerts' | 'shop'>('home');
 
   // PWA Install Prompt
@@ -165,7 +181,14 @@ export const CustomerPortalPage: React.FC = () => {
     alterations: [],
     newArrivals: [],
   });
-  const [publicNewArrivals, setPublicNewArrivals] = useState<Product[]>([]);
+  const [publicNewArrivals, setPublicNewArrivals] = useState<Product[]>(() => {
+    try {
+      const raw = localStorage.getItem(arrivalsCacheKey);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
 
   // Push Notifications State
   const [notifPermission, setNotifPermission] = useState<NotificationPermission>(() =>
@@ -209,31 +232,50 @@ export const CustomerPortalPage: React.FC = () => {
     });
   };
 
-  // Load Store Portal Config
+  // Load Store Portal Config (stale-while-revalidate: cached UI renders immediately, Supabase refreshes in background)
   useEffect(() => {
     let mounted = true;
-    setIsLoadingConfig(true);
+    if (portalConfig.brandName) {
+      document.title = `${portalConfig.brandName} - Customer Club & Store`;
+    }
     fetchStorePortalConfig(storeUserId)
       .then((cfg) => {
         if (mounted) {
           setPortalConfig(cfg);
           document.title = `${cfg.brandName} - Customer Club & Store`;
+          try {
+            localStorage.setItem(cfgCacheKey, JSON.stringify(cfg));
+          } catch {}
         }
       })
       .finally(() => {
         if (mounted) setIsLoadingConfig(false);
       });
     fetchStoreNewArrivals(storeUserId).then((items) => {
-      if (mounted) setPublicNewArrivals(items);
+      if (mounted) {
+        setPublicNewArrivals(items);
+        try {
+          localStorage.setItem(arrivalsCacheKey, JSON.stringify(items));
+        } catch {}
+      }
     });
     return () => {
       mounted = false;
     };
   }, [storeUserId]);
 
-  // Auto sign-in if phone saved in localStorage once portalConfig resolves store userId
+  const autoLoginAttemptedRef = React.useRef(false);
+  // Auto sign-in if phone saved in localStorage once store userId is known (runs in parallel when ?store= is present)
   useEffect(() => {
-    if (loginPhone && loginPhone.length === 10 && !signedInCustomer && (storeUserId || portalConfig.userId)) {
+    const resolvedUid = storeUserId || portalConfig.userId;
+    if (
+      !autoLoginAttemptedRef.current &&
+      loginPhone &&
+      loginPhone.length === 10 &&
+      !signedInCustomer &&
+      resolvedUid
+    ) {
+      autoLoginAttemptedRef.current = true;
       handleCustomerSignIn(loginPhone, true);
     }
   }, [storeUserId, portalConfig.userId]);

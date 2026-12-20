@@ -84,8 +84,8 @@ export const LogoCropModal: React.FC<LogoCropModalProps> = ({
     const img = imgRef.current;
     if (!img || loadError) return;
 
-    const outputWidth = 800;
-    const outputHeight = Math.max(200, Math.round(outputWidth / cropRatio));
+    const outputWidth = 480;
+    const outputHeight = Math.max(120, Math.round(outputWidth / cropRatio));
     const canvas = document.createElement('canvas');
     canvas.width = outputWidth;
     canvas.height = outputHeight;
@@ -117,7 +117,10 @@ export const LogoCropModal: React.FC<LogoCropModalProps> = ({
     }
 
     try {
-      const dataUrl = canvas.toDataURL('image/png');
+      const webpUrl = canvas.toDataURL('image/webp', 0.88);
+      const dataUrl = webpUrl.startsWith('data:image/webp')
+        ? webpUrl
+        : canvas.toDataURL('image/png');
       onApply(dataUrl, shape);
     } catch {
       alert('Unable to crop this external URL due to browser CORS rules. Please upload the image file from your device to crop.');
