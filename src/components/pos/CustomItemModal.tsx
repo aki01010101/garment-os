@@ -3,15 +3,9 @@ import { ClothingCategory, ClothingSize } from '../../types';
 import {
   X,
   PlusCircle,
-  Tag,
-  Sparkles,
-  Scissors,
-  Gift,
   Check,
   Plus,
   Minus,
-  ChevronDown,
-  ChevronUp,
 } from 'lucide-react';
 
 export interface CustomItemPayload {
@@ -30,16 +24,129 @@ interface CustomItemModalProps {
   onAddCustomItem: (item: CustomItemPayload) => void;
 }
 
-const COMMON_PRESETS = [
-  { name: 'Alteration Charge', price: 150, icon: Scissors },
-  { name: 'Stitching Fee', price: 350, icon: Scissors },
-  { name: 'Custom Kurti', price: 799, icon: Sparkles },
-  { name: 'Matching Dupatta', price: 299, icon: Tag },
-  { name: 'Gift Box / Packing', price: 50, icon: Gift },
-  { name: 'Sample Scarf', price: 199, icon: Tag },
+type SectionKey = 'men' | 'women' | 'girls' | 'boys' | 'accessories' | 'others';
+
+interface ArticlePreset {
+  id: string;
+  label: string;
+  fullName: string;
+  sizeGroup?: 'standard' | 'waist' | 'kids' | 'free';
+  defaultPrice?: number;
+}
+
+interface SectionConfig {
+  key: SectionKey;
+  label: string;
+  category: ClothingCategory;
+  defaultSizeGroup: 'standard' | 'waist' | 'kids' | 'free';
+  articles: ArticlePreset[];
+}
+
+const SECTIONS: SectionConfig[] = [
+  {
+    key: 'men',
+    label: 'Men',
+    category: 'Men',
+    defaultSizeGroup: 'standard',
+    articles: [
+      { id: 'men_shirt', label: 'Shirt', fullName: 'Men Shirt' },
+      { id: 'men_tshirt', label: 'T-Shirt', fullName: 'Men T-Shirt' },
+      { id: 'men_jeans', label: 'Jeans', fullName: 'Men Jeans', sizeGroup: 'waist' },
+      { id: 'men_trouser', label: 'Trouser', fullName: 'Men Trouser', sizeGroup: 'waist' },
+      { id: 'men_kurta', label: 'Kurta', fullName: 'Men Kurta' },
+      { id: 'men_tracksuit', label: 'Tracksuit', fullName: 'Men Tracksuit' },
+      { id: 'men_jacket', label: 'Jacket / Sweater', fullName: 'Men Jacket / Sweater' },
+      { id: 'men_blazer', label: 'Blazer / Suit', fullName: 'Men Blazer / Suit' },
+      { id: 'men_innerwear', label: 'Innerwear', fullName: 'Men Innerwear' },
+    ],
+  },
+  {
+    key: 'women',
+    label: 'Women',
+    category: 'Women',
+    defaultSizeGroup: 'standard',
+    articles: [
+      { id: 'women_kurti', label: 'Kurti', fullName: 'Women Kurti' },
+      { id: 'women_suit', label: 'Suit Set', fullName: 'Women Suit Set' },
+      { id: 'women_saree', label: 'Saree', fullName: 'Women Saree', sizeGroup: 'free' },
+      { id: 'women_top', label: 'Top', fullName: 'Women Top' },
+      { id: 'women_jeans', label: 'Jeans / Jegging', fullName: 'Women Jeans / Jegging', sizeGroup: 'waist' },
+      { id: 'women_dress', label: 'Dress / Gown', fullName: 'Women Dress / Gown' },
+      { id: 'women_dupatta', label: 'Dupatta / Stole', fullName: 'Women Dupatta / Stole', sizeGroup: 'free' },
+      { id: 'women_leggings', label: 'Leggings / Palazzo', fullName: 'Women Leggings / Palazzo' },
+      { id: 'women_cardigan', label: 'Cardigan / Jacket', fullName: 'Women Cardigan / Jacket' },
+    ],
+  },
+  {
+    key: 'girls',
+    label: 'Girls',
+    category: 'Kids',
+    defaultSizeGroup: 'kids',
+    articles: [
+      { id: 'girls_frock', label: 'Frock / Dress', fullName: 'Girls Frock / Dress' },
+      { id: 'girls_kurti', label: 'Kurti / Ethnic', fullName: 'Girls Kurti / Ethnic' },
+      { id: 'girls_top_jeans', label: 'Top & Jeans', fullName: 'Girls Top & Jeans' },
+      { id: 'girls_tshirt', label: 'T-Shirt', fullName: 'Girls T-Shirt' },
+      { id: 'girls_leggings', label: 'Leggings', fullName: 'Girls Leggings' },
+      { id: 'girls_tracksuit', label: 'Tracksuit', fullName: 'Girls Tracksuit' },
+      { id: 'girls_party', label: 'Party Wear', fullName: 'Girls Party Wear' },
+    ],
+  },
+  {
+    key: 'boys',
+    label: 'Boys',
+    category: 'Kids',
+    defaultSizeGroup: 'kids',
+    articles: [
+      { id: 'boys_shirt', label: 'Shirt', fullName: 'Boys Shirt' },
+      { id: 'boys_tshirt', label: 'T-Shirt', fullName: 'Boys T-Shirt' },
+      { id: 'boys_jeans', label: 'Jeans', fullName: 'Boys Jeans' },
+      { id: 'boys_shorts', label: 'Shorts / Capri', fullName: 'Boys Shorts / Capri' },
+      { id: 'boys_kurta', label: 'Kurta Pyjama', fullName: 'Boys Kurta Pyjama' },
+      { id: 'boys_tracksuit', label: 'Tracksuit', fullName: 'Boys Tracksuit' },
+      { id: 'boys_jacket', label: 'Jacket / Hoodie', fullName: 'Boys Jacket / Hoodie' },
+    ],
+  },
+  {
+    key: 'accessories',
+    label: 'Accessories',
+    category: 'Accessories',
+    defaultSizeGroup: 'free',
+    articles: [
+      { id: 'acc_dupatta', label: 'Dupatta', fullName: 'Dupatta' },
+      { id: 'acc_belt', label: 'Belt', fullName: 'Belt' },
+      { id: 'acc_wallet', label: 'Wallet', fullName: 'Wallet' },
+      { id: 'acc_cap', label: 'Cap / Hat', fullName: 'Cap / Hat' },
+      { id: 'acc_socks', label: 'Socks', fullName: 'Socks' },
+      { id: 'acc_hanky', label: 'Handkerchief', fullName: 'Handkerchief' },
+      { id: 'acc_scarf', label: 'Scarf / Stole', fullName: 'Scarf / Stole' },
+      { id: 'acc_tie', label: 'Tie / Bow', fullName: 'Tie / Bow' },
+    ],
+  },
+  {
+    key: 'others',
+    label: 'Others (Stitching / Packing)',
+    category: 'Accessories',
+    defaultSizeGroup: 'free',
+    articles: [
+      { id: 'oth_alt', label: 'Alteration (₹150)', fullName: 'Alteration Charge', defaultPrice: 150 },
+      { id: 'oth_stitch', label: 'Stitching (₹350)', fullName: 'Stitching Fee', defaultPrice: 350 },
+      { id: 'oth_gift', label: 'Gift Packing (₹50)', fullName: 'Gift Box / Packing', defaultPrice: 50 },
+      { id: 'oth_bag', label: 'Carry Bag (₹20)', fullName: 'Carry Bag', defaultPrice: 20 },
+      { id: 'oth_custom', label: 'Custom Item', fullName: '' },
+    ],
+  },
 ];
 
-const PRICE_SHORTCUTS = [50, 100, 150, 200, 350, 500, 750, 1000];
+const SIZE_GROUPS: Record<'standard' | 'waist' | 'kids' | 'free', ClothingSize[]> = {
+  standard: ['Free Size', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'],
+  waist: ['28', '30', '32', '34', '36', '38', '40', '42', 'Free Size'],
+  kids: ['16', '18', '20', '22', '24', '26', '28', 'S', 'M', 'L', 'Free Size'],
+  free: ['Free Size'],
+};
+
+const GARMENT_PRICE_CHIPS = [299, 499, 599, 799, 999, 1299, 1499, 1999];
+const SERVICE_PRICE_CHIPS = [20, 50, 100, 150, 200, 350, 500, 750];
 
 export const CustomItemModal: React.FC<CustomItemModalProps> = ({
   isOpen,
@@ -47,34 +154,33 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
   initialName = '',
   onAddCustomItem,
 }) => {
+  const [selectedSection, setSelectedSection] = useState<SectionKey>('men');
+  const [selectedArticleId, setSelectedArticleId] = useState<string>('');
   const [name, setName] = useState(initialName);
   const [salePrice, setSalePrice] = useState<string>('');
   const [quantity, setQuantity] = useState<number>(1);
-  const [category, setCategory] = useState<ClothingCategory>('Accessories');
+  const [category, setCategory] = useState<ClothingCategory>('Men');
   const [size, setSize] = useState<ClothingSize>('Free Size');
   const [saveToCatalog, setSaveToCatalog] = useState(true);
-  const [showMoreOptions, setShowMoreOptions] = useState(true);
 
   const nameInputRef = useRef<HTMLInputElement>(null);
   const priceInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (isOpen) {
+      setSelectedSection(initialName.trim() ? 'others' : 'men');
+      setSelectedArticleId('');
       setName(initialName);
       setSalePrice('');
       setQuantity(1);
-      setCategory('Accessories');
+      setCategory(initialName.trim() ? 'Accessories' : 'Men');
       setSize('Free Size');
       setSaveToCatalog(true);
-      setShowMoreOptions(true);
 
-      // Focus management: if initialName is provided, focus price; otherwise focus name
       setTimeout(() => {
         if (initialName.trim()) {
           priceInputRef.current?.focus();
           priceInputRef.current?.select();
-        } else {
-          nameInputRef.current?.focus();
         }
       }, 50);
     }
@@ -82,8 +188,49 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
 
   if (!isOpen) return null;
 
+  const activeSection = SECTIONS.find((s) => s.key === selectedSection) || SECTIONS[0];
+  const activeArticle = activeSection.articles.find((a) => a.id === selectedArticleId);
+  const sizeGroupKey = activeArticle?.sizeGroup || activeSection.defaultSizeGroup;
+  const availableSizes = SIZE_GROUPS[sizeGroupKey];
+  const priceChips = selectedSection === 'others' ? SERVICE_PRICE_CHIPS : GARMENT_PRICE_CHIPS;
+
   const parsedPrice = parseFloat(salePrice) || 0;
   const isValid = name.trim().length > 0 && parsedPrice > 0;
+
+  const handleSelectSection = (sec: SectionConfig) => {
+    setSelectedSection(sec.key);
+    setSelectedArticleId('');
+    setCategory(sec.category);
+    const nextSizes = SIZE_GROUPS[sec.defaultSizeGroup];
+    if (!nextSizes.includes(size)) {
+      setSize(nextSizes[0]);
+    }
+  };
+
+  const handleSelectArticle = (article: ArticlePreset) => {
+    setSelectedArticleId(article.id);
+    setCategory(activeSection.category);
+    if (article.fullName) {
+      setName(article.fullName);
+    } else {
+      setName('');
+    }
+    if (article.defaultPrice) {
+      setSalePrice(String(article.defaultPrice));
+    }
+    const nextSizes = SIZE_GROUPS[article.sizeGroup || activeSection.defaultSizeGroup];
+    if (!nextSizes.includes(size)) {
+      setSize(nextSizes[0]);
+    }
+    setTimeout(() => {
+      if (article.fullName) {
+        priceInputRef.current?.focus();
+        priceInputRef.current?.select();
+      } else {
+        nameInputRef.current?.focus();
+      }
+    }, 30);
+  };
 
   const handleSubmit = (andAnother = false) => {
     if (!isValid) return;
@@ -98,10 +245,10 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
     });
 
     if (andAnother) {
+      setSelectedArticleId('');
       setName('');
       setSalePrice('');
       setQuantity(1);
-      setTimeout(() => nameInputRef.current?.focus(), 50);
     } else {
       onClose();
     }
@@ -125,15 +272,9 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
     }
   };
 
-  const applyPreset = (presetName: string, presetPrice: number) => {
-    setName(presetName);
-    setSalePrice(presetPrice.toString());
-    setTimeout(() => priceInputRef.current?.focus(), 50);
-  };
-
   return (
     <div
-      className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in"
+      className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -141,9 +282,9 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
         if (e.key === 'Escape') onClose();
       }}
     >
-      <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 animate-scale-in">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 animate-scale-in max-h-[92vh] flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-700 p-4 text-white flex items-center justify-between">
+        <div className="bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-700 px-4 py-3.5 text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-white/10 backdrop-blur-md">
               <PlusCircle className="w-5 h-5 text-indigo-100" />
@@ -151,12 +292,12 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-base leading-tight">Add Custom Item</h3>
-                <span className="text-[10px] font-mono bg-white/20 text-white font-bold px-1.5 py-0.2 rounded">
+                <span className="text-[10px] font-mono bg-white/20 text-white font-bold px-1.5 py-0.5 rounded">
                   F7
                 </span>
               </div>
-              <p className="text-xs text-indigo-100/90 mt-0.5">
-                Quick billing with just item name &amp; sale price
+              <p className="text-[11px] text-indigo-100/90 mt-0.5">
+                Tap Section → Article → Size → Enter Price &amp; Press Enter
               </p>
             </div>
           </div>
@@ -170,99 +311,136 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="p-5 space-y-4">
-          {/* Quick Presets Strip */}
+        <div className="p-4 sm:p-5 space-y-4 overflow-y-auto">
+          {/* STEP 1: Section */}
           <div>
             <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1.5">
-              Quick Suggestions:
+              1. Select Section
             </label>
-            <div className="flex flex-wrap gap-1.5">
-              {COMMON_PRESETS.map((preset) => {
-                const Icon = preset.icon;
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+              {SECTIONS.map((sec) => {
+                const active = selectedSection === sec.key;
                 return (
                   <button
-                    key={preset.name}
+                    key={sec.key}
                     type="button"
-                    onClick={() => applyPreset(preset.name, preset.price)}
-                    className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 border border-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                    onClick={() => handleSelectSection(sec)}
+                    className={`px-2.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer text-center ${
+                      active
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                        : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                    }`}
                   >
-                    <Icon className="w-3 h-3 text-slate-400" />
-                    <span>{preset.name}</span>
-                    <span className="text-[10px] text-slate-500 font-mono font-bold">
-                      ₹{preset.price}
-                    </span>
+                    {sec.key === 'others' ? 'Others' : sec.label}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Form Fields: Item Name & Price */}
-          <div className="space-y-3 pt-1">
-            {/* Item Name */}
-            <div>
-              <label className="text-xs font-bold text-slate-800 flex items-center justify-between mb-1">
-                <span>Item / Service Name <span className="text-rose-500">*</span></span>
-                <span className="text-[10px] text-slate-400 font-normal">Press Enter to jump to price</span>
-              </label>
-              <input
-                ref={nameInputRef}
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                onKeyDown={handleNameKeyDown}
-                placeholder="e.g. Alteration Charge, Custom Kurti, Matching Scarf..."
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500 font-medium text-slate-900 transition-all placeholder:text-slate-400"
-              />
+          {/* STEP 2: Article Presets for Selected Section */}
+          <div>
+            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1.5">
+              2. Select {activeSection.key === 'others' ? 'Service / Item' : `${activeSection.label} Article`}
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {activeSection.articles.map((article) => {
+                const active = selectedArticleId === article.id;
+                return (
+                  <button
+                    key={article.id}
+                    type="button"
+                    onClick={() => handleSelectArticle(article)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                      active
+                        ? 'bg-indigo-50 text-indigo-700 border-indigo-400 ring-1 ring-indigo-400 font-bold'
+                        : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    {article.label}
+                  </button>
+                );
+              })}
             </div>
+          </div>
 
-            {/* Sale Price & Quantity in 2 Columns */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {/* Sale Price (2 cols) */}
-              <div className="sm:col-span-2">
-                <label className="text-xs font-bold text-slate-800 flex items-center justify-between mb-1">
-                  <span>Sale Price (₹) <span className="text-rose-500">*</span></span>
-                  <span className="text-[10px] text-slate-400 font-normal">Net selling price</span>
+          {/* STEP 3: Size Buttons */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                3. Select Size
+              </label>
+              <span className="text-[11px] font-semibold text-indigo-600">
+                Category: {category}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {availableSizes.map((sz) => {
+                const active = size === sz;
+                return (
+                  <button
+                    key={sz}
+                    type="button"
+                    onClick={() => setSize(sz)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold border transition-all cursor-pointer ${
+                      active
+                        ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                        : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    {sz}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* STEP 4: Item Name, Price & Qty */}
+          <div className="pt-2 border-t border-slate-100 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
+              {/* Item Name */}
+              <div className="sm:col-span-5">
+                <label className="text-xs font-bold text-slate-800 block mb-1">
+                  Item Name <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  ref={nameInputRef}
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  onKeyDown={handleNameKeyDown}
+                  placeholder="e.g. Men Cotton Shirt..."
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-indigo-500 font-medium"
+                />
+              </div>
+
+              {/* Sale Price */}
+              <div className="sm:col-span-4">
+                <label className="text-xs font-bold text-slate-800 block mb-1">
+                  Sale Price (₹) <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-2.5 text-slate-500 font-bold text-sm">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">
                     ₹
                   </span>
                   <input
                     ref={priceInputRef}
                     type="number"
-                    min="0"
+                    min="1"
                     step="any"
                     value={salePrice}
                     onChange={(e) => setSalePrice(e.target.value)}
                     onKeyDown={handlePriceKeyDown}
-                    placeholder="0.00"
-                    className="w-full pl-8 pr-3.5 py-2.5 text-base font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-slate-900 transition-all placeholder:text-slate-400"
+                    placeholder="0"
+                    className="w-full pl-7 pr-3 py-2 text-base font-mono font-bold border border-slate-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
                   />
-                </div>
-
-                {/* Quick Price Buttons */}
-                <div className="flex flex-wrap gap-1 mt-1.5">
-                  {PRICE_SHORTCUTS.map((amt) => (
-                    <button
-                      key={amt}
-                      type="button"
-                      onClick={() => {
-                        setSalePrice(amt.toString());
-                        priceInputRef.current?.focus();
-                      }}
-                      className="px-2 py-0.5 text-[11px] font-mono font-bold rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
-                    >
-                      ₹{amt}
-                    </button>
-                  ))}
                 </div>
               </div>
 
-              {/* Quantity (1 col) */}
-              <div>
+              {/* Quantity */}
+              <div className="sm:col-span-3">
                 <label className="text-xs font-bold text-slate-800 block mb-1">
-                  Quantity
+                  Qty
                 </label>
                 <div className="flex items-center border border-slate-300 rounded-xl bg-slate-50 overflow-hidden h-[42px]">
                   <button
@@ -293,76 +471,45 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
               </div>
             </div>
 
-            {/* Collapsible More Options */}
-            <div className="border border-slate-200 rounded-xl overflow-hidden mt-2">
-              <button
-                type="button"
-                onClick={() => setShowMoreOptions(!showMoreOptions)}
-                className="w-full px-3 py-2 bg-slate-50 hover:bg-slate-100 text-left text-xs font-semibold text-slate-700 flex items-center justify-between transition-colors cursor-pointer"
-              >
-                <span>Optional Details (Size, Category, Catalog)</span>
-                {showMoreOptions ? (
-                  <ChevronUp className="w-4 h-4 text-slate-500" />
-                ) : (
-                  <ChevronDown className="w-4 h-4 text-slate-500" />
-                )}
-              </button>
-
-              {showMoreOptions && (
-                <div className="p-3 bg-white space-y-3 border-t border-slate-200 text-xs">
-                  <div className="grid grid-cols-2 gap-3">
-                    {/* Category */}
-                    <div>
-                      <label className="text-[11px] font-bold text-slate-600 block mb-1">
-                        Category
-                      </label>
-                      <select
-                        value={category}
-                        onChange={(e) => setCategory(e.target.value as ClothingCategory)}
-                        className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-indigo-500 font-medium"
-                      >
-                        <option value="Accessories">Accessories</option>
-                        <option value="Women">Women</option>
-                        <option value="Men">Men</option>
-                        <option value="Kids">Kids</option>
-                      </select>
-                    </div>
-
-                    {/* Size */}
-                    <div>
-                      <label className="text-[11px] font-bold text-slate-600 block mb-1">
-                        Size
-                      </label>
-                      <input
-                        type="text"
-                        value={size}
-                        onChange={(e) => setSize(e.target.value)}
-                        placeholder="Free Size, S, M, L..."
-                        className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-indigo-500 font-medium"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Save to Inventory Checkbox */}
-                  <label className="flex items-center gap-2 cursor-pointer pt-1">
-                    <input
-                      type="checkbox"
-                      checked={saveToCatalog}
-                      onChange={(e) => setSaveToCatalog(e.target.checked)}
-                      className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4"
-                    />
-                    <span className="text-slate-700 font-medium">
-                      Also save this item to Product Catalog for future barcodes / scans
-                    </span>
-                  </label>
-                </div>
-              )}
+            {/* Quick Price Chips */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[10px] font-bold text-slate-400 uppercase mr-1">Quick ₹:</span>
+              {priceChips.map((amt) => (
+                <button
+                  key={amt}
+                  type="button"
+                  onClick={() => {
+                    setSalePrice(amt.toString());
+                    priceInputRef.current?.focus();
+                  }}
+                  className={`px-2.5 py-1 text-[11px] font-mono font-bold rounded-lg border transition-colors cursor-pointer ${
+                    Number(salePrice) === amt
+                      ? 'bg-indigo-600 text-white border-indigo-600'
+                      : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
+                  }`}
+                >
+                  ₹{amt}
+                </button>
+              ))}
             </div>
+
+            {/* Save to Inventory Checkbox */}
+            <label className="flex items-center gap-2 cursor-pointer pt-1 text-xs">
+              <input
+                type="checkbox"
+                checked={saveToCatalog}
+                onChange={(e) => setSaveToCatalog(e.target.checked)}
+                className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4"
+              />
+              <span className="text-slate-700 font-medium">
+                Also save this item to Product Catalog for future barcodes / scans
+              </span>
+            </label>
           </div>
         </div>
 
         {/* Modal Footer Actions */}
-        <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+        <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
           <button
             type="button"
             onClick={onClose}
@@ -395,4 +542,3 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
     </div>
   );
 };
-
