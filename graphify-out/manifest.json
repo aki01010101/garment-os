@@ -108,8 +108,8 @@
     "semantic_hash": ""
   },
   "src/components/companies/CompanySettings.tsx": {
-    "mtime": 1798022563.2341166,
-    "seen": 1798022603.1806996,
+    "mtime": 1798022903.7866628,
+    "seen": 1798023549.57229,
     "ast_hash": "ae255678906cc1c4775eca2539975f2e",
     "semantic_hash": ""
   },
@@ -150,15 +150,15 @@
     "semantic_hash": ""
   },
   "src/components/inventory/InventoryManager.tsx": {
-    "mtime": 1798022386.9440432,
-    "seen": 1798022444.1861703,
+    "mtime": 1798022622.2802293,
+    "seen": 1798023549.573794,
     "ast_hash": "06b92cc3bdbe3673bb1ab5ee8414d6b4",
     "semantic_hash": ""
   },
   "src/components/inventory/MatrixProductModal.tsx": {
-    "mtime": 1794309871.9665108,
-    "seen": 1794401017.7267134,
-    "ast_hash": "0c5f3f230ffede5c54ed814c54ff75e9",
+    "mtime": 1798023515.7199607,
+    "seen": 1798023549.5737967,
+    "ast_hash": "2296b0ecdeacccf00e6ed713e90f504c",
     "semantic_hash": ""
   },
   "src/components/inventory/StockAuditModal.tsx": {
@@ -168,8 +168,8 @@
     "semantic_hash": ""
   },
   "src/components/inventory/StockTransferModal.tsx": {
-    "mtime": 1798022387.133706,
-    "seen": 1798022444.1865845,
+    "mtime": 1798022622.5730438,
+    "seen": 1798023549.5740683,
     "ast_hash": "1293f1aa4d4239adcf7b3f688ba39fae",
     "semantic_hash": ""
   },
@@ -270,8 +270,8 @@
     "semantic_hash": ""
   },
   "src/components/sales/SalesRegister.tsx": {
-    "mtime": 1798022386.8198454,
-    "seen": 1798022444.1898768,
+    "mtime": 1798022623.0947242,
+    "seen": 1798023549.5772548,
     "ast_hash": "d2d9b4165a2ff4c8ac1ae33b35cd5d4b",
     "semantic_hash": ""
   },
@@ -294,20 +294,20 @@
     "semantic_hash": ""
   },
   "src/components/tags/PriceTagGenerator.tsx": {
-    "mtime": 1798022405.9709618,
-    "seen": 1798022444.1905766,
+    "mtime": 1798022623.5468085,
+    "seen": 1798023549.5779216,
     "ast_hash": "754c7ab14079d8b03aba560aa2b95480",
     "semantic_hash": ""
   },
   "src/components/vendors/VendorPurchaseManager.tsx": {
-    "mtime": 1798022322.044551,
-    "seen": 1798022444.1905832,
+    "mtime": 1798022624.3030374,
+    "seen": 1798023549.5779262,
     "ast_hash": "336c2a92f092add66c58ad663754547b",
     "semantic_hash": ""
   },
   "src/context/AppContext.tsx": {
-    "mtime": 1798022563.0177302,
-    "seen": 1798022603.1923602,
+    "mtime": 1798022904.1606846,
+    "seen": 1798023549.5779285,
     "ast_hash": "b43da48d4d8806540ad9123df1aa5c33",
     "semantic_hash": ""
   },
@@ -330,8 +330,8 @@
     "semantic_hash": ""
   },
   "src/services/supabase.ts": {
-    "mtime": 1798022562.7728386,
-    "seen": 1798022603.1929555,
+    "mtime": 1798022904.4349556,
+    "seen": 1798023549.5783267,
     "ast_hash": "a4d4b8aede3ca63acdbd8403489a7f8e",
     "semantic_hash": ""
   },
@@ -492,8 +492,8 @@
     "semantic_hash": ""
   },
   "src/components/vendors/InvoiceInwardingModal.tsx": {
-    "mtime": 1798022340.2767344,
-    "seen": 1798022444.1905797,
+    "mtime": 1798022623.837061,
+    "seen": 1798023549.5779243,
     "ast_hash": "1eb6bdeaeb236176b6004f74218d2614",
     "semantic_hash": ""
   },

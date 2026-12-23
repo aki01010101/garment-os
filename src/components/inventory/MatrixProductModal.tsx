@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { ClothingCategory, ClothingSize, Season, MatrixBatchProductInput, Product } from '../../types';
+import { SearchableSelect } from '../common/SearchableSelect';
 import {
   Grid,
   X,
@@ -21,6 +22,74 @@ interface MatrixProductModalProps {
   onGenerate: (input: MatrixBatchProductInput) => Product[];
   onNavigateToTags?: () => void;
 }
+
+const SUBCATEGORIES_BY_CATEGORY: Record<ClothingCategory, string[]> = {
+  Men: [
+    'Shirts',
+    'T-Shirts',
+    'Jeans',
+    'Trousers',
+    'Formal Pants',
+    'Cargos / Joggers',
+    'Track Pants / Lowers',
+    'Shorts / Bermudas',
+    'Tracksuits',
+    'Hoodies / Sweatshirts',
+    'Jackets / Sweaters',
+    'Blazers / Suits',
+    'Thermals',
+    'Innerwear',
+  ],
+  Women: [
+    'Tops',
+    'Jeans / Jeggings',
+    'Co-ord Sets',
+    'Dresses / Gowns',
+    'Jumpsuits',
+    'Skirts',
+    'Shrugs / Capes',
+    'Leggings / Palazzos',
+    'Track Pants / Joggers',
+    'Nighty / Night Suits',
+    'Sweatshirts / Hoodies',
+    'Cardigans / Jackets',
+    'Shawls / Woolen Stoles',
+    'Lingerie / Shapewear',
+  ],
+  Kids: [
+    'Frocks / Dresses',
+    'Top & Jeans',
+    'Shirts',
+    'T-Shirts',
+    'Jeans',
+    'Shorts / Capris',
+    'Dungarees / Jumpsuits',
+    'Skirts / Shorts',
+    'Leggings',
+    'Track Pants / Joggers',
+    'Tracksuits',
+    'Night Suits',
+    'Sweaters / Hoodies',
+    'Blazers / Coats',
+    'Party Wear',
+    'School Uniforms',
+  ],
+  Accessories: [
+    'Belts',
+    'Wallets',
+    'Handbags / Clutches',
+    'Caps / Hats',
+    'Socks',
+    'Handkerchiefs',
+    'Scarves / Stoles',
+    'Ties / Bows',
+    'Suspenders',
+    'Hair Clips / Scrunchies',
+    'Sunglasses',
+    'Gloves / Mufflers',
+    'Masks',
+  ],
+};
 
 const PRESET_SIZE_GROUPS: { label: string; sizes: string[] }[] = [
   { label: 'Standard Adult (S - 3XL)', sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
@@ -337,41 +406,62 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 mb-1">Category</label>
-                  <select
+                  <SearchableSelect
                     value={category}
-                    onChange={(e) => setCategory(e.target.value as ClothingCategory)}
-                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs"
-                  >
-                    <option value="Men">Men</option>
-                    <option value="Women">Women</option>
-                    <option value="Kids">Kids</option>
-                    <option value="Accessories">Accessories</option>
-                  </select>
+                    onChange={(val) => {
+                      const nextCat = val as ClothingCategory;
+                      setCategory(nextCat);
+                      const list = SUBCATEGORIES_BY_CATEGORY[nextCat] || [];
+                      if (!list.includes(subCategory)) {
+                        setSubCategory(list[0] || '');
+                      }
+                    }}
+                    searchPlaceholder="Search category..."
+                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-medium text-slate-800"
+                    options={[
+                      { value: 'Men', label: 'Men' },
+                      { value: 'Women', label: 'Women' },
+                      { value: 'Kids', label: 'Kids' },
+                      { value: 'Accessories', label: 'Accessories' },
+                    ]}
+                  />
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 mb-1">Sub-Category</label>
-                  <input
-                    type="text"
+                  <SearchableSelect
                     value={subCategory}
-                    onChange={(e) => setSubCategory(e.target.value)}
-                    placeholder="e.g. Formal Shirts"
-                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs"
+                    onChange={setSubCategory}
+                    placeholder="Select sub-category..."
+                    searchPlaceholder={`Search ${category} sub-categories...`}
+                    createNewLabel="Use Custom Sub-Category"
+                    onCreateNew={(typed) => {
+                      if (typed.trim()) setSubCategory(typed.trim());
+                    }}
+                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-medium text-slate-800"
+                    options={Array.from(
+                      new Set([
+                        ...(SUBCATEGORIES_BY_CATEGORY[category] || []),
+                        ...(subCategory ? [subCategory] : []),
+                      ])
+                    ).map((sub) => ({ value: sub, label: sub }))}
                   />
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 mb-1">Season</label>
-                  <select
+                  <SearchableSelect
                     value={season}
-                    onChange={(e) => setSeason(e.target.value as Season)}
-                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs"
-                  >
-                    <option value="Summer">Summer</option>
-                    <option value="Winter">Winter</option>
-                    <option value="Festive / Autumn">Festive / Autumn</option>
-                    <option value="All-Season">All-Season</option>
-                  </select>
+                    onChange={(val) => setSeason(val as Season)}
+                    searchPlaceholder="Search season..."
+                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-medium text-slate-800"
+                    options={[
+                      { value: 'Summer', label: 'Summer' },
+                      { value: 'Winter', label: 'Winter' },
+                      { value: 'Festive / Autumn', label: 'Festive / Autumn' },
+                      { value: 'All-Season', label: 'All-Season' },
+                    ]}
+                  />
                 </div>
 
                 <div>
