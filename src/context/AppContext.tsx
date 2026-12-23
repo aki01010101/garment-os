@@ -223,7 +223,17 @@ interface AppContextType {
         amount: number;
       }>;
     },
-    customInvoiceNumber?: string
+    customInvoiceNumber?: string,
+    returnExchangeAdjustment?: {
+      deductionAmount: number;
+      items: Array<{
+        productId?: string;
+        qty: number;
+        name: string;
+        invoiceNumber: string;
+        unitValue: number;
+      }>;
+    }
   ) => SaleTransaction;
 
   // Sales History & Receipts
@@ -2843,7 +2853,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         amount: number;
       }>;
     },
-    customInvoiceNumber?: string
+    customInvoiceNumber?: string,
+    returnExchangeAdjustment?: {
+      deductionAmount: number;
+      items: Array<{
+        productId?: string;
+        qty: number;
+        name: string;
+        invoiceNumber: string;
+        unitValue: number;
+      }>;
+    }
   ): SaleTransaction => {
     if (cart.length === 0) throw new Error('Cart is empty');
 
@@ -2934,6 +2954,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const promoDiscountAmount = promoResult.discountAmount;
     const promoTitleApplied = promoResult.appliedRule?.title;
 
+    const returnDeductionAmount = returnExchangeAdjustment?.deductionAmount || 0;
     const itemsGrandTotal = Math.max(
       0,
       Math.round(
@@ -2943,7 +2964,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           totalExclusiveTax -
           loyaltyDiscountAmount -
           couponDiscountAmount -
-          creditNoteDiscountAmount
+          creditNoteDiscountAmount -
+          returnDeductionAmount
       )
     );
 
@@ -3044,7 +3066,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       promoDiscountAmount: promoDiscountAmount > 0 ? promoDiscountAmount : undefined,
       promoTitleApplied: promoDiscountAmount > 0 ? promoTitleApplied : undefined,
       creditNoteCodeApplied: appliedCreditNote?.code,
-      creditNoteDiscountAmount,
+      creditNoteDiscountAmount: creditNoteDiscountAmount + returnDeductionAmount,
       taxTotal,
       grandTotal: finalGrandTotal,
       paymentMode,
@@ -3081,7 +3103,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       previousKhataInvoices: khataSettlement?.previousKhataInvoices,
     };
 
-    // 1. Decrement inventory stock
+    // 1. Decrement sold stock & restock any POS return items
     setProducts((prev) => {
       const updated = [...prev];
       cart.forEach((cartItem) => {
@@ -3093,6 +3115,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           };
         }
       });
+      if (returnExchangeAdjustment?.items?.length) {
+        returnExchangeAdjustment.items.forEach((ret) => {
+          if (!ret.productId) return;
+          const idx = updated.findIndex((p) => p.id === ret.productId);
+          if (idx !== -1) {
+            updated[idx] = {
+              ...updated[idx],
+              stock: updated[idx].stock + ret.qty,
+            };
+          }
+        });
+      }
       return updated;
     });
 

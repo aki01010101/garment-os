@@ -43,6 +43,8 @@ import {
   List,
   BookOpen,
   Calendar,
+  RotateCcw,
+  Receipt,
   FileSignature,
   PenTool,
   Tv,
@@ -176,6 +178,37 @@ export const POSBilling: React.FC = () => {
   const [customInvoiceNumber, setCustomInvoiceNumber] = useState<string>('');
   const [isEditingInvoiceNo, setIsEditingInvoiceNo] = useState<boolean>(false);
   const [isPromoApplied, setIsPromoApplied] = useState<boolean>(false);
+  const [isReturnModalOpen, setIsReturnModalOpen] = useState<boolean>(false);
+  const [posReturnItems, setPosReturnItems] = useState<
+    Array<{
+      key: string;
+      saleId: string;
+      invoiceNumber: string;
+      itemName: string;
+      size: string;
+      productId?: string;
+      maxQty: number;
+      returnQty: number;
+      unitReturnValue: number;
+    }>
+  >([]);
+  const [returnModalSelection, setReturnModalSelection] = useState<Record<string, number>>({});
+
+  const customerPast3Bills = useMemo(() => {
+    if (!selectedCustomer) return [];
+    const cleanPhone = (selectedCustomer.phone || '').replace(/\D/g, '').slice(-10);
+    return sales
+      .filter((s) => {
+        if (s.customerId === selectedCustomer.id) return true;
+        if (cleanPhone.length === 10) {
+          const sPhone = (s.customerPhone || '').replace(/\D/g, '').slice(-10);
+          return sPhone === cleanPhone;
+        }
+        return false;
+      })
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 3);
+  }, [sales, selectedCustomer]);
 
   useEffect(() => {
     if (cart.length === 0 && isPromoApplied) {
@@ -640,6 +673,11 @@ export const POSBilling: React.FC = () => {
       giftVoucherDiscountAmount = Math.min(appliedGiftVoucher.currentBalance, remainingBeforeGift);
     }
 
+    const returnDeductionAmount = posReturnItems.reduce(
+      (sum, r) => sum + r.unitReturnValue * r.returnQty,
+      0
+    );
+
     const grandTotal = Math.max(
       0,
       Math.round(
@@ -650,7 +688,8 @@ export const POSBilling: React.FC = () => {
         loyaltyDiscountAmount -
         couponDiscountAmount -
         creditNoteDiscountAmount -
-        giftVoucherDiscountAmount
+        giftVoucherDiscountAmount -
+        returnDeductionAmount
       )
     );
 
@@ -674,6 +713,7 @@ export const POSBilling: React.FC = () => {
       creditNoteDiscountAmount,
       giftVoucherDiscountAmount,
       appliedGiftVoucher,
+      returnDeductionAmount,
       grandTotal,
       maxRedeemablePoints,
       pointsEarnedOnThisBill,
@@ -694,6 +734,7 @@ export const POSBilling: React.FC = () => {
     calculatePromotionsDiscount,
     promotions,
     isPromoApplied,
+    posReturnItems,
   ]);
 
   // Customer Khata (Credit Due) computation
@@ -1082,6 +1123,19 @@ export const POSBilling: React.FC = () => {
 
       const currentPayable = cartSummary.grandTotal + settledKhataAmt;
 
+      const returnNoteText =
+        posReturnItems.length > 0
+          ? `Returned: ${posReturnItems
+              .map(
+                (r) =>
+                  `${r.returnQty}x ${r.itemName} (#${r.invoiceNumber}, -₹${(
+                    r.unitReturnValue * r.returnQty
+                  ).toFixed(0)})`
+              )
+              .join(', ')}`
+          : '';
+      const combinedNotes = [saleNotes, returnNoteText].filter(Boolean).join(' | ');
+
       const createdSale = checkoutSale(
         paymentMode,
         paymentMode === 'Cash'
@@ -1089,7 +1143,7 @@ export const POSBilling: React.FC = () => {
           : paymentMode === 'Split' && splitCashVal > 0
             ? splitCashVal
             : undefined,
-        saleNotes,
+        combinedNotes,
         splitBreakdown,
         isTaxInclusive,
         resolvedDueDate,
@@ -1104,7 +1158,19 @@ export const POSBilling: React.FC = () => {
             }
           : undefined,
         khataSettlement,
-        customInvoiceNumber.trim() || undefined
+        customInvoiceNumber.trim() || undefined,
+        posReturnItems.length > 0
+          ? {
+              deductionAmount: cartSummary.returnDeductionAmount,
+              items: posReturnItems.map((r) => ({
+                productId: r.productId,
+                qty: r.returnQty,
+                name: r.itemName,
+                invoiceNumber: r.invoiceNumber,
+                unitValue: r.unitReturnValue,
+              })),
+            }
+          : undefined
       );
 
       // Record Khata settlement payment if previous Khata was included
@@ -1166,6 +1232,7 @@ export const POSBilling: React.FC = () => {
       setSaleNotes('');
       setCreditNotesInput('');
       setIsPromoApplied(false);
+      setPosReturnItems([]);
       setCapturedSignature(null);
       setPendingCheckoutAfterSign(false);
       setFriendReferralBonus(false);
@@ -2318,19 +2385,24 @@ export const POSBilling: React.FC = () => {
                 <span>Gift<span className="hidden sm:inline"> Cards</span></span>
               </button>
 
-              {/* Add Custom Item Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  setCustomItemInitialName('');
-                  setIsCustomItemModalOpen(true);
-                }}
-                className="text-xs px-2 sm:px-2.5 py-1 rounded-md font-semibold flex items-center gap-1 sm:gap-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition-colors cursor-pointer shadow-2xs shrink-0"
-                title="Add Custom / Miscellaneous Item with just Name and Sale Price (F7)"
-              >
-                <PlusCircle className="w-3.5 h-3.5 text-indigo-600" />
-                <span>+ Custom<span className="hidden sm:inline"> Item</span></span>
-              </button>
+              {cart.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const initial: Record<string, number> = {};
+                    posReturnItems.forEach((r) => {
+                      initial[r.key] = r.returnQty;
+                    });
+                    setReturnModalSelection(initial);
+                    setIsReturnModalOpen(true);
+                  }}
+                  className="text-xs px-2 sm:px-2.5 py-1 rounded-md font-semibold flex items-center gap-1 bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer shadow-2xs shrink-0"
+                  title="Return an item from customer's past 3 bills & subtract from this bill"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-rose-600" />
+                  <span>Return<span className="hidden sm:inline"> Item</span></span>
+                </button>
+              )}
 
               {/* Hold Current Cart Button */}
               {cart.length > 0 && (
@@ -2399,17 +2471,35 @@ export const POSBilling: React.FC = () => {
                 <p className="text-[11px] text-slate-400 max-w-sm">
                   Scan a garment barcode with your barcode reader, or type garment name / SKU in the search bar above to add items.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCustomItemInitialName('');
-                    setIsCustomItemModalOpen(true);
-                  }}
-                  className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition-colors cursor-pointer shadow-2xs"
-                >
-                  <PlusCircle className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>+ Add Custom Item (F7)</span>
-                </button>
+                <div className="mt-2 flex flex-col items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCustomItemInitialName('');
+                      setIsCustomItemModalOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition-colors cursor-pointer shadow-2xs"
+                  >
+                    <PlusCircle className="w-3.5 h-3.5 text-indigo-600" />
+                    <span>+ Add Custom Item (F7)</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const initial: Record<string, number> = {};
+                      posReturnItems.forEach((r) => {
+                        initial[r.key] = r.returnQty;
+                      });
+                      setReturnModalSelection(initial);
+                      setIsReturnModalOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors cursor-pointer shadow-2xs"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 text-rose-600" />
+                    <span>Add Return Item</span>
+                  </button>
+                </div>
               </div>
             ) : cartDisplayMode === 'table' ? (
               /* Table View (Active when Table mode is selected) */
@@ -3014,6 +3104,29 @@ export const POSBilling: React.FC = () => {
                 <div className="flex justify-between text-indigo-700 font-semibold">
                   <span>Loyalty Discount ({redeemedPoints} pts):</span>
                   <span>-₹{cartSummary.loyaltyDiscountAmount.toFixed(2)}</span>
+                </div>
+              )}
+
+              {posReturnItems.length > 0 && (
+                <div className="p-2 rounded-lg bg-rose-50 border border-rose-200 space-y-1">
+                  <div className="flex justify-between text-rose-800 font-bold">
+                    <span>Return Item(s) Subtracted:</span>
+                    <span>-₹{cartSummary.returnDeductionAmount.toFixed(2)}</span>
+                  </div>
+                  {posReturnItems.map((r) => (
+                    <div key={r.key} className="flex items-center justify-between text-[10px] text-rose-700">
+                      <span className="truncate">
+                        {r.returnQty}x {r.itemName} (#{r.invoiceNumber})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setPosReturnItems((prev) => prev.filter((x) => x.key !== r.key))}
+                        className="text-rose-600 hover:text-rose-900 font-bold underline ml-2 cursor-pointer shrink-0"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
                 </div>
               )}
 
@@ -5194,6 +5307,200 @@ export const POSBilling: React.FC = () => {
                 Close Card
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* 17. ADD RETURN ITEM FROM PAST 3 BILLS MODAL */}
+      {isReturnModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
+            <div className="px-5 py-3.5 bg-rose-600 text-white flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2">
+                <RotateCcw className="w-4 h-4" />
+                <div>
+                  <h3 className="font-bold text-sm">Add Return Item (Subtract from Bill)</h3>
+                  <p className="text-[11px] text-rose-100">
+                    {selectedCustomer
+                      ? `Showing past 3 bills for ${selectedCustomer.name} (${selectedCustomer.phone})`
+                      : 'Attach a customer on POS to view their past 3 bills'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsReturnModalOpen(false)}
+                className="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 overflow-y-auto space-y-3 flex-1 text-xs">
+              {!selectedCustomer ? (
+                <div className="py-10 text-center space-y-2 text-slate-500">
+                  <RotateCcw className="w-8 h-8 mx-auto text-slate-300" />
+                  <p className="font-semibold text-slate-700">No Customer Attached</p>
+                  <p className="text-[11px]">
+                    Please search and attach the customer in POS first to load their past 3 bills.
+                  </p>
+                </div>
+              ) : customerPast3Bills.length === 0 ? (
+                <div className="py-10 text-center space-y-2 text-slate-500">
+                  <Receipt className="w-8 h-8 mx-auto text-slate-300" />
+                  <p className="font-semibold text-slate-700">No Past Bills Found</p>
+                  <p className="text-[11px]">
+                    {selectedCustomer.name} has no previous bills recorded yet.
+                  </p>
+                </div>
+              ) : (
+                customerPast3Bills.map((bill) => (
+                  <div key={bill.id} className="border border-slate-200 rounded-xl overflow-hidden">
+                    <div className="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                      <div>
+                        <span className="font-mono font-extrabold text-indigo-700">
+                          {bill.invoiceNumber}
+                        </span>
+                        <span className="text-[10px] text-slate-500 ml-2">
+                          {new Date(bill.date).toLocaleDateString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                          })}
+                        </span>
+                      </div>
+                      <span className="font-mono font-bold text-slate-800">
+                        Bill Total: ₹{bill.grandTotal.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <div className="divide-y divide-slate-100">
+                      {bill.items.map((item, idx) => {
+                        const key = `${bill.id}_${idx}`;
+                        const maxQty = Math.max(1, item.qty);
+                        const selectedQty = returnModalSelection[key] || 0;
+                        const unitPaid = item.qty > 0 ? item.total / item.qty : item.unitPrice;
+                        return (
+                          <div
+                            key={key}
+                            className={`px-3 py-2 flex items-center justify-between gap-2 ${
+                              selectedQty > 0 ? 'bg-rose-50/70' : 'bg-white'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="font-semibold text-slate-900 truncate">
+                                {item.name}{' '}
+                                <span className="text-[10px] font-mono text-slate-500">
+                                  ({item.size})
+                                </span>
+                              </div>
+                              <div className="text-[10px] text-slate-500 font-mono">
+                                Bought: {item.qty} · Paid: ₹{unitPaid.toFixed(0)}/pc
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setReturnModalSelection((prev) => ({
+                                    ...prev,
+                                    [key]: Math.max(0, (prev[key] || 0) - 1),
+                                  }))
+                                }
+                                className="w-6 h-6 rounded border border-slate-300 bg-white hover:bg-slate-100 font-bold cursor-pointer"
+                              >
+                                -
+                              </button>
+                              <span className="w-6 text-center font-mono font-bold text-slate-900">
+                                {selectedQty}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setReturnModalSelection((prev) => ({
+                                    ...prev,
+                                    [key]: Math.min(maxQty, (prev[key] || 0) + 1),
+                                  }))
+                                }
+                                className="w-6 h-6 rounded border border-slate-300 bg-white hover:bg-slate-100 font-bold cursor-pointer"
+                              >
+                                +
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {selectedCustomer && customerPast3Bills.length > 0 && (() => {
+              const selectedList: Array<{
+                key: string;
+                saleId: string;
+                invoiceNumber: string;
+                itemName: string;
+                size: string;
+                productId?: string;
+                maxQty: number;
+                returnQty: number;
+                unitReturnValue: number;
+              }> = [];
+              customerPast3Bills.forEach((bill) => {
+                bill.items.forEach((item, idx) => {
+                  const key = `${bill.id}_${idx}`;
+                  const qty = returnModalSelection[key] || 0;
+                  if (qty > 0) {
+                    selectedList.push({
+                      key,
+                      saleId: bill.id,
+                      invoiceNumber: bill.invoiceNumber,
+                      itemName: item.name,
+                      size: item.size,
+                      productId: item.productId,
+                      maxQty: item.qty,
+                      returnQty: qty,
+                      unitReturnValue: item.qty > 0 ? item.total / item.qty : item.unitPrice,
+                    });
+                  }
+                });
+              });
+              const totalReturnAmt = selectedList.reduce(
+                (s, r) => s + r.unitReturnValue * r.returnQty,
+                0
+              );
+
+              return (
+                <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+                  <div className="text-xs">
+                    <span className="text-slate-600">Return Deduction:</span>{' '}
+                    <strong className="font-mono text-rose-700 text-sm">
+                      -₹{totalReturnAmt.toFixed(0)}
+                    </strong>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsReturnModalOpen(false)}
+                      className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-lg cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPosReturnItems(selectedList);
+                        setIsReturnModalOpen(false);
+                      }}
+                      className="px-4 py-1.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg cursor-pointer shadow-xs"
+                    >
+                      Subtract from Current Bill
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}
