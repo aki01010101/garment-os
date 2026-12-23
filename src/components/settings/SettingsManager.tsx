@@ -54,6 +54,8 @@ import {
   MonitorPlay,
   MessageCircle,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
 } from 'lucide-react';
 import { BarcodeSvg } from '../common/BarcodeSvg';
 import { UpiPaymentQr } from '../common/UpiPaymentQr';
@@ -143,6 +145,7 @@ export const SettingsManager: React.FC = () => {
   const [permissionTargetUser, setPermissionTargetUser] = useState<UserAccount | null>(null);
   const [selectedTabs, setSelectedTabs] = useState<string[]>([]);
   const [selectedModulePerms, setSelectedModulePerms] = useState<ModulePermissionsMap>({});
+  const [expandedPermModules, setExpandedPermModules] = useState<Record<string, boolean>>({});
 
   // Add User Modal
   const [isAddUserOpen, setIsAddUserOpen] = useState(false);
@@ -315,54 +318,103 @@ export const SettingsManager: React.FC = () => {
   // Open Permissions Modal
   const handleOpenPermissions = (user: UserAccount) => {
     setPermissionTargetUser(user);
+    setExpandedPermModules({});
     const defaults = getDefaultModulePermissions(user.role, user.allowedTabs);
     const merged: ModulePermissionsMap = {};
     for (const tab of ALL_APP_TABS) {
-      merged[tab.id] = user.modulePermissions?.[tab.id]
+      const parentActions = user.modulePermissions?.[tab.id]
         ? [...user.modulePermissions[tab.id]]
         : [...(defaults[tab.id] || [])];
+      merged[tab.id] = parentActions;
+
+      if (tab.subPermissions) {
+        for (const sub of tab.subPermissions) {
+          merged[sub.id] = user.modulePermissions?.[sub.id]
+            ? [...user.modulePermissions[sub.id]]
+            : [...parentActions];
+        }
+      }
     }
     setSelectedModulePerms(merged);
-    setSelectedTabs(
-      Object.entries(merged)
-        .filter(([, actions]) => actions.includes('view'))
-        .map(([id]) => id)
-    );
+    syncTabsFromMatrix(merged);
   };
 
   const syncTabsFromMatrix = (matrix: ModulePermissionsMap) => {
     setSelectedTabs(
-      Object.entries(matrix)
-        .filter(([, actions]) => actions.includes('view'))
-        .map(([id]) => id)
+      ALL_APP_TABS.filter((tab) => (matrix[tab.id] || []).includes('view')).map((t) => t.id)
     );
   };
 
-  const handleToggleActionPermission = (tabId: string, action: PermissionAction) => {
+  const toggleActionForId = (current: PermissionAction[], action: PermissionAction): PermissionAction[] => {
+    if (action === 'view') {
+      return current.includes('view') ? [] : ['view'];
+    }
+    if (current.includes(action)) {
+      return current.filter((a) => a !== action);
+    }
+    return Array.from(new Set([...current, 'view', action]));
+  };
+
+  const handleToggleActionPermission = (permId: string, action: PermissionAction) => {
     setSelectedModulePerms((prev) => {
-      const current = prev[tabId] || [];
-      let nextActions: PermissionAction[];
-      if (action === 'view') {
-        nextActions = current.includes('view') ? [] : ['view'];
-      } else if (current.includes(action)) {
-        nextActions = current.filter((a) => a !== action);
+      const next: ModulePermissionsMap = { ...prev };
+      const current = prev[permId] || [];
+      const nextActions = toggleActionForId(current, action);
+      next[permId] = nextActions;
+
+      if (permId.includes('.')) {
+        // Sub-permission toggled: ensure parent module has 'view' if any sub-action is active
+        const parentId = permId.split('.')[0];
+        if (nextActions.length > 0 && !(next[parentId] || []).includes('view')) {
+          next[parentId] = Array.from(new Set([...(next[parentId] || []), 'view']));
+        }
       } else {
-        nextActions = Array.from(new Set([...current, 'view', action]));
+        // Parent module toggled: propagate same action state to all its sub-permissions
+        const tabDef = ALL_APP_TABS.find((t) => t.id === permId);
+        if (tabDef?.subPermissions) {
+          const turningOn = nextActions.includes(action);
+          for (const sub of tabDef.subPermissions) {
+            const subCur = prev[sub.id] || [];
+            if (action === 'view' && !turningOn) {
+              next[sub.id] = [];
+            } else if (turningOn) {
+              next[sub.id] = Array.from(new Set([...subCur, 'view', action]));
+            } else {
+              next[sub.id] = subCur.filter((a) => a !== action);
+            }
+          }
+        }
       }
-      const next = { ...prev, [tabId]: nextActions };
+
       syncTabsFromMatrix(next);
       return next;
     });
   };
 
-  const handleToggleAllModuleActions = (tabId: string) => {
+  const handleToggleAllModuleActions = (permId: string) => {
     setSelectedModulePerms((prev) => {
-      const current = prev[tabId] || [];
+      const next: ModulePermissionsMap = { ...prev };
+      const current = prev[permId] || [];
       const hasAll = ALL_PERMISSION_ACTIONS.every((a) => current.includes(a.id));
       const nextActions: PermissionAction[] = hasAll
         ? []
         : ALL_PERMISSION_ACTIONS.map((a) => a.id);
-      const next = { ...prev, [tabId]: nextActions };
+      next[permId] = nextActions;
+
+      if (permId.includes('.')) {
+        const parentId = permId.split('.')[0];
+        if (nextActions.length > 0 && !(next[parentId] || []).includes('view')) {
+          next[parentId] = Array.from(new Set([...(next[parentId] || []), 'view']));
+        }
+      } else {
+        const tabDef = ALL_APP_TABS.find((t) => t.id === permId);
+        if (tabDef?.subPermissions) {
+          for (const sub of tabDef.subPermissions) {
+            next[sub.id] = [...nextActions];
+          }
+        }
+      }
+
       syncTabsFromMatrix(next);
       return next;
     });
@@ -374,10 +426,21 @@ export const SettingsManager: React.FC = () => {
       const next: ModulePermissionsMap = {};
       for (const tab of ALL_APP_TABS) {
         const current = prev[tab.id] || [];
-        if (allChecked) {
-          next[tab.id] = action === 'view' ? [] : current.filter((a) => a !== action);
-        } else {
-          next[tab.id] = Array.from(new Set([...current, 'view', action]));
+        next[tab.id] = allChecked
+          ? action === 'view'
+            ? []
+            : current.filter((a) => a !== action)
+          : Array.from(new Set([...current, 'view', action]));
+
+        if (tab.subPermissions) {
+          for (const sub of tab.subPermissions) {
+            const subCur = prev[sub.id] || [];
+            next[sub.id] = allChecked
+              ? action === 'view'
+                ? []
+                : subCur.filter((a) => a !== action)
+              : Array.from(new Set([...subCur, 'view', action]));
+          }
         }
       }
       syncTabsFromMatrix(next);
@@ -387,18 +450,21 @@ export const SettingsManager: React.FC = () => {
 
   const applyPermissionPreset = (preset: 'all' | 'view_only' | 'pos_cashier') => {
     const next: ModulePermissionsMap = {};
-    if (preset === 'all') {
-      for (const tab of ALL_APP_TABS) {
-        next[tab.id] = ALL_PERMISSION_ACTIONS.map((a) => a.id);
+    const cashierTabs = ['pos', 'sales-register', 'returns', 'alterations', 'khata'];
+    for (const tab of ALL_APP_TABS) {
+      let actions: PermissionAction[] = [];
+      if (preset === 'all') {
+        actions = ALL_PERMISSION_ACTIONS.map((a) => a.id);
+      } else if (preset === 'view_only') {
+        actions = ['view'];
+      } else {
+        actions = cashierTabs.includes(tab.id) ? ['view', 'add', 'edit', 'export'] : [];
       }
-    } else if (preset === 'view_only') {
-      for (const tab of ALL_APP_TABS) {
-        next[tab.id] = ['view'];
-      }
-    } else {
-      const cashierTabs = ['pos', 'sales-register', 'returns', 'alterations', 'khata'];
-      for (const tab of ALL_APP_TABS) {
-        next[tab.id] = cashierTabs.includes(tab.id) ? ['view', 'add', 'edit', 'export'] : [];
+      next[tab.id] = [...actions];
+      if (tab.subPermissions) {
+        for (const sub of tab.subPermissions) {
+          next[sub.id] = [...actions];
+        }
       }
     }
     setSelectedModulePerms(next);
@@ -407,9 +473,9 @@ export const SettingsManager: React.FC = () => {
 
   const handleSavePermissions = () => {
     if (!permissionTargetUser) return;
-    const derivedTabs = Object.entries(selectedModulePerms)
-      .filter(([, actions]) => actions.includes('view'))
-      .map(([id]) => id);
+    const derivedTabs = ALL_APP_TABS.filter((tab) =>
+      (selectedModulePerms[tab.id] || []).includes('view')
+    ).map((t) => t.id);
     updateUserPermissions(permissionTargetUser.id, derivedTabs, selectedModulePerms);
     setPermissionTargetUser(null);
     showToast(`Permissions updated for ${permissionTargetUser.fullName}!`);
@@ -1903,6 +1969,25 @@ export const SettingsManager: React.FC = () => {
                     <RotateCcw className="w-3 h-3" />
                     <span>Reset to Role Default</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const allExpanded = ALL_APP_TABS.every((t) => expandedPermModules[t.id]);
+                      const next: Record<string, boolean> = {};
+                      if (!allExpanded) {
+                        for (const t of ALL_APP_TABS) next[t.id] = true;
+                      }
+                      setExpandedPermModules(next);
+                    }}
+                    className="px-2.5 py-1 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded text-[11px] font-semibold cursor-pointer flex items-center gap-1"
+                  >
+                    <ChevronDown className="w-3 h-3" />
+                    <span>
+                      {ALL_APP_TABS.every((t) => expandedPermModules[t.id])
+                        ? 'Collapse All Sub-Permissions'
+                        : 'Expand All Sub-Permissions'}
+                    </span>
+                  </button>
                 </div>
               </div>
 
@@ -1953,55 +2038,174 @@ export const SettingsManager: React.FC = () => {
                       const actions = selectedModulePerms[tab.id] || [];
                       const isViewEnabled = actions.includes('view');
                       const hasAll = ALL_PERMISSION_ACTIONS.every((a) => actions.includes(a.id));
+                      const subs = tab.subPermissions || [];
+                      const isExpanded = Boolean(expandedPermModules[tab.id]);
+                      const enabledSubCount = subs.filter((s) =>
+                        (selectedModulePerms[s.id] || []).includes('view')
+                      ).length;
 
                       return (
-                        <tr
-                          key={tab.id}
-                          className={`transition-colors ${
-                            isViewEnabled ? 'bg-indigo-50/25 hover:bg-indigo-50/45' : 'bg-white hover:bg-slate-50'
-                          }`}
-                        >
-                          <td className="py-2.5 px-4">
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-xs text-slate-900">{tab.label}</span>
-                              <span className="text-[10px] font-mono text-slate-400">({tab.id})</span>
-                            </div>
-                            <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">{tab.desc}</p>
-                          </td>
-                          {ALL_PERMISSION_ACTIONS.map((action) => {
-                            const isChecked = actions.includes(action.id);
-                            const isDelete = action.id === 'delete';
-                            return (
-                              <td key={action.id} className="py-2.5 px-2.5 text-center">
-                                <input
-                                  type="checkbox"
-                                  checked={isChecked}
-                                  onChange={() => handleToggleActionPermission(tab.id, action.id)}
-                                  aria-label={`${tab.label} ${action.label}`}
-                                  className={`w-4 h-4 rounded border-slate-300 cursor-pointer ${
-                                    isDelete
-                                      ? 'text-rose-600 focus:ring-rose-500'
-                                      : 'text-indigo-600 focus:ring-indigo-500'
+                        <React.Fragment key={tab.id}>
+                          <tr
+                            className={`transition-colors ${
+                              isViewEnabled ? 'bg-indigo-50/25 hover:bg-indigo-50/45' : 'bg-white hover:bg-slate-50'
+                            }`}
+                          >
+                            <td className="py-2.5 px-4">
+                              <div className="flex items-start gap-2">
+                                {subs.length > 0 ? (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setExpandedPermModules((prev) => ({
+                                        ...prev,
+                                        [tab.id]: !prev[tab.id],
+                                      }))
+                                    }
+                                    title={isExpanded ? 'Collapse sub-permissions' : 'Expand sub-permissions'}
+                                    className="mt-0.5 p-0.5 rounded hover:bg-slate-200/70 text-slate-500 hover:text-slate-900 cursor-pointer shrink-0 transition-colors"
+                                  >
+                                    {isExpanded ? (
+                                      <ChevronDown className="w-4 h-4 text-indigo-600" />
+                                    ) : (
+                                      <ChevronRight className="w-4 h-4" />
+                                    )}
+                                  </button>
+                                ) : (
+                                  <span className="w-5 shrink-0" />
+                                )}
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <span className="font-bold text-xs text-slate-900">{tab.label}</span>
+                                    <span className="text-[10px] font-mono text-slate-400">({tab.id})</span>
+                                    {subs.length > 0 && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setExpandedPermModules((prev) => ({
+                                            ...prev,
+                                            [tab.id]: !prev[tab.id],
+                                          }))
+                                        }
+                                        className={`text-[10px] font-semibold px-1.5 py-0.2 rounded border cursor-pointer transition-colors ${
+                                          isExpanded
+                                            ? 'bg-indigo-100 text-indigo-800 border-indigo-200'
+                                            : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200/70'
+                                        }`}
+                                      >
+                                        {enabledSubCount}/{subs.length} sub
+                                      </button>
+                                    )}
+                                  </div>
+                                  <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">{tab.desc}</p>
+                                </div>
+                              </div>
+                            </td>
+                            {ALL_PERMISSION_ACTIONS.map((action) => {
+                              const isChecked = actions.includes(action.id);
+                              const isDelete = action.id === 'delete';
+                              return (
+                                <td key={action.id} className="py-2.5 px-2.5 text-center">
+                                  <input
+                                    type="checkbox"
+                                    checked={isChecked}
+                                    onChange={() => handleToggleActionPermission(tab.id, action.id)}
+                                    aria-label={`${tab.label} ${action.label}`}
+                                    className={`w-4 h-4 rounded border-slate-300 cursor-pointer ${
+                                      isDelete
+                                        ? 'text-rose-600 focus:ring-rose-500'
+                                        : 'text-indigo-600 focus:ring-indigo-500'
+                                    }`}
+                                  />
+                                </td>
+                              );
+                            })}
+                            <td className="py-2.5 px-3 text-center">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleAllModuleActions(tab.id)}
+                                title={`Toggle all permissions for ${tab.label}`}
+                                className={`px-2 py-1 rounded text-[10px] font-bold cursor-pointer transition-colors ${
+                                  hasAll
+                                    ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+                                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                }`}
+                              >
+                                {hasAll ? 'Full' : 'All'}
+                              </button>
+                            </td>
+                          </tr>
+
+                          {/* Sub-Permissions Dropdown Rows */}
+                          {isExpanded &&
+                            subs.map((sub) => {
+                              const subActions = selectedModulePerms[sub.id] || [];
+                              const subViewEnabled = subActions.includes('view');
+                              const subHasAll = ALL_PERMISSION_ACTIONS.every((a) =>
+                                subActions.includes(a.id)
+                              );
+                              return (
+                                <tr
+                                  key={sub.id}
+                                  className={`transition-colors ${
+                                    subViewEnabled
+                                      ? 'bg-slate-50/90 hover:bg-indigo-50/30'
+                                      : 'bg-slate-50/50 hover:bg-slate-100/70'
                                   }`}
-                                />
-                              </td>
-                            );
-                          })}
-                          <td className="py-2.5 px-3 text-center">
-                            <button
-                              type="button"
-                              onClick={() => handleToggleAllModuleActions(tab.id)}
-                              title={`Toggle all permissions for ${tab.label}`}
-                              className={`px-2 py-1 rounded text-[10px] font-bold cursor-pointer transition-colors ${
-                                hasAll
-                                  ? 'bg-indigo-600 text-white hover:bg-indigo-700'
-                                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                              }`}
-                            >
-                              {hasAll ? 'Full' : 'All'}
-                            </button>
-                          </td>
-                        </tr>
+                                >
+                                  <td className="py-2 pr-4 pl-10 border-l-4 border-indigo-200">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="text-indigo-400 text-xs">↳</span>
+                                      <span className="font-semibold text-[11px] text-slate-800">
+                                        {sub.label}
+                                      </span>
+                                      <span className="text-[9.5px] font-mono text-slate-400">
+                                        ({sub.id})
+                                      </span>
+                                    </div>
+                                    <p className="text-[10.5px] text-slate-500 pl-4 line-clamp-1">
+                                      {sub.desc}
+                                    </p>
+                                  </td>
+                                  {ALL_PERMISSION_ACTIONS.map((action) => {
+                                    const isChecked = subActions.includes(action.id);
+                                    const isDelete = action.id === 'delete';
+                                    return (
+                                      <td key={action.id} className="py-2 px-2.5 text-center">
+                                        <input
+                                          type="checkbox"
+                                          checked={isChecked}
+                                          onChange={() =>
+                                            handleToggleActionPermission(sub.id, action.id)
+                                          }
+                                          aria-label={`${sub.label} ${action.label}`}
+                                          className={`w-3.5 h-3.5 rounded border-slate-300 cursor-pointer ${
+                                            isDelete
+                                              ? 'text-rose-600 focus:ring-rose-500'
+                                              : 'text-indigo-600 focus:ring-indigo-500'
+                                          }`}
+                                        />
+                                      </td>
+                                    );
+                                  })}
+                                  <td className="py-2 px-3 text-center">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleToggleAllModuleActions(sub.id)}
+                                      title={`Toggle all permissions for ${sub.label}`}
+                                      className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold cursor-pointer transition-colors ${
+                                        subHasAll
+                                          ? 'bg-indigo-500 text-white hover:bg-indigo-600'
+                                          : 'bg-slate-200/80 text-slate-600 hover:bg-slate-300/80'
+                                      }`}
+                                    >
+                                      {subHasAll ? 'Full' : 'All'}
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                        </React.Fragment>
                       );
                     })}
                   </tbody>

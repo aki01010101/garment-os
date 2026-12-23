@@ -1167,6 +1167,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (active.modulePermissions && tabKey in active.modulePermissions) {
       return active.modulePermissions[tabKey].includes(action);
     }
+    if (tabKey.includes('.')) {
+      const parentKey = tabKey.split('.')[0];
+      if (active.modulePermissions && parentKey in active.modulePermissions) {
+        return active.modulePermissions[parentKey].includes(action);
+      }
+    }
     const defaults = getDefaultModulePermissions(active.role, active.allowedTabs);
     return defaults[tabKey]?.includes(action) ?? false;
   };

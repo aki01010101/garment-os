@@ -12,8 +12,8 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1798024900.0206394,
-    "seen": 1798025103.5734837,
+    "mtime": 1798025212.2582767,
+    "seen": 1798025423.9499981,
     "ast_hash": "38d7bcf58620ab3e47d8de5af62d4c8d",
     "semantic_hash": ""
   },
@@ -36,8 +36,8 @@
     "semantic_hash": ""
   },
   "src/components/alterations/AlterationsManager.tsx": {
-    "mtime": 1798024951.2104886,
-    "seen": 1798025103.5744643,
+    "mtime": 1798025212.5300598,
+    "seen": 1798025423.9505522,
     "ast_hash": "a749498c470833c1d5187f8374bb5e1d",
     "semantic_hash": ""
   },
@@ -54,8 +54,8 @@
     "semantic_hash": ""
   },
   "src/components/cash/DayRegisterManager.tsx": {
-    "mtime": 1798025005.71667,
-    "seen": 1798025103.5751483,
+    "mtime": 1798025212.7857523,
+    "seen": 1798025423.9511437,
     "ast_hash": "dc0deb4513c18682a42878a6451ed359",
     "semantic_hash": ""
   },
@@ -114,8 +114,8 @@
     "semantic_hash": ""
   },
   "src/components/crm/CustomerCRM.tsx": {
-    "mtime": 1798025022.3943472,
-    "seen": 1798025103.5785885,
+    "mtime": 1798025213.1629245,
+    "seen": 1798025423.953556,
     "ast_hash": "90e107d786376b54d09bd86f6150247d",
     "semantic_hash": ""
   },
@@ -150,9 +150,9 @@
     "semantic_hash": ""
   },
   "src/components/inventory/InventoryManager.tsx": {
-    "mtime": 1798025098.4141018,
-    "seen": 1798025103.580051,
-    "ast_hash": "9a8002c1806ab3b02ea358ae85e52e68",
+    "mtime": 1798025386.0417924,
+    "seen": 1798025423.9548526,
+    "ast_hash": "fdab9a1b74cabc8b88327861cc74a13e",
     "semantic_hash": ""
   },
   "src/components/inventory/MatrixProductModal.tsx": {
@@ -174,8 +174,8 @@
     "semantic_hash": ""
   },
   "src/components/khata/CustomerKhataManager.tsx": {
-    "mtime": 1798024950.9370227,
-    "seen": 1798025103.580625,
+    "mtime": 1798025213.3927093,
+    "seen": 1798025423.95543,
     "ast_hash": "f2e777078f6fc3ba261dbad364b75cc5",
     "semantic_hash": ""
   },
@@ -216,8 +216,8 @@
     "semantic_hash": ""
   },
   "src/components/pos/POSBilling.tsx": {
-    "mtime": 1798025058.650195,
-    "seen": 1798025103.5823505,
+    "mtime": 1798025214.067592,
+    "seen": 1798025423.958095,
     "ast_hash": "c757cfb4a6b609ce83ccaad99ba2bf63",
     "semantic_hash": ""
   },
@@ -246,8 +246,8 @@
     "semantic_hash": ""
   },
   "src/components/reports/ReportsDashboard.tsx": {
-    "mtime": 1798025005.9527187,
-    "seen": 1798025103.5829172,
+    "mtime": 1798025214.2351475,
+    "seen": 1798025423.9588404,
     "ast_hash": "aca68aa745eeb8a13347afa19c39329d",
     "semantic_hash": ""
   },
@@ -258,8 +258,8 @@
     "semantic_hash": ""
   },
   "src/components/returns/ReturnsExchangeManager.tsx": {
-    "mtime": 1798024933.3655386,
-    "seen": 1798025103.5830631,
+    "mtime": 1798025214.474405,
+    "seen": 1798025423.959024,
     "ast_hash": "81210146f576f00f633765c119eaf64a",
     "semantic_hash": ""
   },
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "src/components/settings/SettingsManager.tsx": {
-    "mtime": 1798025099.0192866,
-    "seen": 1798025103.583498,
-    "ast_hash": "62489b4a13e1680ed2ea790a278d0a61",
+    "mtime": 1798025365.727137,
+    "seen": 1798025423.9597635,
+    "ast_hash": "b0f970dc7164d71c01c54498434872b3",
     "semantic_hash": ""
   },
   "src/components/settings/SupabaseDatabaseSettings.tsx": {
@@ -294,21 +294,21 @@
     "semantic_hash": ""
   },
   "src/components/tags/PriceTagGenerator.tsx": {
-    "mtime": 1798025036.1181574,
-    "seen": 1798025103.5837972,
+    "mtime": 1798025214.7754467,
+    "seen": 1798025423.9601104,
     "ast_hash": "91e261ef8391e96876899ea524a09831",
     "semantic_hash": ""
   },
   "src/components/vendors/VendorPurchaseManager.tsx": {
-    "mtime": 1798025005.4927094,
-    "seen": 1798025103.5839424,
+    "mtime": 1798025214.979878,
+    "seen": 1798025423.9602885,
     "ast_hash": "1f984263ed9e808a9ba964a107492130",
     "semantic_hash": ""
   },
   "src/context/AppContext.tsx": {
-    "mtime": 1798025099.3782058,
-    "seen": 1798025103.583946,
-    "ast_hash": "2e9349355d08d2758148461394134f91",
+    "mtime": 1798025331.7705755,
+    "seen": 1798025423.9602926,
+    "ast_hash": "6b9e720d6ad0ed67dcb06267e2416c5e",
     "semantic_hash": ""
   },
   "src/data/seedData.ts": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "src/types.ts": {
-    "mtime": 1798024713.019537,
-    "seen": 1798024844.6375868,
-    "ast_hash": "ec4c6279efd3f3b56a1060500a3baab1",
+    "mtime": 1798025324.1943924,
+    "seen": 1798025423.9625,
+    "ast_hash": "0c9a52f7e9f0fc9d1a5e570d9ac559e2",
     "semantic_hash": ""
   },
   "src/utils/audio.ts": {

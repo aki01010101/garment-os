@@ -862,27 +862,174 @@ export const ALL_PERMISSION_ACTIONS: { id: PermissionAction; label: string }[] =
 
 export type ModulePermissionsMap = Record<string, PermissionAction[]>;
 
+export interface SubPermissionDefinition {
+  id: string;
+  label: string;
+  desc: string;
+}
+
 export interface AppTabDefinition {
   id: string;
   label: string;
   desc: string;
   defaultRoles: UserRole[];
+  subPermissions?: SubPermissionDefinition[];
 }
 
 export const ALL_APP_TABS: AppTabDefinition[] = [
-  { id: 'pos', label: 'POS Billing', desc: 'Fast billing, barcode scanning, cart & instant thermal receipt', defaultRoles: ['admin', 'store_manager', 'sales_cashier'] },
-  { id: 'sales-register', label: 'Sales Register', desc: 'Invoice history, bill editing, receipts & bill deletion', defaultRoles: ['admin', 'store_manager', 'sales_cashier'] },
-  { id: 'inventory', label: 'Inventory', desc: 'Garments catalog, stock auditing, low-stock alerts, CSV import', defaultRoles: ['admin', 'store_manager'] },
-  { id: 'tags', label: 'Price Tags', desc: '58mm thermal barcode price tag generator & batch print', defaultRoles: ['admin', 'store_manager'] },
-  { id: 'vendors', label: 'Vendors & Stock', desc: 'Fabric vendors, dual-ledger purchases & payment settlements', defaultRoles: ['admin', 'store_manager'] },
-  { id: 'returns', label: 'Returns & Credit', desc: 'Item returns, exchange handling & credit note vouchers', defaultRoles: ['admin', 'store_manager', 'sales_cashier'] },
-  { id: 'khata', label: 'Customer Khata', desc: 'Customer credit ledger, udhar balance & payment settlements', defaultRoles: ['admin', 'store_manager', 'sales_cashier'] },
-  { id: 'alterations', label: 'Alterations', desc: 'Tailoring measurement tracker & garment staple slips', defaultRoles: ['admin', 'store_manager', 'sales_cashier'] },
-  { id: 'cash', label: 'Day Register (Z)', desc: 'Till float, petty shop expenses, and day-end reconciliation', defaultRoles: ['admin', 'store_manager'] },
-  { id: 'crm', label: 'CRM & Loyalty', desc: 'Customer phone directory, purchase history & loyalty points', defaultRoles: ['admin', 'store_manager'] },
-  { id: 'reports', label: 'Reports & Taxes', desc: '7-day sales charts, GST reports, P&L, and business volume', defaultRoles: ['admin'] },
-  { id: 'customer-display', label: 'Customer Screen', desc: 'Customize secondary customer display, festive themes, slideshow, promotional media & payment QR', defaultRoles: ['admin', 'store_manager'] },
-  { id: 'settings', label: 'Settings', desc: 'Billing entities, user roles, passwords, and permissions', defaultRoles: ['admin'] },
+  {
+    id: 'pos',
+    label: 'POS Billing',
+    desc: 'Fast billing, barcode scanning, cart & instant thermal receipt',
+    defaultRoles: ['admin', 'store_manager', 'sales_cashier'],
+    subPermissions: [
+      { id: 'pos.billing', label: 'Cart & Checkout', desc: 'Scan items, accept payments & complete bills' },
+      { id: 'pos.custom_item', label: 'Add Custom Item (F7)', desc: 'Create quick custom garment items at billing' },
+      { id: 'pos.return_item', label: 'Return Item in Bill', desc: 'Subtract returned items from past customer bills' },
+      { id: 'pos.discounts', label: 'Discounts, Coupons & Points', desc: 'Apply item discounts, coupon codes & loyalty points' },
+      { id: 'pos.held_bills', label: 'Held Bills (Park & Recall)', desc: 'Park active carts and recall held tickets' },
+      { id: 'pos.gift_cards', label: 'Gift Cards & Credit Notes', desc: 'Lookup and redeem gift vouchers & store credit' },
+      { id: 'pos.customer_screen', label: 'Customer Screen Controls', desc: 'Push UPI QR, Thank You & Review QR to display' },
+    ],
+  },
+  {
+    id: 'sales-register',
+    label: 'Sales Register',
+    desc: 'Invoice history, bill editing, receipts & bill deletion',
+    defaultRoles: ['admin', 'store_manager', 'sales_cashier'],
+    subPermissions: [
+      { id: 'sales-register.invoices', label: 'Invoice Register Table', desc: 'Browse, search and expand past bills' },
+      { id: 'sales-register.edit_meta', label: 'Edit Invoice No. & Date', desc: 'Modify invoice numbers, dates and line items' },
+      { id: 'sales-register.whatsapp', label: 'WhatsApp & Receipt Print', desc: 'Print thermal receipts and share on WhatsApp' },
+    ],
+  },
+  {
+    id: 'inventory',
+    label: 'Inventory',
+    desc: 'Garments catalog, stock auditing, low-stock alerts, CSV import',
+    defaultRoles: ['admin', 'store_manager'],
+    subPermissions: [
+      { id: 'inventory.catalog', label: 'Garment Catalog & Variants', desc: 'Add, edit and manage product SKUs' },
+      { id: 'inventory.matrix', label: 'Matrix Variant Generator', desc: 'Batch generate size & color variant grids' },
+      { id: 'inventory.stock_audit', label: 'Stock Audit & Adjustments', desc: 'Physical stock counts and manual adjustments' },
+      { id: 'inventory.transfers', label: 'Branch Transfers (STO)', desc: 'Transfer stock between store branches' },
+      { id: 'inventory.dead_stock', label: 'Dead Stock & Restock', desc: 'Dead stock bundler and restock predictor' },
+      { id: 'inventory.csv_import', label: 'Bulk CSV & Lookbook', desc: 'Import CSV catalog and WhatsApp lookbook' },
+    ],
+  },
+  {
+    id: 'tags',
+    label: 'Price Tags',
+    desc: '58mm thermal barcode price tag generator & batch print',
+    defaultRoles: ['admin', 'store_manager'],
+    subPermissions: [
+      { id: 'tags.generator', label: 'Tag Queue & Layout', desc: 'Select garments and configure barcode/QR tags' },
+      { id: 'tags.printer', label: 'Thermal Tag Printing', desc: 'Print tags via USB, Bluetooth, Serial or Browser' },
+    ],
+  },
+  {
+    id: 'vendors',
+    label: 'Vendors & Stock',
+    desc: 'Fabric vendors, dual-ledger purchases & payment settlements',
+    defaultRoles: ['admin', 'store_manager'],
+    subPermissions: [
+      { id: 'vendors.directory', label: 'Vendors & Dual Ledgers', desc: 'Manage supplier profiles and payable balances' },
+      { id: 'vendors.inward', label: 'Inward Stock Entry & OCR', desc: 'Record vendor bills and inward stock' },
+      { id: 'vendors.payments', label: 'Vendor Settlements', desc: 'Record cash/bank payments to suppliers' },
+      { id: 'vendors.history', label: 'Purchase Orders History', desc: 'View and audit past purchase invoices' },
+    ],
+  },
+  {
+    id: 'returns',
+    label: 'Returns & Credit',
+    desc: 'Item returns, exchange handling & credit note vouchers',
+    defaultRoles: ['admin', 'store_manager', 'sales_cashier'],
+    subPermissions: [
+      { id: 'returns.process', label: 'Process Returns & Exchanges', desc: 'Lookup invoices and issue store credit' },
+      { id: 'returns.credit_notes', label: 'Credit Notes Ledger', desc: 'View, print and share issued credit notes' },
+    ],
+  },
+  {
+    id: 'khata',
+    label: 'Customer Khata',
+    desc: 'Customer credit ledger, udhar balance & payment settlements',
+    defaultRoles: ['admin', 'store_manager', 'sales_cashier'],
+    subPermissions: [
+      { id: 'khata.ledger', label: 'Khata Balances & Ledger', desc: 'View customer udhar aging and history' },
+      { id: 'khata.settle', label: 'Collect Khata Payments', desc: 'Record partial or full udhar settlements' },
+      { id: 'khata.reminders', label: 'Payment Reminders', desc: 'Send 1-click WhatsApp payment reminders' },
+    ],
+  },
+  {
+    id: 'alterations',
+    label: 'Alterations',
+    desc: 'Tailoring measurement tracker & garment staple slips',
+    defaultRoles: ['admin', 'store_manager', 'sales_cashier'],
+    subPermissions: [
+      { id: 'alterations.jobs', label: 'Alteration Jobs & Status', desc: 'Create jobs and update tailoring status' },
+      { id: 'alterations.tags', label: 'Tailor Tags & Notifications', desc: 'Print 58mm staple tags and WhatsApp alerts' },
+    ],
+  },
+  {
+    id: 'cash',
+    label: 'Day Register (Z)',
+    desc: 'Till float, petty shop expenses, and day-end reconciliation',
+    defaultRoles: ['admin', 'store_manager'],
+    subPermissions: [
+      { id: 'cash.till', label: 'Opening Float & Day Close', desc: 'Manage till float and close daily register' },
+      { id: 'cash.expenses', label: 'Petty Shop Expenses', desc: 'Log tea, courier and daily shop expenses' },
+      { id: 'cash.drops', label: 'Cash Drops (Safe Skim)', desc: 'Record safe cash drops and print vouchers' },
+      { id: 'cash.z_report', label: '58mm Z-Report Printing', desc: 'Preview and print end-of-day Z-Reports' },
+    ],
+  },
+  {
+    id: 'crm',
+    label: 'CRM & Loyalty',
+    desc: 'Customer phone directory, purchase history & loyalty points',
+    defaultRoles: ['admin', 'store_manager'],
+    subPermissions: [
+      { id: 'crm.directory', label: 'Customer Directory & Profiles', desc: 'Add, rename and edit customer profiles' },
+      { id: 'crm.measurements', label: 'Measurements & Fit Cards', desc: 'Manage family member tailoring measurements' },
+      { id: 'crm.rfm', label: 'RFM Campaigns & Celebrations', desc: 'Birthday/anniversary wishes and RFM outreach' },
+      { id: 'crm.requirements', label: 'Customer Requirements Inbox', desc: 'View and respond to customer app requests' },
+      { id: 'crm.loyalty_config', label: 'Loyalty & VIP Settings', desc: 'Configure points earn/redeem and stamp card rules' },
+    ],
+  },
+  {
+    id: 'reports',
+    label: 'Reports & Taxes',
+    desc: '7-day sales charts, GST reports, P&L, and business volume',
+    defaultRoles: ['admin'],
+    subPermissions: [
+      { id: 'reports.analytics', label: 'Sales Analytics & Charts', desc: 'View daily revenue, category & trend charts' },
+      { id: 'reports.gst', label: 'GST Tax & P&L Reports', desc: 'View GST slab breakdowns and profit/loss' },
+      { id: 'reports.commissions', label: 'Associate Commissions', desc: 'Track and settle staff sales commissions' },
+    ],
+  },
+  {
+    id: 'customer-display',
+    label: 'Customer Screen',
+    desc: 'Customize secondary customer display, festive themes, slideshow, promotional media & payment QR',
+    defaultRoles: ['admin', 'store_manager'],
+    subPermissions: [
+      { id: 'customer-display.slides', label: 'Slideshow & Media Banners', desc: 'Upload, edit and reorder promotional slides' },
+      { id: 'customer-display.promos', label: 'Offer Cards & Festive Themes', desc: 'Configure offer cards and seasonal themes' },
+      { id: 'customer-display.qr', label: 'UPI & Google Review QR', desc: 'Configure payment QR and review links' },
+    ],
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    desc: 'Billing entities, user roles, passwords, and permissions',
+    defaultRoles: ['admin'],
+    subPermissions: [
+      { id: 'settings.staff', label: 'Staff, Roles & Permissions', desc: 'Manage staff accounts, passwords & access' },
+      { id: 'settings.companies', label: 'Business Entities & Invoices', desc: 'Configure GSTIN, logo & invoice numbering' },
+      { id: 'settings.promotions', label: 'Promotions & Coupons', desc: 'Create and manage store offer rules' },
+      { id: 'settings.store_portal', label: 'Customer App Settings', desc: 'Customize customer PWA theme, links & alerts' },
+      { id: 'settings.database', label: 'Cloud Sync & Database', desc: 'Manage Supabase sync, backup & restore' },
+    ],
+  },
 ];
 
 export function getDefaultModulePermissions(role: UserRole, allowedTabs?: string[]): ModulePermissionsMap {
@@ -898,10 +1045,17 @@ export function getDefaultModulePermissions(role: UserRole, allowedTabs?: string
           ? allowedTabs.includes(tab.id)
           : tab.defaultRoles.includes(role);
 
-    if (isAllowed) {
-      map[tab.id] = role === 'sales_cashier' ? [...cashierActions] : [...allActions];
-    } else {
-      map[tab.id] = [];
+    const actions = isAllowed
+      ? role === 'sales_cashier'
+        ? [...cashierActions]
+        : [...allActions]
+      : [];
+
+    map[tab.id] = [...actions];
+    if (tab.subPermissions) {
+      for (const sub of tab.subPermissions) {
+        map[sub.id] = [...actions];
+      }
     }
   }
   return map;

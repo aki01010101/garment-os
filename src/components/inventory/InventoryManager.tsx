@@ -73,9 +73,14 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
     hasModuleAction,
   } = useApp();
 
-  const canAddInventory = hasModuleAction('inventory', 'add');
-  const canEditInventory = hasModuleAction('inventory', 'edit');
-  const canDeleteInventory = hasModuleAction('inventory', 'delete');
+  const canAddInventory = hasModuleAction('inventory.catalog', 'add');
+  const canEditInventory = hasModuleAction('inventory.catalog', 'edit');
+  const canDeleteInventory = hasModuleAction('inventory.catalog', 'delete');
+  const canStockAudit = hasModuleAction('inventory.stock_audit', 'view');
+  const canMatrixGen = hasModuleAction('inventory.matrix', 'add');
+  const canTransfers = hasModuleAction('inventory.transfers', 'view');
+  const canDeadStock = hasModuleAction('inventory.dead_stock', 'view');
+  const canCsvAndLookbook = hasModuleAction('inventory.csv_import', 'view');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -359,17 +364,19 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
           </div>
 
           {/* Stock Audit / Physical Count Button */}
-          <button
-            onClick={() => setIsStockAuditOpen(true)}
-            className="px-3.5 py-1.5 text-xs font-semibold text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
-            title="Perform barcode-based physical inventory count and reconcile variance"
-          >
-            <ClipboardCheck className="w-3.5 h-3.5 text-purple-600" />
-            <span>Stock Audit</span>
-          </button>
+          {canStockAudit && (
+            <button
+              onClick={() => setIsStockAuditOpen(true)}
+              className="px-3.5 py-1.5 text-xs font-semibold text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Perform barcode-based physical inventory count and reconcile variance"
+            >
+              <ClipboardCheck className="w-3.5 h-3.5 text-purple-600" />
+              <span>Stock Audit</span>
+            </button>
+          )}
 
           {/* Matrix Variant Generator */}
-          {canAddInventory && (
+          {canMatrixGen && (
             <button
               onClick={() => setIsMatrixModalOpen(true)}
               className="px-3.5 py-1.5 text-xs font-semibold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -381,46 +388,54 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
           )}
 
           {/* Multi-Branch Stock Transfers (STO) */}
-          <button
-            onClick={() => setIsTransferModalOpen(true)}
-            className="px-3.5 py-1.5 text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
-            title="Transfer stock between branches, dispatch consignments & track in-transit items"
-          >
-            <Truck className="w-3.5 h-3.5 text-teal-600" />
-            <span>Branch Transfers (STO)</span>
-          </button>
+          {canTransfers && (
+            <button
+              onClick={() => setIsTransferModalOpen(true)}
+              className="px-3.5 py-1.5 text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Transfer stock between branches, dispatch consignments & track in-transit items"
+            >
+              <Truck className="w-3.5 h-3.5 text-teal-600" />
+              <span>Branch Transfers (STO)</span>
+            </button>
+          )}
 
           {/* Dead Stock Liquidator & Bundler */}
-          <button
-            onClick={() => setIsDeadStockModalOpen(true)}
-            className="px-3.5 py-1.5 text-xs font-semibold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
-            title="Liquidate stagnant apparel styles by generating high-margin promotional bundles"
-          >
-            <Flame className="w-3.5 h-3.5 text-rose-600" />
-            <span>Dead Stock Bundler</span>
-          </button>
+          {canDeadStock && (
+            <button
+              onClick={() => setIsDeadStockModalOpen(true)}
+              className="px-3.5 py-1.5 text-xs font-semibold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Liquidate stagnant apparel styles by generating high-margin promotional bundles"
+            >
+              <Flame className="w-3.5 h-3.5 text-rose-600" />
+              <span>Dead Stock Bundler</span>
+            </button>
+          )}
 
           {/* Smart Restock Predictor */}
-          <button
-            onClick={() => setIsRestockPredictorOpen(true)}
-            className="px-3.5 py-1.5 text-xs font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
-            title="AI run-rate reorder forecasting and automated supplier purchase orders"
-          >
-            <TrendingUp className="w-3.5 h-3.5 text-amber-600" />
-            <span>Restock Predictor</span>
-          </button>
+          {canDeadStock && (
+            <button
+              onClick={() => setIsRestockPredictorOpen(true)}
+              className="px-3.5 py-1.5 text-xs font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="AI run-rate reorder forecasting and automated supplier purchase orders"
+            >
+              <TrendingUp className="w-3.5 h-3.5 text-amber-600" />
+              <span>Restock Predictor</span>
+            </button>
+          )}
 
           {/* WhatsApp Digital Lookbook */}
-          <button
-            onClick={() => setIsLookbookModalOpen(true)}
-            className="px-3.5 py-1.5 text-xs font-semibold text-emerald-900 bg-emerald-100/70 hover:bg-emerald-200/80 border border-emerald-300 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-            title="Curate new arrival catalog and broadcast via WhatsApp"
-          >
-            <BookOpen className="w-3.5 h-3.5 text-emerald-700" />
-            <span>WhatsApp Lookbook</span>
-          </button>
+          {canCsvAndLookbook && (
+            <button
+              onClick={() => setIsLookbookModalOpen(true)}
+              className="px-3.5 py-1.5 text-xs font-semibold text-emerald-900 bg-emerald-100/70 hover:bg-emerald-200/80 border border-emerald-300 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+              title="Curate new arrival catalog and broadcast via WhatsApp"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-emerald-700" />
+              <span>WhatsApp Lookbook</span>
+            </button>
+          )}
 
-          {canAddInventory && (
+          {canAddInventory && canCsvAndLookbook && (
             <button
               onClick={() => setIsCsvModalOpen(true)}
               className="px-3.5 py-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
