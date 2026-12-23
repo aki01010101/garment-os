@@ -169,6 +169,10 @@ export const InvoiceInwardingModal: React.FC<InvoiceInwardingModalProps> = ({
 
   // Bill metadata form
   const [selectedVendorId, setSelectedVendorId] = useState<string>(vendors[0]?.id || '');
+  const [showQuickAddVendor, setShowQuickAddVendor] = useState(false);
+  const [quickVendorName, setQuickVendorName] = useState('');
+  const [quickVendorPhone, setQuickVendorPhone] = useState('');
+  const [quickVendorCity, setQuickVendorCity] = useState('');
   const [billNumber, setBillNumber] = useState<string>('');
   const [billDate, setBillDate] = useState<string>(new Date().toISOString().split('T')[0]);
   const [purchaseType, setPurchaseType] = useState<'billed' | 'cash'>('billed');
@@ -609,20 +613,81 @@ export const InvoiceInwardingModal: React.FC<InvoiceInwardingModalProps> = ({
                   {/* Bill Details Strip */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs">
                     <div>
-                      <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">
-                        Supplier / Mill *
-                      </label>
-                      <select
-                        value={selectedVendorId}
-                        onChange={(e) => setSelectedVendorId(e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                      >
-                        {vendors.map((v) => (
-                          <option key={v.id} value={v.id}>
-                            {v.name} ({v.city || 'Wholesaler'})
-                          </option>
-                        ))}
-                      </select>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-[10px] font-bold text-slate-500 uppercase">
+                          Supplier / Mill *
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setShowQuickAddVendor((p) => !p)}
+                          className="text-[10px] font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                        >
+                          {showQuickAddVendor ? 'Cancel' : '+ New Vendor'}
+                        </button>
+                      </div>
+                      {showQuickAddVendor ? (
+                        <div className="space-y-1.5 bg-white p-2 rounded-lg border border-indigo-200">
+                          <input
+                            type="text"
+                            value={quickVendorName}
+                            onChange={(e) => setQuickVendorName(e.target.value)}
+                            placeholder="Vendor Name *"
+                            className="w-full px-2 py-1 border border-slate-300 rounded text-xs"
+                          />
+                          <div className="grid grid-cols-2 gap-1">
+                            <input
+                              type="tel"
+                              maxLength={10}
+                              value={quickVendorPhone}
+                              onChange={(e) => setQuickVendorPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                              placeholder="Phone"
+                              className="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono"
+                            />
+                            <input
+                              type="text"
+                              value={quickVendorCity}
+                              onChange={(e) => setQuickVendorCity(e.target.value)}
+                              placeholder="City"
+                              className="w-full px-2 py-1 border border-slate-300 rounded text-xs"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!quickVendorName.trim()) return;
+                              const created = addVendor({
+                                name: quickVendorName.trim(),
+                                contactPerson: '',
+                                phone: quickVendorPhone,
+                                email: '',
+                                city: quickVendorCity.trim() || 'Local',
+                                gstin: '',
+                                notes: '',
+                              });
+                              setSelectedVendorId(created.id);
+                              setQuickVendorName('');
+                              setQuickVendorPhone('');
+                              setQuickVendorCity('');
+                              setShowQuickAddVendor(false);
+                            }}
+                            className="w-full py-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded text-[11px] cursor-pointer"
+                          >
+                            Save &amp; Select Vendor
+                          </button>
+                        </div>
+                      ) : (
+                        <select
+                          value={selectedVendorId}
+                          onChange={(e) => setSelectedVendorId(e.target.value)}
+                          className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                        >
+                          {vendors.map((v) => (
+                            <option key={v.id} value={v.id}>
+                              {v.name} ({v.city || 'Wholesaler'})
+                            </option>
+                          ))}
+                        </select>
+                      )}
                     </div>
 
                     <div>

@@ -1,7 +1,7 @@
 {
   "0": "useApp",
   "1": "types.ts",
-  "2": "EscPosBuilder",
+  "2": "CompanySettings.tsx",
   "3": "safeUpsert",
   "4": "POSBilling.tsx",
   "5": "AlterationsManager.tsx",
@@ -30,7 +30,7 @@
   "28": "pos_rules.md",
   "29": "ClothingCategory",
   "30": "InventoryManager.tsx",
-  "31": "InvoiceInwardingModal.tsx",
+  "31": "SmartRestockPredictorModal.tsx",
   "32": "StockAuditModal.tsx",
   "33": "html5-qrcode",
   "34": "motion@^12.23.24",

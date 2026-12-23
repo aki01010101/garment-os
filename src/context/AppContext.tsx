@@ -160,7 +160,7 @@ interface AppContextType {
   vendors: Vendor[];
   purchases: PurchaseOrder[];
   vendorPayments: VendorPaymentRecord[];
-  addVendor: (vendor: Omit<Vendor, 'id' | 'billedPayableBalance' | 'cashPayableBalance' | 'totalBilledPurchased' | 'totalCashPurchased'>) => void;
+  addVendor: (vendor: Omit<Vendor, 'id' | 'billedPayableBalance' | 'cashPayableBalance' | 'totalBilledPurchased' | 'totalCashPurchased'>) => Vendor;
   updateVendor: (vendor: Vendor) => void;
   recordPurchaseOrder: (order: Omit<PurchaseOrder, 'id'>) => PurchaseOrder;
   recordVendorPayment: (payment: Omit<VendorPaymentRecord, 'id'>) => void;
@@ -2351,6 +2351,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
     setVendors((prev) => [...prev, newVendor]);
     if (isSupabaseAutoSync) asyncSyncVendor(newVendor);
+    return newVendor;
   };
 
   const updateVendor = (v: Vendor) => {

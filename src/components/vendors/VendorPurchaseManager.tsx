@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { Vendor, PurchaseItem, ClothingCategory } from '../../types';
+import { Vendor, PurchaseItem, ClothingCategory, ClothingSize } from '../../types';
 import {
   Truck,
   Plus,
@@ -33,6 +33,7 @@ export const VendorPurchaseManager: React.FC = () => {
     recordVendorPayment,
     vendorPayments,
     products,
+    addProduct,
     companies,
     activeCompany,
   } = useApp();
@@ -60,6 +61,21 @@ export const VendorPurchaseManager: React.FC = () => {
     city: '',
     gstin: '',
     notes: '',
+  });
+
+  // New Stock / Product Modal State (directly from Inward Stock Entry)
+  const [isAddStockItemOpen, setIsAddStockItemOpen] = useState(false);
+  const [targetLineIdxForNewStock, setTargetLineIdxForNewStock] = useState<number | null>(null);
+  const [newStockForm, setNewStockForm] = useState({
+    name: '',
+    sku: '',
+    category: 'Men' as ClothingCategory,
+    size: 'M' as ClothingSize,
+    color: 'Black',
+    costPrice: '500',
+    sellingPrice: '999',
+    qty: '10',
+    gstRate: '5',
   });
 
   // Purchase Entry Form State
@@ -213,7 +229,8 @@ export const VendorPurchaseManager: React.FC = () => {
     e.preventDefault();
     if (!newVendorForm.name.trim()) return;
 
-    addVendor(newVendorForm);
+    const created = addVendor(newVendorForm);
+    setEntryVendorId(created.id);
     setIsAddVendorOpen(false);
     setNewVendorForm({
       name: '',
@@ -223,6 +240,76 @@ export const VendorPurchaseManager: React.FC = () => {
       city: '',
       gstin: '',
       notes: '',
+    });
+  };
+
+  // Add New Stock / Product Item directly from Inward Stock Entry
+  const handleCreateStockItem = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newStockForm.name.trim()) return;
+
+    const cost = Math.max(0, parseFloat(newStockForm.costPrice) || 0);
+    const sell = Math.max(0, parseFloat(newStockForm.sellingPrice) || Math.round(cost * 1.8));
+    const qty = Math.max(1, parseInt(newStockForm.qty, 10) || 1);
+    const taxRate = parseFloat(newStockForm.gstRate) || 5;
+    const prefix = newStockForm.category.slice(0, 2).toUpperCase();
+    const autoSku =
+      newStockForm.sku.trim().toUpperCase() ||
+      `${prefix}-${newStockForm.size}-${Math.floor(100 + Math.random() * 900)}`;
+    const barcode = `890${Math.floor(100000000 + Math.random() * 900000000)}`;
+    const activeVendorName = vendors.find((v) => v.id === entryVendorId)?.name || 'Direct';
+
+    const createdProd = addProduct({
+      name: newStockForm.name.trim(),
+      sku: autoSku,
+      barcode,
+      category: newStockForm.category,
+      subCategory: newStockForm.category,
+      size: newStockForm.size,
+      color: newStockForm.color.trim() || 'Standard',
+      costPrice: cost,
+      sellingPrice: sell,
+      taxRate,
+      taxInclusive: true,
+      stock: 0, // Incremented automatically when Purchase Entry is recorded
+      minStockAlert: 4,
+      season: 'All-Season',
+      brand: activeVendorName,
+      purchaseSource: entryPurchaseType === 'billed' ? 'billed' : 'cash',
+    });
+
+    const newLine: PurchaseItem = {
+      productId: createdProd.id,
+      productName: createdProd.name,
+      sku: createdProd.sku,
+      category: createdProd.category,
+      size: createdProd.size,
+      color: createdProd.color,
+      qty,
+      costPrice: cost,
+      total: qty * cost,
+    };
+
+    if (targetLineIdxForNewStock !== null) {
+      setPurchaseItems((prev) =>
+        prev.map((item, idx) => (idx === targetLineIdxForNewStock ? newLine : item))
+      );
+    } else {
+      setPurchaseItems((prev) => [...prev, newLine]);
+    }
+
+    setIsAddStockItemOpen(false);
+    setTargetLineIdxForNewStock(null);
+    setNewStockForm({
+      name: '',
+      sku: '',
+      category: 'Men',
+      size: 'M',
+      color: 'Black',
+      costPrice: '500',
+      sellingPrice: '999',
+      qty: '10',
+      gstRate: '5',
     });
   };
 
@@ -539,17 +626,35 @@ export const VendorPurchaseManager: React.FC = () => {
           {/* Supplier & Invoice Metadata */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Supplier / Vendor *</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="font-semibold text-slate-700">Supplier / Vendor *</label>
+                <button
+                  type="button"
+                  onClick={() => setIsAddVendorOpen(true)}
+                  className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-0.5 cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>New Vendor</span>
+                </button>
+              </div>
               <select
                 value={entryVendorId}
-                onChange={(e) => setEntryVendorId(e.target.value)}
+                onChange={(e) => {
+                  if (e.target.value === '__new_vendor__') {
+                    setIsAddVendorOpen(true);
+                  } else {
+                    setEntryVendorId(e.target.value);
+                  }
+                }}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 font-medium"
               >
+                {vendors.length === 0 && <option value="">Select or add a vendor...</option>}
                 {vendors.map((v) => (
                   <option key={v.id} value={v.id}>
-                    {v.name} ({v.city})
+                    {v.name} ({v.city || 'Supplier'})
                   </option>
                 ))}
+                <option value="__new_vendor__">+ Add New Vendor...</option>
               </select>
             </div>
 
@@ -595,18 +700,31 @@ export const VendorPurchaseManager: React.FC = () => {
 
           {/* Garments Line Items Table */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
                 Inward Inventory Items (Stock will be incremented automatically)
               </span>
-              <button
-                type="button"
-                onClick={handleAddPurchaseLine}
-                className="text-xs text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>+ Add Line Item</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTargetLineIdxForNewStock(null);
+                    setIsAddStockItemOpen(true);
+                  }}
+                  className="px-2.5 py-1 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>New Stock Item</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAddPurchaseLine}
+                  className="px-2.5 py-1 text-xs text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg font-bold flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Existing Line</span>
+                </button>
+              </div>
             </div>
 
             <div className="border border-slate-200 rounded-xl overflow-x-auto bg-white">
@@ -627,8 +745,15 @@ export const VendorPurchaseManager: React.FC = () => {
                     <tr key={idx}>
                       <td className="py-2 px-3">
                         <select
-                          value={line.productId}
-                          onChange={(e) => handleUpdateLine(idx, 'productId', e.target.value)}
+                          value={line.productId || ''}
+                          onChange={(e) => {
+                            if (e.target.value === '__new_stock__') {
+                              setTargetLineIdxForNewStock(idx);
+                              setIsAddStockItemOpen(true);
+                            } else {
+                              handleUpdateLine(idx, 'productId', e.target.value);
+                            }
+                          }}
                           className="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs"
                         >
                           {products.map((p) => (
@@ -636,6 +761,7 @@ export const VendorPurchaseManager: React.FC = () => {
                               {p.name} ({p.sku})
                             </option>
                           ))}
+                          <option value="__new_stock__">+ Add New Stock Item...</option>
                         </select>
                       </td>
                       <td className="py-2 px-2">
@@ -1113,6 +1239,147 @@ export const VendorPurchaseManager: React.FC = () => {
                   className="px-4 py-1.5 font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg"
                 >
                   Save Supplier
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add New Stock / Catalog Item Modal */}
+      {isAddStockItemOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-5 border border-slate-200 space-y-4">
+            <h3 className="text-sm font-bold text-slate-900">Add New Stock / Catalog Item</h3>
+            <form onSubmit={handleCreateStockItem} className="space-y-3 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Article / Product Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={newStockForm.name}
+                  onChange={(e) => setNewStockForm({ ...newStockForm, name: e.target.value })}
+                  placeholder="e.g. Men Slim Fit Denim"
+                  className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Category</label>
+                  <select
+                    value={newStockForm.category}
+                    onChange={(e) =>
+                      setNewStockForm({ ...newStockForm, category: e.target.value as ClothingCategory })
+                    }
+                    className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg"
+                  >
+                    <option value="Men">Men</option>
+                    <option value="Women">Women</option>
+                    <option value="Kids">Kids</option>
+                    <option value="Accessories">Accessories</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Size</label>
+                  <input
+                    type="text"
+                    value={newStockForm.size}
+                    onChange={(e) => setNewStockForm({ ...newStockForm, size: e.target.value as ClothingSize })}
+                    placeholder="M, L, 32..."
+                    className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-mono uppercase"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Color</label>
+                  <input
+                    type="text"
+                    value={newStockForm.color}
+                    onChange={(e) => setNewStockForm({ ...newStockForm, color: e.target.value })}
+                    placeholder="Black"
+                    className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Cost Price (₹) *</label>
+                  <input
+                    type="number"
+                    min="0"
+                    required
+                    value={newStockForm.costPrice}
+                    onChange={(e) => setNewStockForm({ ...newStockForm, costPrice: e.target.value })}
+                    className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Selling Price (₹) *</label>
+                  <input
+                    type="number"
+                    min="1"
+                    required
+                    value={newStockForm.sellingPrice}
+                    onChange={(e) => setNewStockForm({ ...newStockForm, sellingPrice: e.target.value })}
+                    className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Inward Qty *</label>
+                  <input
+                    type="number"
+                    min="1"
+                    required
+                    value={newStockForm.qty}
+                    onChange={(e) => setNewStockForm({ ...newStockForm, qty: e.target.value })}
+                    className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">SKU (Optional, auto if blank)</label>
+                  <input
+                    type="text"
+                    value={newStockForm.sku}
+                    onChange={(e) => setNewStockForm({ ...newStockForm, sku: e.target.value })}
+                    placeholder="Auto-generated"
+                    className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-mono uppercase"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">GST %</label>
+                  <select
+                    value={newStockForm.gstRate}
+                    onChange={(e) => setNewStockForm({ ...newStockForm, gstRate: e.target.value })}
+                    className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-mono"
+                  >
+                    <option value="5">5%</option>
+                    <option value="12">12%</option>
+                    <option value="18">18%</option>
+                    <option value="0">0%</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsAddStockItemOpen(false);
+                    setTargetLineIdxForNewStock(null);
+                  }}
+                  className="px-3 py-1.5 font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg cursor-pointer"
+                >
+                  Add Product &amp; Line Item
                 </button>
               </div>
             </form>
