@@ -320,6 +320,9 @@ export const POSBilling: React.FC = () => {
   // Quick Custom Item Handler (Instant billing with item name & sale price)
   const handleAddCustomItem = (payload: CustomItemPayload) => {
     let targetProduct: Product;
+    const itemIsInclusive = activeCompany.taxInclusive !== false;
+    const preTaxPrice = itemIsInclusive ? payload.salePrice / 1.05 : payload.salePrice;
+    const defaultCustomTaxRate = activeCompany.type === 'billed' ? (preTaxPrice > 2500 ? 18 : 5) : 0;
 
     if (payload.saveToCatalog) {
       targetProduct = addProduct({
@@ -333,10 +336,10 @@ export const POSBilling: React.FC = () => {
         size: payload.size,
         color: 'Standard',
         season: 'All-Season',
-        stock: 999,
+        stock: 5,
         minStockAlert: 0,
-        taxRate: activeCompany.type === 'billed' ? (payload.salePrice > 1000 ? 12 : 5) : 0,
-        taxInclusive: activeCompany.taxInclusive !== false,
+        taxRate: defaultCustomTaxRate,
+        taxInclusive: itemIsInclusive,
       });
     } else {
       targetProduct = {
@@ -351,10 +354,10 @@ export const POSBilling: React.FC = () => {
         size: payload.size,
         color: 'Standard',
         season: 'All-Season',
-        stock: 999,
+        stock: 5,
         minStockAlert: 0,
-        taxRate: activeCompany.type === 'billed' ? (payload.salePrice > 1000 ? 12 : 5) : 0,
-        taxInclusive: activeCompany.taxInclusive !== false,
+        taxRate: defaultCustomTaxRate,
+        taxInclusive: itemIsInclusive,
       };
     }
 

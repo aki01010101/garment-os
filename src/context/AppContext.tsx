@@ -522,7 +522,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return saved || 'comp_billed';
   });
 
-  const [products, setProducts] = useState<Product[]>(() => safeLoad(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS));
+  const normalizeLegacyCustomStock = (list: Product[]): { normalized: Product[]; changed: Product[] } => {
+    const changed: Product[] = [];
+    const normalized = list.map((p) => {
+      const isLegacyCustom999 =
+        p.stock === 999 &&
+        (p.subCategory === 'Custom Item' ||
+          p.sku?.startsWith('CUST-') ||
+          p.barcode?.startsWith('CUST-'));
+      if (isLegacyCustom999) {
+        const updated = { ...p, stock: 5 };
+        changed.push(updated);
+        return updated;
+      }
+      return p;
+    });
+    return { normalized, changed };
+  };
+
+  const [products, setProducts] = useState<Product[]>(() =>
+    normalizeLegacyCustomStock(safeLoad(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS)).normalized
+  );
   const [vendors, setVendors] = useState<Vendor[]>(() => safeLoad(STORAGE_KEYS.VENDORS, INITIAL_VENDORS));
   const [purchases, setPurchases] = useState<PurchaseOrder[]>(() => safeLoad(STORAGE_KEYS.PURCHASES, INITIAL_PURCHASES));
   const [vendorPayments, setVendorPayments] = useState<VendorPaymentRecord[]>(() => safeLoad(STORAGE_KEYS.PAYMENTS, INITIAL_PAYMENTS));
@@ -780,7 +800,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setCompanies(INITIAL_COMPANIES);
         }
 
-        if (res.data.products && res.data.products.length > 0) setProducts(res.data.products);
+        if (res.data.products && res.data.products.length > 0) {
+          const { normalized, changed } = normalizeLegacyCustomStock(res.data.products);
+          setProducts(normalized);
+          if (changed.length > 0) {
+            changed.forEach((p) => asyncSyncProduct(p));
+          }
+        }
         else if (isSwitchingAccount) setProducts([]);
 
         if (res.data.customers && res.data.customers.length > 0) setCustomers(res.data.customers);
