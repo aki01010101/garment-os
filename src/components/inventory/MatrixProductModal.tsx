@@ -542,9 +542,9 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                     onChange={(e) => setTaxRate(Number(e.target.value))}
                     className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-xs"
                   >
-                    <option value={5}>5% (Garments ≤ ₹1,000)</option>
-                    <option value={12}>12% (Garments &gt; ₹1,000)</option>
-                    <option value={18}>18% (Accessories / Bags)</option>
+                    <option value={5}>5% (Garments ≤ ₹2,500)</option>
+                    <option value={18}>18% (Garments &gt; ₹2,500 &amp; Accessories)</option>
+                    <option value={12}>12% (Legacy / Other)</option>
                     <option value={0}>0% (Exempt)</option>
                   </select>
                 </div>
@@ -601,11 +601,10 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                       key={color}
                       type="button"
                       onClick={() => toggleColor(color)}
-                      className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer flex items-center gap-1.5 ${
-                        isSelected
+                      className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer flex items-center gap-1.5 ${isSelected
                           ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
                           : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                      }`}
+                        }`}
                     >
                       {isSelected && <Check className="w-3 h-3" />}
                       <span>{color}</span>

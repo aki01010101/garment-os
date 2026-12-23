@@ -594,11 +594,12 @@ export const POSBilling: React.FC = () => {
       
       const itemIsInclusive = item.product.taxInclusive !== undefined ? item.product.taxInclusive : isTaxInclusive;
 
-      // Dynamic Indian Garment GST Slabs: <= ₹1000 attracts 5%, > ₹1000 attracts 12%
+      // Dynamic Indian Garment GST Slabs (Sep 22, 2025 revision): <= ₹2,500 pre-tax attracts 5%, > ₹2,500 attracts 18%
       let taxRate = activeCompany.type === 'billed' ? item.product.taxRate : 0;
       if (activeCompany.type === 'billed' && activeCompany.enableDynamicGarmentGst !== false) {
         const netPerUnit = net / (item.quantity || 1);
-        taxRate = netPerUnit <= 1000 ? 5 : 12;
+        const preTaxPerUnit = itemIsInclusive ? netPerUnit / 1.05 : netPerUnit;
+        taxRate = preTaxPerUnit <= 2500 ? 5 : 18;
       }
 
       let tax = 0;
@@ -2527,12 +2528,13 @@ export const POSBilling: React.FC = () => {
                       const discount = (gross * item.discountPercent) / 100;
                       const net = gross - discount;
                       const netPerUnit = net / (item.quantity || 1);
+                      const itemIsInclusive = item.product.taxInclusive !== undefined ? item.product.taxInclusive : isTaxInclusive;
                       const isDynamicGstActive = activeCompany.type === 'billed' && activeCompany.enableDynamicGarmentGst !== false;
                       let taxRate = activeCompany.type === 'billed' ? item.product.taxRate : 0;
                       if (isDynamicGstActive) {
-                        taxRate = netPerUnit <= 1000 ? 5 : 12;
+                        const preTaxPerUnit = itemIsInclusive ? netPerUnit / 1.05 : netPerUnit;
+                        taxRate = preTaxPerUnit <= 2500 ? 5 : 18;
                       }
-                      const itemIsInclusive = item.product.taxInclusive !== undefined ? item.product.taxInclusive : isTaxInclusive;
                       let tax = 0;
                       let lineTotal = net;
 
@@ -2724,9 +2726,9 @@ export const POSBilling: React.FC = () => {
                                         ? 'bg-emerald-100 text-emerald-800'
                                         : 'bg-indigo-100 text-indigo-800'
                                     }`}
-                                    title={taxRate === 5 ? 'Item Net <= ₹1,000 (5% GST)' : 'Item Net > ₹1,000 (12% GST)'}
+                                    title={taxRate === 5 ? 'Pre-Tax Rate ≤ ₹2,500 (5% GST)' : 'Pre-Tax Rate > ₹2,500 (18% GST)'}
                                   >
-                                    {taxRate === 5 ? '≤₹1k' : '>₹1k'}
+                                    {taxRate === 5 ? '≤₹2.5k' : '>₹2.5k'}
                                   </span>
                                 )}
                               </div>
@@ -2760,17 +2762,18 @@ export const POSBilling: React.FC = () => {
                   const discount = (gross * item.discountPercent) / 100;
                   const net = gross - discount;
                   const netPerUnit = net / (item.quantity || 1);
+                  const itemIsInclusive =
+                    item.product.taxInclusive !== undefined
+                      ? item.product.taxInclusive
+                      : isTaxInclusive;
                   const isDynamicGstActive =
                     activeCompany.type === 'billed' &&
                     activeCompany.enableDynamicGarmentGst !== false;
                   let taxRate = activeCompany.type === 'billed' ? item.product.taxRate : 0;
                   if (isDynamicGstActive) {
-                    taxRate = netPerUnit <= 1000 ? 5 : 12;
+                    const preTaxPerUnit = itemIsInclusive ? netPerUnit / 1.05 : netPerUnit;
+                    taxRate = preTaxPerUnit <= 2500 ? 5 : 18;
                   }
-                  const itemIsInclusive =
-                    item.product.taxInclusive !== undefined
-                      ? item.product.taxInclusive
-                      : isTaxInclusive;
                   let tax = 0;
                   let lineTotal = net;
 

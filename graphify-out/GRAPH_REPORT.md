@@ -1,7 +1,7 @@
 # Graph Report - Garment POS  (2026-12-23)
 
 ## Corpus Check
-- 102 files · ~245,110 words
+- 102 files · ~245,183 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: .example 1, (none) 1, .webmanifest 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `936af01e`
+- Built from commit: `5291c50f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -56,8 +56,8 @@
 1. `useApp()` - 100 edges
 2. `react` - 73 edges
 3. `lucide-react` - 70 edges
-4. `getCloudUser()` - 47 edges
-5. `AppProvider()` - 47 edges
+4. `AppProvider()` - 47 edges
+5. `getCloudUser()` - 47 edges
 6. `AppContextType` - 42 edges
 7. `getSupabase()` - 35 edges
 8. `EscPosBuilder` - 32 edges

@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "src/components/companies/CompanySettings.tsx": {
-    "mtime": 1798022903.7866628,
-    "seen": 1798023549.57229,
-    "ast_hash": "ae255678906cc1c4775eca2539975f2e",
+    "mtime": 1798023845.1310737,
+    "seen": 1798023918.911173,
+    "ast_hash": "01f00cd73cb4509215695560dbd62259",
     "semantic_hash": ""
   },
   "src/components/crm/CustomerCRM.tsx": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "src/components/inventory/MatrixProductModal.tsx": {
-    "mtime": 1798023619.014855,
-    "seen": 1798023658.4189417,
-    "ast_hash": "9ea54f2d3be1a47735bbc303a3150e9b",
+    "mtime": 1798023834.1349673,
+    "seen": 1798023918.9184046,
+    "ast_hash": "548d9171403a2ad7c811731b5cc2f84a",
     "semantic_hash": ""
   },
   "src/components/inventory/StockAuditModal.tsx": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "src/components/landing/LandingPage.tsx": {
-    "mtime": 1793963197.327882,
-    "seen": 1794298521.7564182,
-    "ast_hash": "577e08e943609d9dc844249affff6afc",
+    "mtime": 1798023856.5511765,
+    "seen": 1798023918.9205017,
+    "ast_hash": "805423b5aef1c4c36d9bb5f4df0c46b2",
     "semantic_hash": ""
   },
   "src/components/onboarding/FirstTimeSetupModal.tsx": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "src/components/pos/POSBilling.tsx": {
-    "mtime": 1798022258.7970948,
-    "seen": 1798022444.1887074,
-    "ast_hash": "9491a8c556deb5aa0fa8d462b9c50ac3",
+    "mtime": 1798023833.8197753,
+    "seen": 1798023918.9319682,
+    "ast_hash": "5a369ae6affb653dd474a340a4ad1f35",
     "semantic_hash": ""
   },
   "src/components/pos/StoreCreditNotesModal.tsx": {
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "src/context/AppContext.tsx": {
-    "mtime": 1798022904.1606846,
-    "seen": 1798023549.5779285,
-    "ast_hash": "b43da48d4d8806540ad9123df1aa5c33",
+    "mtime": 1798023856.325377,
+    "seen": 1798023918.9502356,
+    "ast_hash": "25876624c97864858bce5cae817a660b",
     "semantic_hash": ""
   },
   "src/data/seedData.ts": {

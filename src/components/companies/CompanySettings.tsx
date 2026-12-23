@@ -320,7 +320,7 @@ export const CompanySettings: React.FC = () => {
                   )}
                   {isBilled && comp.enableDynamicGarmentGst !== false && (
                     <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
-                      Auto GST 5%/12%
+                      Auto GST 5%/18%
                     </span>
                   )}
                   {comp.googleReviewUrl && (
@@ -809,12 +809,12 @@ export const CompanySettings: React.FC = () => {
 
                           <div className="grid grid-cols-2 gap-2 pt-1 font-mono text-[11px]">
                             <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900">
-                              <span className="font-bold block">Net Rate ≤ ₹1,000</span>
+                              <span className="font-bold block">Pre-Tax Rate ≤ ₹2,500</span>
                               <span className="text-emerald-700 text-[10px]">Applies 5% GST</span>
                             </div>
                             <div className="p-2 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900">
-                              <span className="font-bold block">Net Rate &gt; ₹1,000</span>
-                              <span className="text-indigo-700 text-[10px]">Applies 12% GST</span>
+                              <span className="font-bold block">Pre-Tax Rate &gt; ₹2,500</span>
+                              <span className="text-indigo-700 text-[10px]">Applies 18% GST</span>
                             </div>
                           </div>
                         </div>

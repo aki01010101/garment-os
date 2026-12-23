@@ -2883,11 +2883,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const itemNet = itemGross - discount;
       const itemIsInclusive = item.product.taxInclusive !== undefined ? item.product.taxInclusive : defaultInclusive;
 
-      // Dynamic Indian Garment GST Slabs: 5% if net unit price <= 1000, 12% if > 1000
+      // Dynamic Indian Garment GST Slabs (Sep 22, 2025 revision): 5% if pre-tax unit price <= 2500, 18% if > 2500
       let taxRate = company.type === 'billed' ? item.product.taxRate : 0;
       if (company.type === 'billed' && company.enableDynamicGarmentGst !== false) {
         const netPerUnit = itemNet / (item.quantity || 1);
-        taxRate = netPerUnit <= 1000 ? 5 : 12;
+        const preTaxPerUnit = itemIsInclusive ? netPerUnit / 1.05 : netPerUnit;
+        taxRate = preTaxPerUnit <= 2500 ? 5 : 18;
       }
 
       let tax = 0;

@@ -80,8 +80,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [footfallPerDay, setFootfallPerDay] = useState<number>(65);
   const [avgTicketSize, setAvgTicketSize] = useState<number>(2400);
 
-  // Dynamic GST calculation for the live hero simulator
-  const gstRate = demoPrice <= 1000 ? 5 : 12;
+  // Dynamic GST calculation for the live hero simulator (Sep 22, 2025 revision: <= ₹2,500 pre-tax = 5%, > ₹2,500 = 18%)
+  const preTaxDemoPrice = demoIsInclusive ? demoPrice / 1.05 : demoPrice;
+  const gstRate = preTaxDemoPrice <= 2500 ? 5 : 18;
   const simulatedTax = useMemo(() => {
     if (demoIsInclusive) {
       const base = demoPrice / (1 + gstRate / 100);
@@ -182,7 +183,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               v2.4 RELEASE
             </span>
             <span className="text-slate-300 font-medium">
-              Dynamic Garment GST (5% & 12%), In-House Alteration Studio & 1-Click Store Credit Notes live!
+              Dynamic Garment GST (5% & 18%), In-House Alteration Studio & 1-Click Store Credit Notes live!
             </span>
           </div>
           <button
@@ -260,7 +261,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             {/* Subtitle */}
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-normal max-w-2xl mx-auto">
-              Generic POS software fails apparel retail. GarmentOS unifies dynamic Indian Garment GST slabs (5% vs 12%), in-house tailoring & alteration tracking, thermal barcode hangtags, and 1-click store credit notes into one blisteringly fast interface.
+              Generic POS software fails apparel retail. GarmentOS unifies dynamic Indian Garment GST slabs (5% vs 18%), in-house tailoring & alteration tracking, thermal barcode hangtags, and 1-click store credit notes into one blisteringly fast interface.
             </p>
 
             {/* CTA Group */}
@@ -361,7 +362,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-300 font-semibold">Test Indian Garment GST Rules:</span>
                       <span className="font-mono font-bold text-amber-400 text-xs">
-                        {demoPrice <= 1000 ? 'Slab 1: 5% GST (≤ ₹1,000)' : 'Slab 2: 12% GST (> ₹1,000)'}
+                        {gstRate === 5 ? 'Slab 1: 5% GST (≤ ₹2,500)' : 'Slab 2: 18% GST (> ₹2,500)'}
                       </span>
                     </div>
 
@@ -1086,7 +1087,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </span>
               </div>
               <p className="text-xs text-slate-700 leading-relaxed">
-                Includes automated 5% vs 12% Indian Garment GST,{' '}
+                Includes automated 5% vs 18% Indian Garment GST,{' '}
                 {quizTailoring === 'yes' ? 'Masterji alteration tracking slips, ' : ''}
                 {quizStoreType === 'multibranch' ? 'Multi-branch Stock Transfer Orders (STO), ' : ''}
                 and 1-click store credit notes.
@@ -1140,7 +1141,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 {'★'.repeat(5)}
               </div>
               <p className="text-xs text-slate-700 leading-relaxed italic">
-                "Our cashiers used to get confused calculating 5% vs 12% GST manually for kurtis and shirts. GarmentOS automated the slab logic completely and saved us countless audit headaches."
+                "Our cashiers used to get confused calculating 5% vs 18% GST manually for kurtis and shirts. GarmentOS automated the slab logic completely and saved us countless audit headaches."
               </p>
               <div className="pt-2 border-t border-slate-200">
                 <div className="font-bold text-slate-900 text-xs">Kavitha Sundaram</div>
