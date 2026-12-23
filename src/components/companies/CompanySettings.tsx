@@ -182,11 +182,10 @@ export const CompanySettings: React.FC = () => {
     if (editingCompany) {
       const updated = { ...formData, id: editingCompany.id };
       updateCompany(updated);
-      asyncSyncCompany(updated);
     } else {
       addCompany(formData);
     }
-    setToastMessage('Billing entity saved and synced to your cloud account!');
+    setToastMessage('Billing entity & invoice sequence saved and synced to database!');
     setTimeout(() => setToastMessage(null), 3500);
     setIsModalOpen(false);
   };

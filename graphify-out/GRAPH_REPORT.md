@@ -1,17 +1,17 @@
 # Graph Report - Garment POS  (2026-12-23)
 
 ## Corpus Check
-- 102 files · ~244,671 words
+- 102 files · ~244,789 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: .example 1, (none) 1, .webmanifest 1)
 
 ## Summary
-- 724 nodes · 2550 edges · 28 communities (20 shown, 8 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 116 edges (avg confidence: 0.85)
+- 724 nodes · 2549 edges · 28 communities (20 shown, 8 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 115 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a288c8ef`
+- Built from commit: `94ffd9d0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -48,8 +48,8 @@
 1. `useApp()` - 100 edges
 2. `react` - 73 edges
 3. `lucide-react` - 70 edges
-4. `getCloudUser()` - 47 edges
-5. `AppProvider()` - 47 edges
+4. `AppProvider()` - 47 edges
+5. `getCloudUser()` - 47 edges
 6. `AppContextType` - 42 edges
 7. `getSupabase()` - 35 edges
 8. `EscPosBuilder` - 32 edges
@@ -65,8 +65,8 @@
   vite.config.ts → src/server/printerBridge.js
 - `registerPrinterRoutes()` --calls--> `printRawToWindowsPrinter()`  [EXTRACTED]
   vite.config.ts → src/server/printerBridge.js
-- `PriceTagGenerator()` --calls--> `SearchableSelect()`  [EXTRACTED]
-  src/components/tags/PriceTagGenerator.tsx → src/components/common/SearchableSelect.tsx
+- `AppContextType` --references--> `BulkCsvImportRow`  [EXTRACTED]
+  src/context/AppContext.tsx → src/types.ts
 
 ## Import Cycles
 - None detected.

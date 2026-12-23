@@ -3130,15 +3130,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return updated;
     });
 
-    // 2. Increment Company Invoice Counter (only when auto-generated sequence was used)
+    // 2. Increment Company Invoice Counter (only when auto-generated sequence was used) & sync to Supabase
     if (invoiceNumber === defaultInvoiceNumber) {
+      const nextCompanyState = { ...company, currentInvoiceNumber: company.currentInvoiceNumber + 1 };
       setCompanies((prev) =>
-        prev.map((c) =>
-          c.id === company.id
-            ? { ...c, currentInvoiceNumber: c.currentInvoiceNumber + 1 }
-            : c
-        )
+        prev.map((c) => (c.id === company.id ? nextCompanyState : c))
       );
+      if (isSupabaseAutoSync) asyncSyncCompany(nextCompanyState);
     }
 
     // 3. Update customer CRM

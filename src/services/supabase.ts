@@ -1811,7 +1811,23 @@ export async function pullAllFromSupabase(): Promise<{
       });
     }
 
-    const filteredCompanies = filterByUser(companiesRes.data);
+    const filteredCompaniesRaw = filterByUser(companiesRes.data);
+    // Deduplicate companies by stripped id, preferring user-prefixed rows and newest updated_at
+    const dedupedCompaniesMap = new Map<string, any>();
+    [...filteredCompaniesRaw]
+      .sort((a: any, b: any) => {
+        const aPref = userId && typeof a.id === 'string' && a.id.startsWith(`${userId}_`) ? 1 : 0;
+        const bPref = userId && typeof b.id === 'string' && b.id.startsWith(`${userId}_`) ? 1 : 0;
+        if (bPref !== aPref) return bPref - aPref;
+        return new Date(b.updated_at || 0).getTime() - new Date(a.updated_at || 0).getTime();
+      })
+      .forEach((row: any) => {
+        const mapped = mapCompanyFromDb(row);
+        if (!dedupedCompaniesMap.has(mapped.id)) {
+          dedupedCompaniesMap.set(mapped.id, mapped);
+        }
+      });
+    const dedupedCompanies = Array.from(dedupedCompaniesMap.values());
     const filteredProducts = filterByUser(productsRes.data);
     const filteredCustomers = filterByUser(customersRes.data);
     const filteredSales = filterByUser(salesRes.data);
@@ -1838,7 +1854,7 @@ export async function pullAllFromSupabase(): Promise<{
           : undefined;
 
     const hasAnyCloudData = Boolean(
-      filteredCompanies.length > 0 ||
+      dedupedCompanies.length > 0 ||
       filteredProducts.length > 0 ||
       filteredCustomers.length > 0 ||
       filteredSales.length > 0 ||
@@ -1849,7 +1865,7 @@ export async function pullAllFromSupabase(): Promise<{
     );
 
     const result = {
-      companies: filteredCompanies.length > 0 ? filteredCompanies.map(mapCompanyFromDb) : undefined,
+      companies: dedupedCompanies.length > 0 ? dedupedCompanies : undefined,
       companiesUserScoped: hasUserScopedCompanies,
       products: filteredProducts.length > 0 ? filteredProducts.map(mapProductFromDb) : undefined,
       customers: filteredCustomers.length > 0 ? filteredCustomers.map(mapCustomerFromDb) : undefined,
@@ -1911,12 +1927,13 @@ export async function pullAllFromSupabase(): Promise<{
 // REAL-TIME BACKGROUND SYNC HELPERS (FOR IMMEDIATE PAGE ACTIONS)
 // -----------------------------------------------------------------------------
 
-export async function asyncSyncCompany(company: Company) {
+export async function asyncSyncCompany(company: Company): Promise<{ success: boolean; error?: string }> {
   try {
     const user = await getCloudUser();
-    await safeUpsert('companies', mapCompanyToDb(company, user?.id), user?.id);
-  } catch (err) {
+    return await safeUpsert('companies', mapCompanyToDb(company, user?.id), user?.id);
+  } catch (err: any) {
     console.warn('Background Supabase company sync error:', err);
+    return { success: false, error: err?.message };
   }
 }
 
