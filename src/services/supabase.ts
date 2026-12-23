@@ -845,6 +845,7 @@ export function mapStaffUserToDb(u: UserAccount, userId?: string) {
     avatar: u.avatar || '',
     designation: u.designation || '',
     allowed_tabs: u.allowedTabs || [],
+    module_permissions: u.modulePermissions || {},
     updated_at: new Date().toISOString(),
     ...(userId ? { user_id: userId } : {}),
   };
@@ -860,6 +861,7 @@ export function mapStaffUserFromDb(row: any): UserAccount {
     avatar: row.avatar || '',
     designation: row.designation || '',
     allowedTabs: row.allowed_tabs || undefined,
+    modulePermissions: row.module_permissions && Object.keys(row.module_permissions).length > 0 ? row.module_permissions : undefined,
   };
 }
 

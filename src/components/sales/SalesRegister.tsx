@@ -39,7 +39,12 @@ export const SalesRegister: React.FC = () => {
     setIsReceiptModalOpen,
     updateSale,
     deleteSale,
+    hasModuleAction,
   } = useApp();
+
+  const canEditSale = hasModuleAction('sales-register', 'edit');
+  const canDeleteSale = hasModuleAction('sales-register', 'delete');
+  const canExportSale = hasModuleAction('sales-register', 'export');
 
   const handleDeleteSale = (sale: SaleTransaction) => {
     const confirmed = window.confirm(
@@ -324,13 +329,15 @@ export const SalesRegister: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <button
-            onClick={handleExportCSV}
-            className="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold text-xs rounded-xl flex items-center gap-2 transition-colors cursor-pointer shadow-xs"
-          >
-            <Download className="w-4 h-4 text-slate-600" />
-            <span>Export CSV</span>
-          </button>
+          {canExportSale && (
+            <button
+              onClick={handleExportCSV}
+              className="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold text-xs rounded-xl flex items-center gap-2 transition-colors cursor-pointer shadow-xs"
+            >
+              <Download className="w-4 h-4 text-slate-600" />
+              <span>Export CSV</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -748,13 +755,15 @@ export const SalesRegister: React.FC = () => {
                               <Printer className="w-4 h-4" />
                             </button>
 
-                            <button
-                              onClick={() => handleOpenEdit(sale)}
-                              title="Edit Sale / Receipt Items"
-                              className="p-1.5 text-slate-600 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors cursor-pointer"
-                            >
-                              <Edit className="w-4 h-4" />
-                            </button>
+                            {canEditSale && (
+                              <button
+                                onClick={() => handleOpenEdit(sale)}
+                                title="Edit Sale / Receipt Items"
+                                className="p-1.5 text-slate-600 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors cursor-pointer"
+                              >
+                                <Edit className="w-4 h-4" />
+                              </button>
+                            )}
 
                             <button
                               onClick={() => handleWhatsAppReceipt(sale)}
@@ -764,13 +773,15 @@ export const SalesRegister: React.FC = () => {
                               <Share2 className="w-4 h-4" />
                             </button>
 
-                            <button
-                              onClick={() => handleDeleteSale(sale)}
-                              title="Delete Bill"
-                              className="p-1.5 text-slate-600 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+                            {canDeleteSale && (
+                              <button
+                                onClick={() => handleDeleteSale(sale)}
+                                title="Delete Bill"
+                                className="p-1.5 text-slate-600 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -983,21 +994,25 @@ export const SalesRegister: React.FC = () => {
                         <Share2 className="w-3.5 h-3.5" />
                       </button>
 
-                      <button
-                        onClick={() => handleOpenEdit(sale)}
-                        title="Edit Sale / Receipt Items"
-                        className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-lg transition-colors cursor-pointer"
-                      >
-                        <Edit className="w-3.5 h-3.5" />
-                      </button>
+                      {canEditSale && (
+                        <button
+                          onClick={() => handleOpenEdit(sale)}
+                          title="Edit Sale / Receipt Items"
+                          className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-lg transition-colors cursor-pointer"
+                        >
+                          <Edit className="w-3.5 h-3.5" />
+                        </button>
+                      )}
 
-                      <button
-                        onClick={() => handleDeleteSale(sale)}
-                        title="Delete Bill"
-                        className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {canDeleteSale && (
+                        <button
+                          onClick={() => handleDeleteSale(sale)}
+                          title="Delete Bill"
+                          className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
 

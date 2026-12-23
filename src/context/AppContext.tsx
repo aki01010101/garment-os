@@ -22,6 +22,9 @@ import {
   BulkCsvImportRow,
   UserAccount,
   UserRole,
+  PermissionAction,
+  ModulePermissionsMap,
+  getDefaultModulePermissions,
   SplitPaymentBreakdown,
   CodePrintType,
   QrPrintSize,
@@ -288,6 +291,7 @@ interface AppContextType {
   unlockScreen: (password: string) => { success: boolean; error?: string };
   switchUser: (account: UserAccount) => void;
   hasPermission: (tabKey: string) => boolean;
+  hasModuleAction: (tabKey: string, action: PermissionAction) => boolean;
 
   // User & Permission Management (Settings)
   addUser: (user: Omit<UserAccount, 'id'>) => UserAccount;
@@ -295,7 +299,7 @@ interface AppContextType {
   deleteUser: (id: string) => { success: boolean; message?: string };
   updateUserPassword: (userId: string, newPassword: string) => void;
   updateUserRole: (userId: string, newRole: UserRole) => void;
-  updateUserPermissions: (userId: string, allowedTabs: string[]) => void;
+  updateUserPermissions: (userId: string, allowedTabs: string[], modulePermissions?: ModulePermissionsMap) => void;
 
   // Security & Global Thresholds
   autoLockMinutes: number;
@@ -1137,11 +1141,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const active = users.find((u) => u.id === currentUser.id) || currentUser;
     // 1. Admin ALWAYS has unrestricted access to all tabs
     if (active.role === 'admin') return true;
-    // 2. Explicit customized permissions for staff
+    // 2. Granular modulePermissions check (view action)
+    if (active.modulePermissions && tabKey in active.modulePermissions) {
+      return active.modulePermissions[tabKey].includes('view');
+    }
+    // 3. Explicit customized permissions for staff
     if (active.allowedTabs && active.allowedTabs.length > 0) {
       return active.allowedTabs.includes(tabKey);
     }
-    // 3. Default Role Matrix
+    // 4. Default Role Matrix
     if (active.role === 'store_manager') {
       // Store managers access all daily operations, but are restricted from P&L/Tax Reports and Settings
       return !['reports', 'companies', 'settings'].includes(tabKey);
@@ -1151,6 +1159,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return ['pos', 'returns', 'alterations', 'sales-register', 'khata'].includes(tabKey);
     }
     return false;
+  };
+
+  const hasModuleAction = (tabKey: string, action: PermissionAction): boolean => {
+    const active = users.find((u) => u.id === currentUser.id) || currentUser;
+    if (active.role === 'admin') return true;
+    if (active.modulePermissions && tabKey in active.modulePermissions) {
+      return active.modulePermissions[tabKey].includes(action);
+    }
+    const defaults = getDefaultModulePermissions(active.role, active.allowedTabs);
+    return defaults[tabKey]?.includes(action) ?? false;
   };
 
   // User Management Methods
@@ -1215,11 +1233,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (isSupabaseAutoSync) asyncSyncStaffUsers(nextUsers);
   };
 
-  const updateUserPermissions = (userId: string, allowedTabs: string[]) => {
-    const nextUsers = users.map((u) => (u.id === userId ? { ...u, allowedTabs } : u));
+  const updateUserPermissions = (
+    userId: string,
+    allowedTabs: string[],
+    modulePermissions?: ModulePermissionsMap
+  ) => {
+    const nextUsers = users.map((u) =>
+      u.id === userId
+        ? {
+            ...u,
+            allowedTabs,
+            ...(modulePermissions !== undefined ? { modulePermissions } : {}),
+          }
+        : u
+    );
     setUsers(nextUsers);
     if (currentUser.id === userId) {
-      setCurrentUser((prev) => ({ ...prev, allowedTabs }));
+      setCurrentUser((prev) => {
+        const updated = {
+          ...prev,
+          allowedTabs,
+          ...(modulePermissions !== undefined ? { modulePermissions } : {}),
+        };
+        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(updated));
+        return updated;
+      });
     }
     if (isSupabaseAutoSync) asyncSyncStaffUsers(nextUsers);
   };
@@ -3835,6 +3873,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         unlockScreen,
         switchUser,
         hasPermission,
+        hasModuleAction,
         // User & Permission Management (Settings)
         addUser,
         updateUser,

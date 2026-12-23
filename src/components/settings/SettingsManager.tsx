@@ -2,7 +2,16 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { CompanySettings } from '../companies/CompanySettings';
 import { StorePortalSettings } from './StorePortalSettings';
-import { UserAccount, UserRole, ALL_APP_TABS, QR_SIZE_PIXELS } from '../../types';
+import {
+  UserAccount,
+  UserRole,
+  ALL_APP_TABS,
+  ALL_PERMISSION_ACTIONS,
+  PermissionAction,
+  ModulePermissionsMap,
+  getDefaultModulePermissions,
+  QR_SIZE_PIXELS,
+} from '../../types';
 import {
   Settings,
   Users,
@@ -132,6 +141,7 @@ export const SettingsManager: React.FC = () => {
   // Permissions Modal
   const [permissionTargetUser, setPermissionTargetUser] = useState<UserAccount | null>(null);
   const [selectedTabs, setSelectedTabs] = useState<string[]>([]);
+  const [selectedModulePerms, setSelectedModulePerms] = useState<ModulePermissionsMap>({});
 
   // Add User Modal
   const [isAddUserOpen, setIsAddUserOpen] = useState(false);
@@ -304,36 +314,111 @@ export const SettingsManager: React.FC = () => {
   // Open Permissions Modal
   const handleOpenPermissions = (user: UserAccount) => {
     setPermissionTargetUser(user);
-    if (user.allowedTabs && user.allowedTabs.length > 0) {
-      setSelectedTabs([...user.allowedTabs]);
-    } else {
-      // Use role defaults
-      const defaults = ALL_APP_TABS.filter((tab) => tab.defaultRoles.includes(user.role)).map(
-        (t) => t.id
-      );
-      setSelectedTabs(defaults);
+    const defaults = getDefaultModulePermissions(user.role, user.allowedTabs);
+    const merged: ModulePermissionsMap = {};
+    for (const tab of ALL_APP_TABS) {
+      merged[tab.id] = user.modulePermissions?.[tab.id]
+        ? [...user.modulePermissions[tab.id]]
+        : [...(defaults[tab.id] || [])];
     }
+    setSelectedModulePerms(merged);
+    setSelectedTabs(
+      Object.entries(merged)
+        .filter(([, actions]) => actions.includes('view'))
+        .map(([id]) => id)
+    );
   };
 
-  const handleToggleTabPermission = (tabId: string) => {
-    setSelectedTabs((prev) =>
-      prev.includes(tabId) ? prev.filter((id) => id !== tabId) : [...prev, tabId]
+  const syncTabsFromMatrix = (matrix: ModulePermissionsMap) => {
+    setSelectedTabs(
+      Object.entries(matrix)
+        .filter(([, actions]) => actions.includes('view'))
+        .map(([id]) => id)
     );
+  };
+
+  const handleToggleActionPermission = (tabId: string, action: PermissionAction) => {
+    setSelectedModulePerms((prev) => {
+      const current = prev[tabId] || [];
+      let nextActions: PermissionAction[];
+      if (action === 'view') {
+        nextActions = current.includes('view') ? [] : ['view'];
+      } else if (current.includes(action)) {
+        nextActions = current.filter((a) => a !== action);
+      } else {
+        nextActions = Array.from(new Set([...current, 'view', action]));
+      }
+      const next = { ...prev, [tabId]: nextActions };
+      syncTabsFromMatrix(next);
+      return next;
+    });
+  };
+
+  const handleToggleAllModuleActions = (tabId: string) => {
+    setSelectedModulePerms((prev) => {
+      const current = prev[tabId] || [];
+      const hasAll = ALL_PERMISSION_ACTIONS.every((a) => current.includes(a.id));
+      const nextActions: PermissionAction[] = hasAll
+        ? []
+        : ALL_PERMISSION_ACTIONS.map((a) => a.id);
+      const next = { ...prev, [tabId]: nextActions };
+      syncTabsFromMatrix(next);
+      return next;
+    });
+  };
+
+  const handleToggleColumnAction = (action: PermissionAction) => {
+    setSelectedModulePerms((prev) => {
+      const allChecked = ALL_APP_TABS.every((t) => (prev[t.id] || []).includes(action));
+      const next: ModulePermissionsMap = {};
+      for (const tab of ALL_APP_TABS) {
+        const current = prev[tab.id] || [];
+        if (allChecked) {
+          next[tab.id] = action === 'view' ? [] : current.filter((a) => a !== action);
+        } else {
+          next[tab.id] = Array.from(new Set([...current, 'view', action]));
+        }
+      }
+      syncTabsFromMatrix(next);
+      return next;
+    });
+  };
+
+  const applyPermissionPreset = (preset: 'all' | 'view_only' | 'pos_cashier') => {
+    const next: ModulePermissionsMap = {};
+    if (preset === 'all') {
+      for (const tab of ALL_APP_TABS) {
+        next[tab.id] = ALL_PERMISSION_ACTIONS.map((a) => a.id);
+      }
+    } else if (preset === 'view_only') {
+      for (const tab of ALL_APP_TABS) {
+        next[tab.id] = ['view'];
+      }
+    } else {
+      const cashierTabs = ['pos', 'sales-register', 'returns', 'alterations', 'khata'];
+      for (const tab of ALL_APP_TABS) {
+        next[tab.id] = cashierTabs.includes(tab.id) ? ['view', 'add', 'edit', 'export'] : [];
+      }
+    }
+    setSelectedModulePerms(next);
+    syncTabsFromMatrix(next);
   };
 
   const handleSavePermissions = () => {
     if (!permissionTargetUser) return;
-    updateUserPermissions(permissionTargetUser.id, selectedTabs);
+    const derivedTabs = Object.entries(selectedModulePerms)
+      .filter(([, actions]) => actions.includes('view'))
+      .map(([id]) => id);
+    updateUserPermissions(permissionTargetUser.id, derivedTabs, selectedModulePerms);
     setPermissionTargetUser(null);
     showToast(`Permissions updated for ${permissionTargetUser.fullName}!`);
   };
 
   const handleResetToRoleDefaultPermissions = () => {
     if (!permissionTargetUser) return;
-    const defaults = ALL_APP_TABS.filter((tab) =>
-      tab.defaultRoles.includes(permissionTargetUser.role)
-    ).map((t) => t.id);
-    setSelectedTabs(defaults);
+    const defaults = getDefaultModulePermissions(permissionTargetUser.role);
+    setSelectedModulePerms(defaults);
+    syncTabsFromMatrix(defaults);
   };
 
   // Create New User
@@ -556,9 +641,11 @@ export const SettingsManager: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {users.map((user) => {
               const isCurrent = user.id === currentUser.id;
-              const allowedCount = user.allowedTabs
-                ? user.allowedTabs.length
-                : ALL_APP_TABS.filter((t) => t.defaultRoles.includes(user.role)).length;
+              const allowedCount = user.modulePermissions
+                ? ALL_APP_TABS.filter((t) => user.modulePermissions?.[t.id]?.includes('view')).length
+                : user.allowedTabs
+                  ? user.allowedTabs.length
+                  : ALL_APP_TABS.filter((t) => t.defaultRoles.includes(user.role)).length;
 
               return (
                 <div
@@ -1749,10 +1836,10 @@ export const SettingsManager: React.FC = () => {
         </div>
       )}
 
-      {/* MODAL 3: Granular Permissions Checklist */}
+      {/* MODAL 3: Granular Permissions Matrix Table */}
       {permissionTargetUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto no-print">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-xl w-full border border-slate-200 overflow-hidden flex flex-col">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full border border-slate-200 overflow-hidden flex flex-col">
             <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <Shield className="w-5 h-5 text-indigo-400" />
@@ -1761,38 +1848,45 @@ export const SettingsManager: React.FC = () => {
                     Module Permissions: {permissionTargetUser.fullName}
                   </h3>
                   <p className="text-[11px] text-slate-400">
-                    Role: {permissionTargetUser.role.replace('_', ' ')} • Select allowed tabs
+                    Role: {permissionTargetUser.role.replace('_', ' ')} • Configure View, Add, Edit, Delete & Export permissions per module
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setPermissionTargetUser(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-slate-400 hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-6 space-y-4 overflow-y-auto max-h-[65vh]">
+            <div className="p-5 space-y-4 overflow-y-auto max-h-[70vh]">
               {/* Quick Preset Buttons */}
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 text-xs">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                   Quick Presets:
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setSelectedTabs(ALL_APP_TABS.map((t) => t.id))}
+                    onClick={() => applyPermissionPreset('all')}
                     className="px-2.5 py-1 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded text-[11px] font-semibold cursor-pointer"
                   >
-                    Select All
+                    Full Access (All)
                   </button>
                   <button
                     type="button"
-                    onClick={() => setSelectedTabs(['pos'])}
+                    onClick={() => applyPermissionPreset('view_only')}
+                    className="px-2.5 py-1 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded text-[11px] font-semibold cursor-pointer"
+                  >
+                    View Only
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyPermissionPreset('pos_cashier')}
                     className="px-2.5 py-1 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded text-[11px] font-semibold cursor-pointer"
                   >
-                    POS Only
+                    POS Cashier
                   </button>
                   <button
                     type="button"
@@ -1805,42 +1899,114 @@ export const SettingsManager: React.FC = () => {
                 </div>
               </div>
 
-              {/* Checklist Grid */}
-              <div className="space-y-2">
-                {ALL_APP_TABS.map((tab) => {
-                  const isChecked = selectedTabs.includes(tab.id);
+              {/* Permissions Matrix Table */}
+              <div className="border border-slate-200 rounded-xl overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead className="bg-slate-50 border-b border-slate-200 sticky top-0 z-10">
+                    <tr>
+                      <th className="py-2.5 px-4 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                        Module / Screen
+                      </th>
+                      {ALL_PERMISSION_ACTIONS.map((action) => {
+                        const allChecked = ALL_APP_TABS.every((t) =>
+                          (selectedModulePerms[t.id] || []).includes(action.id)
+                        );
+                        return (
+                          <th
+                            key={action.id}
+                            className="py-2.5 px-2.5 text-center text-[11px] font-bold uppercase tracking-wider text-slate-600 w-20"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => handleToggleColumnAction(action.id)}
+                              title={`Toggle ${action.label} for all modules`}
+                              className="inline-flex flex-col items-center gap-0.5 hover:text-indigo-600 cursor-pointer"
+                            >
+                              <span>{action.label}</span>
+                              <span
+                                className={`text-[9px] font-medium px-1.5 rounded ${
+                                  allChecked
+                                    ? 'bg-indigo-100 text-indigo-700'
+                                    : 'bg-slate-200/70 text-slate-500'
+                                }`}
+                              >
+                                {allChecked ? 'All' : 'Toggle'}
+                              </span>
+                            </button>
+                          </th>
+                        );
+                      })}
+                      <th className="py-2.5 px-3 text-center text-[11px] font-bold uppercase tracking-wider text-slate-600 w-16">
+                        All
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-xs">
+                    {ALL_APP_TABS.map((tab) => {
+                      const actions = selectedModulePerms[tab.id] || [];
+                      const isViewEnabled = actions.includes('view');
+                      const hasAll = ALL_PERMISSION_ACTIONS.every((a) => actions.includes(a.id));
 
-                  return (
-                    <label
-                      key={tab.id}
-                      onClick={() => handleToggleTabPermission(tab.id)}
-                      className={`flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer select-none ${isChecked
-                        ? 'bg-indigo-50/60 border-indigo-200'
-                        : 'bg-white border-slate-200 hover:bg-slate-50'
-                        }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => { }} // Handled by container onClick
-                        className="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-xs text-slate-900">{tab.label}</span>
-                          <span className="text-[10px] font-mono text-slate-400">({tab.id})</span>
-                        </div>
-                        <p className="text-[11px] text-slate-500 mt-0.5">{tab.desc}</p>
-                      </div>
-                    </label>
-                  );
-                })}
+                      return (
+                        <tr
+                          key={tab.id}
+                          className={`transition-colors ${
+                            isViewEnabled ? 'bg-indigo-50/25 hover:bg-indigo-50/45' : 'bg-white hover:bg-slate-50'
+                          }`}
+                        >
+                          <td className="py-2.5 px-4">
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-xs text-slate-900">{tab.label}</span>
+                              <span className="text-[10px] font-mono text-slate-400">({tab.id})</span>
+                            </div>
+                            <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">{tab.desc}</p>
+                          </td>
+                          {ALL_PERMISSION_ACTIONS.map((action) => {
+                            const isChecked = actions.includes(action.id);
+                            const isDelete = action.id === 'delete';
+                            return (
+                              <td key={action.id} className="py-2.5 px-2.5 text-center">
+                                <input
+                                  type="checkbox"
+                                  checked={isChecked}
+                                  onChange={() => handleToggleActionPermission(tab.id, action.id)}
+                                  aria-label={`${tab.label} ${action.label}`}
+                                  className={`w-4 h-4 rounded border-slate-300 cursor-pointer ${
+                                    isDelete
+                                      ? 'text-rose-600 focus:ring-rose-500'
+                                      : 'text-indigo-600 focus:ring-indigo-500'
+                                  }`}
+                                />
+                              </td>
+                            );
+                          })}
+                          <td className="py-2.5 px-3 text-center">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleAllModuleActions(tab.id)}
+                              title={`Toggle all permissions for ${tab.label}`}
+                              className={`px-2 py-1 rounded text-[10px] font-bold cursor-pointer transition-colors ${
+                                hasAll
+                                  ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+                                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                              }`}
+                            >
+                              {hasAll ? 'Full' : 'All'}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </div>
 
             <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-600">
-                {selectedTabs.length} of {ALL_APP_TABS.length} modules granted
+                {selectedTabs.length} of {ALL_APP_TABS.length} modules enabled •{' '}
+                {Object.values(selectedModulePerms).reduce((sum, arr) => sum + arr.length, 0)}{' '}
+                action permissions granted
               </span>
               <div className="flex items-center gap-2">
                 <button

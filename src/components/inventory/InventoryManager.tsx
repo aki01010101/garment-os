@@ -70,7 +70,12 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
     addMatrixProducts,
     saveStockAudit,
     applyStockAuditReconciliation,
+    hasModuleAction,
   } = useApp();
+
+  const canAddInventory = hasModuleAction('inventory', 'add');
+  const canEditInventory = hasModuleAction('inventory', 'edit');
+  const canDeleteInventory = hasModuleAction('inventory', 'delete');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -364,14 +369,16 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
           </button>
 
           {/* Matrix Variant Generator */}
-          <button
-            onClick={() => setIsMatrixModalOpen(true)}
-            className="px-3.5 py-1.5 text-xs font-semibold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
-            title="Batch generate size and color variant matrix with automated SKUs and barcodes"
-          >
-            <Grid className="w-3.5 h-3.5 text-indigo-600" />
-            <span>Matrix Variants</span>
-          </button>
+          {canAddInventory && (
+            <button
+              onClick={() => setIsMatrixModalOpen(true)}
+              className="px-3.5 py-1.5 text-xs font-semibold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Batch generate size and color variant matrix with automated SKUs and barcodes"
+            >
+              <Grid className="w-3.5 h-3.5 text-indigo-600" />
+              <span>Matrix Variants</span>
+            </button>
+          )}
 
           {/* Multi-Branch Stock Transfers (STO) */}
           <button
@@ -413,13 +420,15 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
             <span>WhatsApp Lookbook</span>
           </button>
 
-          <button
-            onClick={() => setIsCsvModalOpen(true)}
-            className="px-3.5 py-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Bulk CSV Import</span>
-          </button>
+          {canAddInventory && (
+            <button
+              onClick={() => setIsCsvModalOpen(true)}
+              className="px-3.5 py-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Bulk CSV Import</span>
+            </button>
+          )}
 
           {onNavigateToTags && (
             <button
@@ -430,13 +439,15 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
               <span>Print Price Tags</span>
             </button>
           )}
-          <button
-            onClick={handleOpenAdd}
-            className="px-4 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add New Garment</span>
-          </button>
+          {canAddInventory && (
+            <button
+              onClick={handleOpenAdd}
+              className="px-4 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add New Garment</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -834,34 +845,40 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
 
                   <td className="py-3 px-4 text-center">
                     <div className="flex items-center justify-center gap-1.5">
-                      <button
-                        onClick={() => {
-                          setAdjustingProduct(p);
-                          setStockDelta(0);
-                        }}
-                        title="Stock Audit / Adjustment"
-                        className="p-1.5 text-slate-500 hover:text-indigo-600 rounded hover:bg-slate-100"
-                      >
-                        <ArrowUpDown className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => handleOpenEdit(p)}
-                        title="Edit Product"
-                        className="p-1.5 text-slate-500 hover:text-slate-900 rounded hover:bg-slate-100"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => {
-                          if (confirm(`Delete garment variant "${p.name} (${p.size})"?`)) {
-                            deleteProduct(p.id);
-                          }
-                        }}
-                        title="Delete Product"
-                        className="p-1.5 text-slate-400 hover:text-rose-600 rounded hover:bg-slate-100"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {canEditInventory && (
+                        <>
+                          <button
+                            onClick={() => {
+                              setAdjustingProduct(p);
+                              setStockDelta(0);
+                            }}
+                            title="Stock Audit / Adjustment"
+                            className="p-1.5 text-slate-500 hover:text-indigo-600 rounded hover:bg-slate-100"
+                          >
+                            <ArrowUpDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleOpenEdit(p)}
+                            title="Edit Product"
+                            className="p-1.5 text-slate-500 hover:text-slate-900 rounded hover:bg-slate-100"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
+                      {canDeleteInventory && (
+                        <button
+                          onClick={() => {
+                            if (confirm(`Delete garment variant "${p.name} (${p.size})"?`)) {
+                              deleteProduct(p.id);
+                            }
+                          }}
+                          title="Delete Product"
+                          className="p-1.5 text-slate-400 hover:text-rose-600 rounded hover:bg-slate-100"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -955,36 +972,42 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
 
                 {/* Action Buttons */}
                 <div className="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-100">
-                  <button
-                    onClick={() => {
-                      setAdjustingProduct(p);
-                      setStockDelta(0);
-                    }}
-                    className="px-2.5 py-1.5 min-h-[36px] text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg flex items-center gap-1 cursor-pointer transition-colors"
-                  >
-                    <ArrowUpDown className="w-3.5 h-3.5" />
-                    <span>Adjust Stock</span>
-                  </button>
+                  {canEditInventory && (
+                    <>
+                      <button
+                        onClick={() => {
+                          setAdjustingProduct(p);
+                          setStockDelta(0);
+                        }}
+                        className="px-2.5 py-1.5 min-h-[36px] text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg flex items-center gap-1 cursor-pointer transition-colors"
+                      >
+                        <ArrowUpDown className="w-3.5 h-3.5" />
+                        <span>Adjust Stock</span>
+                      </button>
 
-                  <button
-                    onClick={() => handleOpenEdit(p)}
-                    className="px-2.5 py-1.5 min-h-[36px] text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1 cursor-pointer transition-colors"
-                  >
-                    <Edit2 className="w-3.5 h-3.5" />
-                    <span>Edit</span>
-                  </button>
+                      <button
+                        onClick={() => handleOpenEdit(p)}
+                        className="px-2.5 py-1.5 min-h-[36px] text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1 cursor-pointer transition-colors"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+                    </>
+                  )}
 
-                  <button
-                    onClick={() => {
-                      if (confirm(`Delete garment variant "${p.name} (${p.size})"?`)) {
-                        deleteProduct(p.id);
-                      }
-                    }}
-                    className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer transition-colors"
-                    title="Delete Product"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  {canDeleteInventory && (
+                    <button
+                      onClick={() => {
+                        if (confirm(`Delete garment variant "${p.name} (${p.size})"?`)) {
+                          deleteProduct(p.id);
+                        }
+                      }}
+                      className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer transition-colors"
+                      title="Delete Product"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
             );

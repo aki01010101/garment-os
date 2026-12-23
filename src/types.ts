@@ -850,6 +850,18 @@ export const QR_SIZE_PIXELS: Record<QrPrintSize, number> = {
   xlarge: 195,
 };
 
+export type PermissionAction = 'view' | 'add' | 'edit' | 'delete' | 'export';
+
+export const ALL_PERMISSION_ACTIONS: { id: PermissionAction; label: string }[] = [
+  { id: 'view', label: 'View' },
+  { id: 'add', label: 'Add' },
+  { id: 'edit', label: 'Edit' },
+  { id: 'delete', label: 'Delete' },
+  { id: 'export', label: 'Export' },
+];
+
+export type ModulePermissionsMap = Record<string, PermissionAction[]>;
+
 export interface AppTabDefinition {
   id: string;
   label: string;
@@ -859,10 +871,12 @@ export interface AppTabDefinition {
 
 export const ALL_APP_TABS: AppTabDefinition[] = [
   { id: 'pos', label: 'POS Billing', desc: 'Fast billing, barcode scanning, cart & instant thermal receipt', defaultRoles: ['admin', 'store_manager', 'sales_cashier'] },
+  { id: 'sales-register', label: 'Sales Register', desc: 'Invoice history, bill editing, receipts & bill deletion', defaultRoles: ['admin', 'store_manager', 'sales_cashier'] },
   { id: 'inventory', label: 'Inventory', desc: 'Garments catalog, stock auditing, low-stock alerts, CSV import', defaultRoles: ['admin', 'store_manager'] },
   { id: 'tags', label: 'Price Tags', desc: '58mm thermal barcode price tag generator & batch print', defaultRoles: ['admin', 'store_manager'] },
   { id: 'vendors', label: 'Vendors & Stock', desc: 'Fabric vendors, dual-ledger purchases & payment settlements', defaultRoles: ['admin', 'store_manager'] },
   { id: 'returns', label: 'Returns & Credit', desc: 'Item returns, exchange handling & credit note vouchers', defaultRoles: ['admin', 'store_manager', 'sales_cashier'] },
+  { id: 'khata', label: 'Customer Khata', desc: 'Customer credit ledger, udhar balance & payment settlements', defaultRoles: ['admin', 'store_manager', 'sales_cashier'] },
   { id: 'alterations', label: 'Alterations', desc: 'Tailoring measurement tracker & garment staple slips', defaultRoles: ['admin', 'store_manager', 'sales_cashier'] },
   { id: 'cash', label: 'Day Register (Z)', desc: 'Till float, petty shop expenses, and day-end reconciliation', defaultRoles: ['admin', 'store_manager'] },
   { id: 'crm', label: 'CRM & Loyalty', desc: 'Customer phone directory, purchase history & loyalty points', defaultRoles: ['admin', 'store_manager'] },
@@ -870,6 +884,28 @@ export const ALL_APP_TABS: AppTabDefinition[] = [
   { id: 'customer-display', label: 'Customer Screen', desc: 'Customize secondary customer display, festive themes, slideshow, promotional media & payment QR', defaultRoles: ['admin', 'store_manager'] },
   { id: 'settings', label: 'Settings', desc: 'Billing entities, user roles, passwords, and permissions', defaultRoles: ['admin'] },
 ];
+
+export function getDefaultModulePermissions(role: UserRole, allowedTabs?: string[]): ModulePermissionsMap {
+  const map: ModulePermissionsMap = {};
+  const allActions: PermissionAction[] = ['view', 'add', 'edit', 'delete', 'export'];
+  const cashierActions: PermissionAction[] = ['view', 'add', 'edit', 'export'];
+
+  for (const tab of ALL_APP_TABS) {
+    const isAllowed =
+      role === 'admin'
+        ? true
+        : allowedTabs && allowedTabs.length > 0
+          ? allowedTabs.includes(tab.id)
+          : tab.defaultRoles.includes(role);
+
+    if (isAllowed) {
+      map[tab.id] = role === 'sales_cashier' ? [...cashierActions] : [...allActions];
+    } else {
+      map[tab.id] = [];
+    }
+  }
+  return map;
+}
 
 export interface UserAccount {
   id: string;
@@ -880,6 +916,7 @@ export interface UserAccount {
   avatar: string;
   designation: string;
   allowedTabs?: string[]; // Custom permission overrides; if omitted, role defaults apply
+  modulePermissions?: ModulePermissionsMap; // Granular per-module table actions (view, add, edit, delete, export)
 }
 
 export interface AuthState {

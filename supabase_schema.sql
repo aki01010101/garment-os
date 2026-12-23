@@ -250,6 +250,7 @@ CREATE TABLE IF NOT EXISTS staff_users (
   avatar TEXT,
   designation TEXT,
   allowed_tabs JSONB DEFAULT '[]'::jsonb,
+  module_permissions JSONB DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
