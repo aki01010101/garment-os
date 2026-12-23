@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import { compressImageFileToDataUrl } from '../../utils/imageCompress';
+import { SearchableSelect } from '../common/SearchableSelect';
 import {
   Product,
   ClothingCategory,
@@ -663,30 +664,33 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
           </div>
 
           {/* Stock Status Filter */}
-          <select
+          <SearchableSelect
             value={stockStatusFilter}
-            onChange={(e) => setStockStatusFilter(e.target.value as any)}
-            className="px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium"
-          >
-            <option value="all">All Stock Levels</option>
-            <option value="low">Low Stock (≤ Alert)</option>
-            <option value="out">Out of Stock (0)</option>
-          </select>
+            onChange={(val) => setStockStatusFilter(val as any)}
+            searchPlaceholder="Filter stock..."
+            className="px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium min-w-[140px]"
+            options={[
+              { value: 'all', label: 'All Stock Levels' },
+              { value: 'low', label: 'Low Stock (≤ Alert)' },
+              { value: 'out', label: 'Out of Stock (0)' },
+            ]}
+          />
 
           {/* Size Filter */}
-          <select
+          <SearchableSelect
             value={sizeFilter}
-            onChange={(e) => setSizeFilter(e.target.value)}
-            className="px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium font-mono"
-            title="Filter by garment size"
-          >
-            <option value="all">All Sizes</option>
-            {uniqueSizesInCatalog.map((sz) => (
-              <option key={sz} value={sz}>
-                Size: {sz}
-              </option>
-            ))}
-          </select>
+            onChange={setSizeFilter}
+            searchPlaceholder="Search size..."
+            className="px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium font-mono min-w-[120px]"
+            options={[
+              { value: 'all', label: 'All Sizes' },
+              ...uniqueSizesInCatalog.map((sz) => ({
+                value: sz,
+                label: `Size: ${sz}`,
+                keywords: sz,
+              })),
+            ]}
+          />
         </div>
       </div>
 

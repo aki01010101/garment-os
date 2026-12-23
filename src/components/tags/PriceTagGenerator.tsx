@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { BarcodeSvg } from '../common/BarcodeSvg';
+import { SearchableSelect } from '../common/SearchableSelect';
 import { printPriceTagsHtml, PriceTagFormat } from '../../utils/printReceipt';
 import { CodePrintType } from '../../types';
 import {
@@ -433,41 +434,39 @@ export const PriceTagGenerator: React.FC = () => {
                   <label className="block text-slate-600 font-medium mb-1">
                     Tag & Label Format
                   </label>
-                  <select
+                  <SearchableSelect
                     value={rollSize}
-                    onChange={(e) => setAndSaveRollSize(e.target.value as PriceTagFormat)}
+                    onChange={(val) => setAndSaveRollSize(val as PriceTagFormat)}
+                    searchPlaceholder="Search format..."
                     className="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold"
-                  >
-                    <optgroup label="Thermal Roll Printers (Everycom / Zebra / TVS)">
-                      <option value="50x25">50mm x 25mm (Standard 2"x1" Roll)</option>
-                      <option value="50x32">50mm x 32mm (Extended 2"x1.25" Roll)</option>
-                    </optgroup>
-                    <optgroup label="Boutique Luxury Tag (Laser / Inkjet / Card)">
-                      <option value="hang-tag">Cardboard Hang-Tag (48x82mm + String Hole)</option>
-                    </optgroup>
-                    <optgroup label="Standard A4 Laser Sticker Sheets (Avery)">
-                      <option value="a4-24">A4 Sheet 24-Up (3 cols × 8 rows · 70x37mm)</option>
-                      <option value="a4-40">A4 Sheet 40-Up (4 cols × 10 rows · 48.5x25.4mm)</option>
-                      <option value="a4-65">A4 Sheet 65-Up (5 cols × 13 rows · 38x21.2mm)</option>
-                    </optgroup>
-                  </select>
+                    options={[
+                      { value: '50x25', label: '50mm x 25mm (2"x1" Roll)', sublabel: 'Thermal Roll Printer' },
+                      { value: '50x32', label: '50mm x 32mm (2"x1.25" Roll)', sublabel: 'Thermal Roll Printer' },
+                      { value: 'hang-tag', label: 'Cardboard Hang-Tag (48x82mm)', sublabel: 'Boutique Luxury Tag' },
+                      { value: 'a4-24', label: 'A4 Sheet 24-Up (70x37mm)', sublabel: 'A4 Laser Sticker Sheet' },
+                      { value: 'a4-40', label: 'A4 Sheet 40-Up (48.5x25.4mm)', sublabel: 'A4 Laser Sticker Sheet' },
+                      { value: 'a4-65', label: 'A4 Sheet 65-Up (38x21.2mm)', sublabel: 'A4 Laser Sticker Sheet' },
+                    ]}
+                  />
                 </div>
 
                 <div>
                   <label className="block text-slate-600 font-medium mb-1">
                     Promotional Tag (%)
                   </label>
-                  <select
-                    value={saleOfferPercentage}
-                    onChange={(e) => setSaleOfferPercentage(Number(e.target.value))}
+                  <SearchableSelect
+                    value={String(saleOfferPercentage)}
+                    onChange={(val) => setSaleOfferPercentage(Number(val))}
+                    searchPlaceholder="Search offer %..."
                     className="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
-                  >
-                    <option value={0}>Standard Price</option>
-                    <option value={10}>10% Sale Offer</option>
-                    <option value={20}>20% Sale Offer</option>
-                    <option value={30}>30% Season Sale</option>
-                    <option value={50}>50% Flat Clearance</option>
-                  </select>
+                    options={[
+                      { value: '0', label: 'Standard Price' },
+                      { value: '10', label: '10% Sale Offer' },
+                      { value: '20', label: '20% Sale Offer' },
+                      { value: '30', label: '30% Season Sale' },
+                      { value: '50', label: '50% Flat Clearance' },
+                    ]}
+                  />
                 </div>
               </div>
 

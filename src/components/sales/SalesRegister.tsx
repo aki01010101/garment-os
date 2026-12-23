@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import { SaleTransaction } from '../../types';
 import { EditSaleModal } from './EditSaleModal';
+import { SearchableSelect } from '../common/SearchableSelect';
 import {
   Receipt,
   Search,
@@ -457,36 +458,40 @@ export const SalesRegister: React.FC = () => {
         {/* Second Filter Row: Entity, Payment Mode & Custom Dates */}
         <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100 text-xs">
           {/* Entity Filter */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-slate-500 font-semibold">Entity:</span>
-            <select
+          <div className="flex items-center gap-1.5 min-w-[200px]">
+            <span className="text-slate-500 font-semibold shrink-0">Entity:</span>
+            <SearchableSelect
               value={selectedEntityId}
-              onChange={(e) => setSelectedEntityId(e.target.value)}
-              className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-semibold text-slate-800 text-xs"
-            >
-              <option value="all">All Companies</option>
-              {companies.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} ({c.type === 'billed' ? 'Billed GST' : 'Cash Memo'})
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedEntityId}
+              searchPlaceholder="Search company..."
+              className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-semibold text-slate-800 text-xs min-w-[170px]"
+              options={[
+                { value: 'all', label: 'All Companies' },
+                ...companies.map((c) => ({
+                  value: c.id,
+                  label: `${c.name} (${c.type === 'billed' ? 'Billed GST' : 'Cash Memo'})`,
+                  keywords: `${c.name} ${c.type}`,
+                })),
+              ]}
+            />
           </div>
 
           {/* Payment Mode Filter */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-slate-500 font-semibold">Payment:</span>
-            <select
+          <div className="flex items-center gap-1.5 min-w-[170px]">
+            <span className="text-slate-500 font-semibold shrink-0">Payment:</span>
+            <SearchableSelect
               value={selectedPaymentMode}
-              onChange={(e) => setSelectedPaymentMode(e.target.value)}
-              className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-semibold text-slate-800 text-xs"
-            >
-              <option value="all">All Modes</option>
-              <option value="Cash">Cash Only</option>
-              <option value="UPI">UPI QR Only</option>
-              <option value="Card">Card Only</option>
-              <option value="Split">Split Tender Only</option>
-            </select>
+              onChange={setSelectedPaymentMode}
+              searchPlaceholder="Search payment mode..."
+              className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-semibold text-slate-800 text-xs min-w-[140px]"
+              options={[
+                { value: 'all', label: 'All Modes' },
+                { value: 'Cash', label: 'Cash Only' },
+                { value: 'UPI', label: 'UPI QR Only' },
+                { value: 'Card', label: 'Card Only' },
+                { value: 'Split', label: 'Split Tender Only' },
+              ]}
+            />
           </div>
 
           {/* Custom Date Range Picker */}

@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Vendor, Product, ClothingCategory, ClothingSize, PurchaseOrder, PurchaseItem } from '../../types';
+import { SearchableSelect } from '../common/SearchableSelect';
 import {
   FileText,
   Upload,
@@ -676,17 +677,24 @@ export const InvoiceInwardingModal: React.FC<InvoiceInwardingModalProps> = ({
                           </button>
                         </div>
                       ) : (
-                        <select
+                        <SearchableSelect
                           value={selectedVendorId}
-                          onChange={(e) => setSelectedVendorId(e.target.value)}
-                          className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                        >
-                          {vendors.map((v) => (
-                            <option key={v.id} value={v.id}>
-                              {v.name} ({v.city || 'Wholesaler'})
-                            </option>
-                          ))}
-                        </select>
+                          onChange={setSelectedVendorId}
+                          placeholder="Search or add vendor..."
+                          searchPlaceholder="Type vendor name or city..."
+                          createNewLabel="+ Add New Vendor"
+                          onCreateNew={(typed) => {
+                            if (typed) setQuickVendorName(typed);
+                            setShowQuickAddVendor(true);
+                          }}
+                          className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+                          options={vendors.map((v) => ({
+                            value: v.id,
+                            label: v.name,
+                            sublabel: v.city || 'Wholesaler',
+                            keywords: `${v.name} ${v.city || ''} ${v.phone || ''}`,
+                          }))}
+                        />
                       )}
                     </div>
 

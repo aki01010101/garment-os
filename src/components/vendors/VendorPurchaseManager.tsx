@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { InvoiceInwardingModal } from './InvoiceInwardingModal';
 import { printThermalReceiptHtml } from '../../utils/printReceipt';
+import { SearchableSelect } from '../common/SearchableSelect';
 
 export const VendorPurchaseManager: React.FC = () => {
   const {
@@ -637,25 +638,23 @@ export const VendorPurchaseManager: React.FC = () => {
                   <span>New Vendor</span>
                 </button>
               </div>
-              <select
+              <SearchableSelect
                 value={entryVendorId}
-                onChange={(e) => {
-                  if (e.target.value === '__new_vendor__') {
-                    setIsAddVendorOpen(true);
-                  } else {
-                    setEntryVendorId(e.target.value);
-                  }
+                onChange={setEntryVendorId}
+                placeholder="Search or add a vendor..."
+                searchPlaceholder="Type vendor name, city, phone..."
+                createNewLabel="+ Add New Vendor"
+                onCreateNew={(typed) => {
+                  if (typed) setNewVendorForm((prev) => ({ ...prev, name: typed }));
+                  setIsAddVendorOpen(true);
                 }}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 font-medium"
-              >
-                {vendors.length === 0 && <option value="">Select or add a vendor...</option>}
-                {vendors.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.name} ({v.city || 'Supplier'})
-                  </option>
-                ))}
-                <option value="__new_vendor__">+ Add New Vendor...</option>
-              </select>
+                options={vendors.map((v) => ({
+                  value: v.id,
+                  label: v.name,
+                  sublabel: [v.city, v.phone].filter(Boolean).join(' · ') || 'Supplier',
+                  keywords: `${v.name} ${v.city || ''} ${v.phone || ''} ${v.gstin || ''}`,
+                }))}
+              />
             </div>
 
             <div>
@@ -674,17 +673,17 @@ export const VendorPurchaseManager: React.FC = () => {
 
             <div>
               <label className="block font-semibold text-slate-700 mb-1">Receiving Business Entity</label>
-              <select
+              <SearchableSelect
                 value={entryCompanyId}
-                onChange={(e) => setEntryCompanyId(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
-              >
-                {companies.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setEntryCompanyId}
+                placeholder="Select business entity..."
+                searchPlaceholder="Search business entity..."
+                options={companies.map((c) => ({
+                  value: c.id,
+                  label: c.name,
+                  sublabel: c.type === 'billed' ? 'Billed (GST)' : 'Cash Memo',
+                }))}
+              />
             </div>
 
             <div>
@@ -743,26 +742,26 @@ export const VendorPurchaseManager: React.FC = () => {
                 <tbody className="divide-y divide-slate-100">
                   {purchaseItems.map((line, idx) => (
                     <tr key={idx}>
-                      <td className="py-2 px-3">
-                        <select
+                      <td className="py-2 px-3 min-w-[230px]">
+                        <SearchableSelect
                           value={line.productId || ''}
-                          onChange={(e) => {
-                            if (e.target.value === '__new_stock__') {
-                              setTargetLineIdxForNewStock(idx);
-                              setIsAddStockItemOpen(true);
-                            } else {
-                              handleUpdateLine(idx, 'productId', e.target.value);
-                            }
+                          onChange={(val) => handleUpdateLine(idx, 'productId', val)}
+                          placeholder="Search product or add new..."
+                          searchPlaceholder="Type item name, SKU, size, color..."
+                          createNewLabel="+ Add New Custom / Stock Item"
+                          onCreateNew={(typed) => {
+                            if (typed) setNewStockForm((prev) => ({ ...prev, name: typed }));
+                            setTargetLineIdxForNewStock(idx);
+                            setIsAddStockItemOpen(true);
                           }}
-                          className="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs"
-                        >
-                          {products.map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.name} ({p.sku})
-                            </option>
-                          ))}
-                          <option value="__new_stock__">+ Add New Stock Item...</option>
-                        </select>
+                          className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 hover:border-slate-300"
+                          options={products.map((p) => ({
+                            value: p.id,
+                            label: p.name,
+                            sublabel: `${p.sku} · ${p.size} · Stock: ${p.stock} · ₹${p.costPrice}`,
+                            keywords: `${p.name} ${p.sku} ${p.barcode} ${p.category} ${p.size} ${p.color}`,
+                          }))}
+                        />
                       </td>
                       <td className="py-2 px-2">
                         <input

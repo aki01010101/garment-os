@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import { StockTransferOrder, StockTransferStatus, StockTransferItem, Product } from '../../types';
 import { printThermalReceiptHtml } from '../../utils/printReceipt';
+import { SearchableSelect } from '../common/SearchableSelect';
 import {
   ArrowLeftRight,
   Truck,
@@ -453,32 +454,24 @@ export const StockTransferModal: React.FC<StockTransferModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Source Branch (From)</label>
-                  <select
+                  <SearchableSelect
                     value={sourceBranch}
-                    onChange={(e) => setSourceBranch(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-semibold text-slate-900"
-                  >
-                    {storeBranches.map((b) => (
-                      <option key={b} value={b}>
-                        {b}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setSourceBranch}
+                    searchPlaceholder="Search branch..."
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-semibold text-slate-900 text-xs"
+                    options={storeBranches.map((b) => ({ value: b, label: b }))}
+                  />
                 </div>
 
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Destination Branch (To)</label>
-                  <select
+                  <SearchableSelect
                     value={destinationBranch}
-                    onChange={(e) => setDestinationBranch(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-semibold text-slate-900"
-                  >
-                    {storeBranches.map((b) => (
-                      <option key={b} value={b}>
-                        {b}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setDestinationBranch}
+                    searchPlaceholder="Search branch..."
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-semibold text-slate-900 text-xs"
+                    options={storeBranches.map((b) => ({ value: b, label: b }))}
+                  />
                 </div>
               </div>
 
