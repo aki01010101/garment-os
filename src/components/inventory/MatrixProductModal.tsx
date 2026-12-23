@@ -128,8 +128,9 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
   const [skuPrefix, setSkuPrefix] = useState('');
   const [category, setCategory] = useState<ClothingCategory>('Men');
   const [subCategory, setSubCategory] = useState('Shirts');
+  const [isCustomSubCategory, setIsCustomSubCategory] = useState(false);
   const [season, setSeason] = useState<Season>('All-Season');
-  const [costPrice, setCostPrice] = useState('550');
+  const [costPrice, setCostPrice] = useState('');
   const [sellingPrice, setSellingPrice] = useState('1399');
   const [taxRate, setTaxRate] = useState<number>(5);
   const [taxInclusive, setTaxInclusive] = useState<boolean>(true);
@@ -428,24 +429,52 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">Sub-Category</label>
-                  <SearchableSelect
-                    value={subCategory}
-                    onChange={setSubCategory}
-                    placeholder="Select sub-category..."
-                    searchPlaceholder={`Search ${category} sub-categories...`}
-                    createNewLabel="Use Custom Sub-Category"
-                    onCreateNew={(typed) => {
-                      if (typed.trim()) setSubCategory(typed.trim());
-                    }}
-                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-medium text-slate-800"
-                    options={Array.from(
-                      new Set([
-                        ...(SUBCATEGORIES_BY_CATEGORY[category] || []),
-                        ...(subCategory ? [subCategory] : []),
-                      ])
-                    ).map((sub) => ({ value: sub, label: sub }))}
-                  />
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-[11px] font-semibold text-slate-700">Sub-Category</label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsCustomSubCategory((prev) => !prev);
+                        if (!isCustomSubCategory) setSubCategory('');
+                      }}
+                      className="text-[10px] font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                    >
+                      {isCustomSubCategory ? 'Choose from List' : '+ Type New'}
+                    </button>
+                  </div>
+                  {isCustomSubCategory ? (
+                    <input
+                      type="text"
+                      autoFocus
+                      value={subCategory}
+                      onChange={(e) => setSubCategory(e.target.value)}
+                      placeholder={`Type new ${category} sub-category...`}
+                      className="w-full px-2.5 py-1.5 bg-white border border-indigo-400 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  ) : (
+                    <SearchableSelect
+                      value={subCategory}
+                      onChange={setSubCategory}
+                      placeholder="Select sub-category..."
+                      searchPlaceholder={`Search ${category} sub-categories...`}
+                      createNewLabel="+ Add New Sub-Category"
+                      onCreateNew={(typed) => {
+                        if (typed.trim()) {
+                          setSubCategory(typed.trim());
+                        } else {
+                          setSubCategory('');
+                          setIsCustomSubCategory(true);
+                        }
+                      }}
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-medium text-slate-800"
+                      options={Array.from(
+                        new Set([
+                          ...(SUBCATEGORIES_BY_CATEGORY[category] || []),
+                          ...(subCategory ? [subCategory] : []),
+                        ])
+                      ).map((sub) => ({ value: sub, label: sub }))}
+                    />
+                  )}
                 </div>
 
                 <div>
@@ -480,13 +509,14 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-1 text-xs">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Cost Price (Per Piece ₹)
+                    Cost Price (Optional ₹)
                   </label>
                   <input
                     type="number"
                     min="0"
                     value={costPrice}
                     onChange={(e) => setCostPrice(e.target.value)}
+                    placeholder="Optional (0)"
                     className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-mono font-semibold text-xs"
                   />
                 </div>

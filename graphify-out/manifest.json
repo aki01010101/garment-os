@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "src/components/inventory/MatrixProductModal.tsx": {
-    "mtime": 1798023515.7199607,
-    "seen": 1798023549.5737967,
-    "ast_hash": "2296b0ecdeacccf00e6ed713e90f504c",
+    "mtime": 1798023619.014855,
+    "seen": 1798023658.4189417,
+    "ast_hash": "9ea54f2d3be1a47735bbc303a3150e9b",
     "semantic_hash": ""
   },
   "src/components/inventory/StockAuditModal.tsx": {
