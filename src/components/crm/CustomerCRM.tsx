@@ -76,7 +76,11 @@ export const CustomerCRM: React.FC = () => {
     updateLoyaltyConfig,
     setActiveReceipt,
     setIsReceiptModalOpen,
+    hasModuleAction,
   } = useApp();
+
+  const canAddCrm = hasModuleAction('crm', 'add');
+  const canEditCrm = hasModuleAction('crm', 'edit');
 
   const [crmView, setCrmView] = useState<'directory' | 'rfm_campaigns' | 'celebrations' | 'requirements'>('directory');
   const [searchQuery, setSearchQuery] = useState('');
@@ -412,23 +416,27 @@ export const CustomerCRM: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => {
-              setConfigForm(loyaltyConfig);
-              setIsLoyaltyConfigOpen(true);
-            }}
-            className="px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg flex items-center gap-1.5 transition-colors shadow-2xs"
-          >
-            <Sliders className="w-3.5 h-3.5 text-slate-500" />
-            <span>Loyalty & VIP Settings</span>
-          </button>
-          <button
-            onClick={() => setIsAddCustomerOpen(true)}
-            className="px-4 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add Customer</span>
-          </button>
+          {canEditCrm && (
+            <button
+              onClick={() => {
+                setConfigForm(loyaltyConfig);
+                setIsLoyaltyConfigOpen(true);
+              }}
+              className="px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg flex items-center gap-1.5 transition-colors shadow-2xs"
+            >
+              <Sliders className="w-3.5 h-3.5 text-slate-500" />
+              <span>Loyalty & VIP Settings</span>
+            </button>
+          )}
+          {canAddCrm && (
+            <button
+              onClick={() => setIsAddCustomerOpen(true)}
+              className="px-4 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add Customer</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -817,15 +825,17 @@ export const CustomerCRM: React.FC = () => {
                           </span>
                         )}
 
-                        <button
-                          type="button"
-                          onClick={() => startEditingCustomerInfo(selectedCustomer)}
-                          className="px-2 py-0.5 text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-md inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
-                          title="Rename customer or change mobile number"
-                        >
-                          <Edit2 className="w-3 h-3" />
-                          <span>Edit Name / Mobile</span>
-                        </button>
+                        {canEditCrm && (
+                          <button
+                            type="button"
+                            onClick={() => startEditingCustomerInfo(selectedCustomer)}
+                            className="px-2 py-0.5 text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-md inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                            title="Rename customer or change mobile number"
+                          >
+                            <Edit2 className="w-3 h-3" />
+                            <span>Edit Name / Mobile</span>
+                          </button>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 font-mono">

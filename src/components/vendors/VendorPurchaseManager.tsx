@@ -37,7 +37,10 @@ export const VendorPurchaseManager: React.FC = () => {
     addProduct,
     companies,
     activeCompany,
+    hasModuleAction,
   } = useApp();
+
+  const canAddVendor = hasModuleAction('vendors', 'add');
 
   const [isInvoiceOcrOpen, setIsInvoiceOcrOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'vendors' | 'new-entry' | 'history'>('vendors');
@@ -424,16 +427,18 @@ export const VendorPurchaseManager: React.FC = () => {
           >
             Vendors & Dual Ledgers
           </button>
-          <button
-            onClick={() => setActiveTab('new-entry')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
-              activeTab === 'new-entry'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            + Inward Stock Entry
-          </button>
+          {canAddVendor && (
+            <button
+              onClick={() => setActiveTab('new-entry')}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                activeTab === 'new-entry'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              + Inward Stock Entry
+            </button>
+          )}
           <button
             onClick={() => setActiveTab('history')}
             className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
@@ -555,21 +560,23 @@ export const VendorPurchaseManager: React.FC = () => {
                       <div>Cash: ₹{vendor.totalCashPurchased.toLocaleString('en-IN')}</div>
                     </td>
                     <td className="py-3 px-4 text-right">
-                      <button
-                        onClick={() => {
-                          setSelectedVendorForPayment(vendor);
-                          setPaymentLedgerType(vendor.billedPayableBalance > 0 ? 'billed' : 'cash');
-                          setPaymentAmount(
-                            (vendor.billedPayableBalance > 0
-                              ? vendor.billedPayableBalance
-                              : vendor.cashPayableBalance
-                            ).toString()
-                          );
-                        }}
-                        className="px-2.5 py-1 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors"
-                      >
-                        Record Payment
-                      </button>
+                      {canAddVendor && (
+                        <button
+                          onClick={() => {
+                            setSelectedVendorForPayment(vendor);
+                            setPaymentLedgerType(vendor.billedPayableBalance > 0 ? 'billed' : 'cash');
+                            setPaymentAmount(
+                              (vendor.billedPayableBalance > 0
+                                ? vendor.billedPayableBalance
+                                : vendor.cashPayableBalance
+                              ).toString()
+                            );
+                          }}
+                          className="px-2.5 py-1 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors"
+                        >
+                          Record Payment
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

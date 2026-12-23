@@ -80,6 +80,7 @@ export const SettingsManager: React.FC = () => {
     updateUserPassword,
     updateUserRole,
     updateUserPermissions,
+    hasModuleAction,
     autoLockMinutes,
     setAutoLockMinutes,
     globalLowStockThreshold,
@@ -628,13 +629,15 @@ export const SettingsManager: React.FC = () => {
               </p>
             </div>
 
-            <button
-              onClick={() => setIsAddUserOpen(true)}
-              className="px-3.5 py-1.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer w-fit"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add Staff Member</span>
-            </button>
+            {hasModuleAction('settings', 'add') && (
+              <button
+                onClick={() => setIsAddUserOpen(true)}
+                className="px-3.5 py-1.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer w-fit"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Staff Member</span>
+              </button>
+            )}
           </div>
 
           {/* User Cards Grid */}
@@ -710,31 +713,35 @@ export const SettingsManager: React.FC = () => {
                   {/* Action Buttons */}
                   <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-1.5">
                     <div className="flex items-center gap-1">
-                      <button
-                        onClick={() => handleOpenEdit(user)}
-                        title="Edit profile & role"
-                        className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </button>
+                      {hasModuleAction('settings', 'edit') && (
+                        <>
+                          <button
+                            onClick={() => handleOpenEdit(user)}
+                            title="Edit profile & role"
+                            className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
 
-                      <button
-                        onClick={() => handleOpenPasswordModal(user)}
-                        title="Change security password"
-                        className="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
-                      >
-                        <KeyRound className="w-3.5 h-3.5" />
-                      </button>
+                          <button
+                            onClick={() => handleOpenPasswordModal(user)}
+                            title="Change security password"
+                            className="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
+                          >
+                            <KeyRound className="w-3.5 h-3.5" />
+                          </button>
 
-                      <button
-                        onClick={() => handleOpenPermissions(user)}
-                        title="Configure module permissions"
-                        className="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
-                      >
-                        <Shield className="w-3.5 h-3.5" />
-                      </button>
+                          <button
+                            onClick={() => handleOpenPermissions(user)}
+                            title="Configure module permissions"
+                            className="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
+                          >
+                            <Shield className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
 
-                      {!isCurrent && (
+                      {!isCurrent && hasModuleAction('settings', 'delete') && (
                         <button
                           onClick={() => handleDeleteUser(user)}
                           title="Delete staff member"

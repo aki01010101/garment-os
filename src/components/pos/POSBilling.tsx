@@ -123,7 +123,11 @@ export const POSBilling: React.FC = () => {
     redeemGiftVoucher,
     currentUser,
     recordCreditPayment,
+    hasModuleAction,
   } = useApp();
+
+  const canAddPos = hasModuleAction('pos', 'add');
+  const canDeletePos = hasModuleAction('pos', 'delete');
 
   // Khata (Credit) Settlement on Current Bill
   const [includePreviousKhata, setIncludePreviousKhata] = useState<boolean>(false);
@@ -2741,12 +2745,14 @@ export const POSBilling: React.FC = () => {
                           </td>
 
                           <td className="py-3 px-2 text-center">
-                            <button
-                              onClick={() => removeFromCart(item.product.id)}
-                              className="p-1 text-slate-400 hover:text-rose-600 rounded transition-colors cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                            {canDeletePos && (
+                              <button
+                                onClick={() => removeFromCart(item.product.id)}
+                                className="p-1 text-slate-400 hover:text-rose-600 rounded transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
                           </td>
                         </tr>
                       );
@@ -2806,14 +2812,16 @@ export const POSBilling: React.FC = () => {
                           </span>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => removeFromCart(item.product.id)}
-                          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0 cursor-pointer"
-                          title="Remove from cart"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        {canDeletePos && (
+                          <button
+                            type="button"
+                            onClick={() => removeFromCart(item.product.id)}
+                            className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0 cursor-pointer"
+                            title="Remove from cart"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
                       </div>
 
                       {/* Row 2: Garment Name & Category */}
@@ -4226,6 +4234,7 @@ export const POSBilling: React.FC = () => {
               <button
                 onClick={handleCheckout}
                 disabled={
+                  !canAddPos ||
                   cart.length === 0 ||
                   (paymentMode === 'Split' &&
                     finalPayableTotal > 0 &&

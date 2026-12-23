@@ -33,7 +33,12 @@ export const AlterationsManager: React.FC = () => {
     addAlteration,
     products,
     activeCompany,
+    hasModuleAction,
   } = useApp();
+
+  const canAddAlt = hasModuleAction('alterations', 'add');
+  const canEditAlt = hasModuleAction('alterations', 'edit');
+  const canExportAlt = hasModuleAction('alterations', 'export');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -127,13 +132,15 @@ export const AlterationsManager: React.FC = () => {
             </span>
           </div>
 
-          <button
-            onClick={() => setIsAddModalOpen(true)}
-            className="px-4 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>New Alteration Job</span>
-          </button>
+          {canAddAlt && (
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              className="px-4 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>New Alteration Job</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -321,15 +328,17 @@ export const AlterationsManager: React.FC = () => {
 
                           <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5">
                             <div className="flex items-center gap-1">
-                              <button
-                                onClick={() => handlePrintTag(alt)}
-                                title="Print 58mm Tailor Tag"
-                                className="p-1 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded border border-slate-200 cursor-pointer"
-                              >
-                                <Printer className="w-3.5 h-3.5" />
-                              </button>
+                              {canExportAlt && (
+                                <button
+                                  onClick={() => handlePrintTag(alt)}
+                                  title="Print 58mm Tailor Tag"
+                                  className="p-1 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded border border-slate-200 cursor-pointer"
+                                >
+                                  <Printer className="w-3.5 h-3.5" />
+                                </button>
+                              )}
 
-                              {alt.status === 'Ready for Pickup' && (
+                              {alt.status === 'Ready for Pickup' && canExportAlt && (
                                 <button
                                   onClick={() => setNotifyAlt(alt)}
                                   title="Send WhatsApp Ready for Trial Notification"
@@ -341,7 +350,7 @@ export const AlterationsManager: React.FC = () => {
                               )}
                             </div>
 
-                            {col.nextStatus && (
+                            {col.nextStatus && canEditAlt && (
                               <button
                                 onClick={() => {
                                   updateAlterationStatus(alt.id, col.nextStatus as any);

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
+import { ALL_APP_TABS } from './types';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { ThermalReceipt } from './components/pos/ThermalReceipt';
@@ -151,16 +152,17 @@ const AppContent: React.FC = () => {
     document.title = `${label} - Garment OS`;
   }, [currentTab]);
 
-  // Route protection guard: if role loses access to active tab, redirect to POS
+  // Route protection guard: if role loses access to active tab, redirect to first allowed tab
   useEffect(() => {
     if (hasPermission(currentTab)) {
       setAccessDeniedNotice(null);
       return;
     }
+    const firstAllowed = ALL_APP_TABS.find((t) => hasPermission(t.id))?.id || 'landing';
     setAccessDeniedNotice(
       `Tab restricted: Role "${currentUser.role.replace('_', ' ')}" is not authorized to view this section.`
     );
-    navigateToTab('pos', true);
+    navigateToTab(firstAllowed, true);
     const timer = setTimeout(() => setAccessDeniedNotice(null), 4000);
     return () => clearTimeout(timer);
   }, [currentTab, currentUser.role, hasPermission]);
@@ -213,7 +215,7 @@ const AppContent: React.FC = () => {
         <main className={`flex-1 min-w-0 overflow-y-auto no-print ${currentTab === 'landing' ? 'p-0' : 'p-2 sm:p-4 md:p-6'}`}>
           <div className={currentTab === 'landing' ? 'w-full' : 'max-w-7xl mx-auto'}>
             <Suspense fallback={<RouteFallback />}>
-              {currentTab === 'pos' && <POSBilling />}
+              {currentTab === 'pos' && hasPermission('pos') && <POSBilling />}
               {currentTab === 'sales-register' && hasPermission('sales-register') && <SalesRegister />}
               {currentTab === 'inventory' && hasPermission('inventory') && (
                 <InventoryManager onNavigateToTags={() => navigateToTab('tags')} />

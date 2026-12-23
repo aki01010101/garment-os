@@ -34,7 +34,11 @@ export const DayRegisterManager: React.FC = () => {
     creditPayments,
     activeCompany,
     currentUser,
+    hasModuleAction,
   } = useApp();
+
+  const canAddCash = hasModuleAction('cash', 'add');
+  const canExportCash = hasModuleAction('cash', 'export');
 
   const [isZReportModalOpen, setIsZReportModalOpen] = useState(false);
   const [isSummaryModalOpen, setIsSummaryModalOpen] = useState(false);
@@ -283,32 +287,38 @@ export const DayRegisterManager: React.FC = () => {
             <span>+ Petty Expense</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setIsCashDropModalOpen(true)}
-            className="px-3.5 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 hover:bg-amber-100 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
-            title="Transfer excess cash from till to back-office safe"
-          >
-            <Vault className="w-4 h-4 text-amber-600" />
-            <span>+ Cash Drop (Safe Skim)</span>
-          </button>
+          {canAddCash && (
+            <button
+              type="button"
+              onClick={() => setIsCashDropModalOpen(true)}
+              className="px-3.5 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 hover:bg-amber-100 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Transfer excess cash from till to back-office safe"
+            >
+              <Vault className="w-4 h-4 text-amber-600" />
+              <span>+ Cash Drop (Safe Skim)</span>
+            </button>
+          )}
 
-          <button
-            onClick={() => setIsZReportModalOpen(true)}
-            className="px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <Printer className="w-4 h-4 text-slate-500" />
-            <span>Print 58mm Z-Report</span>
-          </button>
+          {canExportCash && (
+            <button
+              onClick={() => setIsZReportModalOpen(true)}
+              className="px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Printer className="w-4 h-4 text-slate-500" />
+              <span>Print 58mm Z-Report</span>
+            </button>
+          )}
 
           {dayRegister.status === 'open' ? (
-            <button
-              onClick={() => setIsCloseModalOpen(true)}
-              className="px-4 py-1.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              <span>Close Day & Count Cash</span>
-            </button>
+            canAddCash ? (
+              <button
+                onClick={() => setIsCloseModalOpen(true)}
+                className="px-4 py-1.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>Close Day & Count Cash</span>
+              </button>
+            ) : null
           ) : (
             <div className="flex items-center gap-2">
               <span className="px-3 py-1.5 text-xs font-bold bg-slate-100 text-slate-600 rounded-lg border border-slate-200">

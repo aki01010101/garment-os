@@ -35,7 +35,11 @@ export const CustomerKhataManager: React.FC = () => {
     creditPayments,
     getKhataSummaryStats,
     getCustomerKhata,
+    hasModuleAction,
   } = useApp();
+
+  const canSettleKhata = hasModuleAction('khata', 'add') || hasModuleAction('khata', 'edit');
+  const canExportKhata = hasModuleAction('khata', 'export');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filterTab, setFilterTab] = useState<'all' | 'overdue' | 'due_soon' | 'high_debt' | 'settled'>('all');
@@ -598,7 +602,7 @@ export const CustomerKhataManager: React.FC = () => {
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           {/* Settle Debt Button */}
-                          {item.balance > 0 && (
+                          {item.balance > 0 && canSettleKhata && (
                             <button
                               type="button"
                               onClick={() => handleOpenSettle(cust)}
@@ -611,7 +615,7 @@ export const CustomerKhataManager: React.FC = () => {
                           )}
 
                           {/* WhatsApp Reminder Button */}
-                          {item.balance > 0 && (
+                          {item.balance > 0 && canExportKhata && (
                             <button
                               type="button"
                               onClick={() => handleOpenReminder(cust)}

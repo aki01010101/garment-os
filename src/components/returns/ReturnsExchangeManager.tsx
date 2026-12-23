@@ -20,7 +20,9 @@ import {
 import { CameraBarcodeScannerModal } from '../common/CameraBarcodeScannerModal';
 
 export const ReturnsExchangeManager: React.FC = () => {
-  const { sales, creditNotes, issueCreditNote, activeCompany } = useApp();
+  const { sales, creditNotes, issueCreditNote, activeCompany, hasModuleAction } = useApp();
+  const canAddReturn = hasModuleAction('returns', 'add');
+  const canExportReturn = hasModuleAction('returns', 'export');
 
   const [activeTab, setActiveTab] = useState<'returns' | 'credit-notes'>('returns');
   const [invoiceSearchQuery, setInvoiceSearchQuery] = useState('');
@@ -415,14 +417,16 @@ export const ReturnsExchangeManager: React.FC = () => {
                   </div>
                 </div>
 
-                <button
-                  onClick={handleConfirmIssueCreditNote}
-                  disabled={itemsToReturn.length === 0}
-                  className="px-5 py-2.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 disabled:cursor-not-allowed rounded-lg flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
-                >
-                  <CreditCard className="w-4 h-4" />
-                  <span>Issue & Print 50mm Store Credit Note</span>
-                </button>
+                {canAddReturn && (
+                  <button
+                    onClick={handleConfirmIssueCreditNote}
+                    disabled={itemsToReturn.length === 0}
+                    className="px-5 py-2.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 disabled:cursor-not-allowed rounded-lg flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    <span>Issue & Print 50mm Store Credit Note</span>
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -483,20 +487,24 @@ export const ReturnsExchangeManager: React.FC = () => {
                   </td>
                   <td className="py-3 px-4 text-right">
                     <div className="flex items-center justify-end gap-1">
-                      <button
-                        onClick={() => handleShareCreditNoteWhatsApp(cn)}
-                        className="p-1.5 text-slate-500 hover:text-emerald-600 rounded hover:bg-emerald-50 cursor-pointer"
-                        title="Share Credit Note on WhatsApp"
-                      >
-                        <Share2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => handlePrintCreditNote(cn)}
-                        className="p-1.5 text-slate-500 hover:text-slate-900 rounded hover:bg-slate-100 cursor-pointer"
-                        title="Print 58mm Credit Note Slip"
-                      >
-                        <Printer className="w-3.5 h-3.5" />
-                      </button>
+                      {canExportReturn && (
+                        <>
+                          <button
+                            onClick={() => handleShareCreditNoteWhatsApp(cn)}
+                            className="p-1.5 text-slate-500 hover:text-emerald-600 rounded hover:bg-emerald-50 cursor-pointer"
+                            title="Share Credit Note on WhatsApp"
+                          >
+                            <Share2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handlePrintCreditNote(cn)}
+                            className="p-1.5 text-slate-500 hover:text-slate-900 rounded hover:bg-slate-100 cursor-pointer"
+                            title="Print 58mm Credit Note Slip"
+                          >
+                            <Printer className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
                     </div>
                   </td>
                 </tr>

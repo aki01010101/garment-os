@@ -34,7 +34,8 @@ import {
 } from 'lucide-react';
 
 export const PriceTagGenerator: React.FC = () => {
-  const { products, activeCompany, codePrintType, setCodePrintType } = useApp();
+  const { products, activeCompany, codePrintType, setCodePrintType, hasModuleAction } = useApp();
+  const canExportTags = hasModuleAction('tags', 'export');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -241,7 +242,7 @@ export const PriceTagGenerator: React.FC = () => {
           </div>
           <button
             onClick={handlePrintTags}
-            disabled={tagsToPrint.length === 0 || isPrinting}
+            disabled={!canExportTags || tagsToPrint.length === 0 || isPrinting}
             className={`px-4 py-2 text-xs font-semibold text-white rounded-lg flex items-center gap-2 shadow-sm transition-colors cursor-pointer ${
               printMethod === 'usb'
                 ? 'bg-cyan-700 hover:bg-cyan-800 disabled:bg-slate-300'

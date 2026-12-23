@@ -61,7 +61,9 @@ import {
 } from 'lucide-react';
 
 export const CustomerDisplayManager: React.FC = () => {
-  const { activeCompany, storeUpiId, storeUpiName, storeGoogleReviewUrl } = useApp();
+  const { activeCompany, storeUpiId, storeUpiName, storeGoogleReviewUrl, hasModuleAction } = useApp();
+  const canEditDisplay = hasModuleAction('customer-display', 'edit');
+  const canDeleteDisplay = hasModuleAction('customer-display', 'delete');
 
   // Load configuration from local storage
   const [config, setConfig] = useState<CustomerDisplayCustomConfig>(() => loadCustomerDisplayConfig());
@@ -791,22 +793,26 @@ export const CustomerDisplayManager: React.FC = () => {
 
                       {/* Actions */}
                       <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenEditSlide(slide)}
-                          className="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg cursor-pointer"
-                          title="Edit slide"
-                        >
-                          <Edit2 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteSlide(slide.id)}
-                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
-                          title="Delete slide"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        {canEditDisplay && (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditSlide(slide)}
+                            className="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                            title="Edit slide"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                        {canDeleteDisplay && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteSlide(slide.id)}
+                            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
+                            title="Delete slide"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -1049,22 +1055,26 @@ export const CustomerDisplayManager: React.FC = () => {
                       <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between">
                         <div className={`h-2.5 w-12 rounded-full bg-gradient-to-r ${card.color}`} />
                         <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEditPromo(card)}
-                            className="p-1 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded cursor-pointer"
-                            title="Edit offer card"
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeletePromo(card.id)}
-                            className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
-                            title="Delete offer card"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          {canEditDisplay && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditPromo(card)}
+                              className="p-1 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded cursor-pointer"
+                              title="Edit offer card"
+                            >
+                              <Edit2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          {canDeleteDisplay && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeletePromo(card.id)}
+                              className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
+                              title="Delete offer card"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </div>
                     </div>

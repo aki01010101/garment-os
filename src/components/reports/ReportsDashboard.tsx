@@ -29,7 +29,8 @@ import {
 } from 'recharts';
 
 export const ReportsDashboard: React.FC = () => {
-  const { sales, purchases, vendors, companies, products } = useApp();
+  const { sales, purchases, vendors, companies, products, hasModuleAction } = useApp();
+  const canExportReports = hasModuleAction('reports', 'export');
 
   const [reportTab, setReportTab] = useState<'analytics' | 'commissions'>('analytics');
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>('all');
@@ -323,13 +324,15 @@ export const ReportsDashboard: React.FC = () => {
             ))}
           </div>
 
-          <button
-            onClick={handleExportSalesCSV}
-            className="px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg flex items-center gap-1.5 transition-colors shrink-0"
-          >
-            <Download className="w-3.5 h-3.5 text-slate-500" />
-            <span>Export CSV</span>
-          </button>
+          {canExportReports && (
+            <button
+              onClick={handleExportSalesCSV}
+              className="px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg flex items-center gap-1.5 transition-colors shrink-0"
+            >
+              <Download className="w-3.5 h-3.5 text-slate-500" />
+              <span>Export CSV</span>
+            </button>
+          )}
         </div>
       </div>
 
