@@ -207,7 +207,7 @@ export const SalesRegister: React.FC = () => {
 
       if (sale.paymentMode === 'Cash') {
         tenderCash += sale.grandTotal;
-      } else if (sale.paymentMode === 'UPI') {
+      } else if (sale.paymentMode === 'UPI' || sale.paymentMode === 'Online') {
         tenderUpi += sale.grandTotal;
       } else if (sale.paymentMode === 'Card') {
         tenderCard += sale.grandTotal;
@@ -496,6 +496,7 @@ export const SalesRegister: React.FC = () => {
                 { value: 'Cash', label: 'Cash Only' },
                 { value: 'UPI', label: 'UPI QR Only' },
                 { value: 'Card', label: 'Card Only' },
+                { value: 'Online', label: 'Online Only' },
                 { value: 'Split', label: 'Split Tender Only' },
               ]}
             />

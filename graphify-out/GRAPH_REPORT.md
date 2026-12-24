@@ -1,7 +1,7 @@
-# Graph Report - Garment POS  (2026-12-23)
+# Graph Report - Garment POS  (2026-12-24)
 
 ## Corpus Check
-- 102 files · ~247,934 words
+- 102 files · ~247,984 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: .example 1, (none) 1, .webmanifest 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7fc3f6bb`
+- Built from commit: `15bebdbe`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -63,10 +63,10 @@
 10. `ThermalReceipt()` - 31 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `ExtractedInvoiceItem` --references--> `ClothingCategory`  [EXTRACTED]
-  src/components/vendors/InvoiceInwardingModal.tsx → src/types.ts
 - `EditSaleModalProps` --references--> `SaleTransaction`  [EXTRACTED]
   src/components/sales/EditSaleModal.tsx → src/types.ts
+- `ExtractedInvoiceItem` --references--> `ClothingCategory`  [EXTRACTED]
+  src/components/vendors/InvoiceInwardingModal.tsx → src/types.ts
 - `registerPrinterRoutes()` --calls--> `detectPrintersAndPorts()`  [EXTRACTED]
   vite.config.ts → src/server/printerBridge.js
 - `registerPrinterRoutes()` --calls--> `printRawToSerial()`  [EXTRACTED]

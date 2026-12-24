@@ -86,7 +86,7 @@ export const DayRegisterManager: React.FC = () => {
       grandTotal += s.grandTotal;
       taxTotal += s.taxTotal;
       if (s.paymentMode === 'Cash') cash += s.grandTotal;
-      else if (s.paymentMode === 'UPI') upi += s.grandTotal;
+      else if (s.paymentMode === 'UPI' || s.paymentMode === 'Online') upi += s.grandTotal;
       else if (s.paymentMode === 'Card') card += s.grandTotal;
       else if (s.paymentMode === 'Credit') {
         // Goods taken on credit do not add to till cash

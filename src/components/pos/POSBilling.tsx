@@ -13,6 +13,7 @@ import {
   Check,
   CreditCard,
   Banknote,
+  Globe,
   QrCode,
   Sparkles,
   Printer,
@@ -381,7 +382,8 @@ export const POSBilling: React.FC = () => {
         setPaymentMode((prev) => {
           if (prev === 'Cash') return 'UPI';
           if (prev === 'UPI') return 'Card';
-          if (prev === 'Card') return 'Credit';
+          if (prev === 'Card') return 'Online';
+          if (prev === 'Online') return 'Credit';
           if (prev === 'Credit') return 'Split';
           return 'Cash';
         });
@@ -3650,11 +3652,12 @@ export const POSBilling: React.FC = () => {
               <label className="block text-xs font-semibold text-slate-700 mb-1.5 font-sans">
                 Payment Mode (Press F4 to Cycle):
               </label>
-              <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2">
                 {[
                   { id: 'Cash', icon: Banknote, label: 'Cash' },
                   { id: 'UPI', icon: QrCode, label: 'UPI' },
                   { id: 'Card', icon: CreditCard, label: 'Card' },
+                  { id: 'Online', icon: Globe, label: 'Online' },
                   { id: 'Credit', icon: BookOpen, label: 'Khata' },
                   { id: 'Split', icon: Tag, label: 'Split' },
                 ].map((mode) => {

@@ -79,7 +79,7 @@ export const EndOfDaySummaryModal: React.FC<EndOfDaySummaryModalProps> = ({
       if (s.paymentMode === 'Cash') {
         cashSales += s.grandTotal;
         cashCount++;
-      } else if (s.paymentMode === 'UPI') {
+      } else if (s.paymentMode === 'UPI' || s.paymentMode === 'Online') {
         upiSales += s.grandTotal;
         upiCount++;
       } else if (s.paymentMode === 'Card') {

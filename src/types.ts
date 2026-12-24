@@ -476,7 +476,7 @@ export interface SplitPaymentBreakdown {
   credit?: number;
 }
 
-export type PaymentMode = 'Cash' | 'Card' | 'UPI' | 'Credit' | 'Split';
+export type PaymentMode = 'Cash' | 'Card' | 'UPI' | 'Online' | 'Credit' | 'Split';
 export type CreditStatus = 'unpaid' | 'partially_paid' | 'paid';
 
 export interface SaleTransaction {
@@ -558,7 +558,7 @@ export interface CustomerCreditPayment {
   companyId: string;
   companyName: string;
   amount: number;
-  paymentMode: 'Cash' | 'UPI' | 'Bank Transfer' | 'Card' | 'Cheque';
+  paymentMode: 'Cash' | 'UPI' | 'Online' | 'Bank Transfer' | 'Card' | 'Cheque';
   referenceNumber?: string; // UPI Ref, Cheque #, etc.
   date: string; // ISO string
   collectedBy: string;

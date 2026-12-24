@@ -3,6 +3,7 @@ import {
   X,
   Check,
   Banknote,
+  Globe,
   QrCode,
   CreditCard,
   Building2,
@@ -433,10 +434,11 @@ export const SettleKhataModal: React.FC<SettleKhataModalProps> = ({
               <label className="block text-xs font-bold text-slate-700">
                 Payment Mode:
               </label>
-              <div className="grid grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-5 gap-1.5">
                 {[
                   { id: 'Cash', icon: Banknote, label: 'Cash' },
                   { id: 'UPI', icon: QrCode, label: 'UPI' },
+                  { id: 'Online', icon: Globe, label: 'Online' },
                   { id: 'Bank Transfer', icon: Building2, label: 'Bank' },
                   { id: 'Card', icon: CreditCard, label: 'Card' },
                 ].map((mode) => {

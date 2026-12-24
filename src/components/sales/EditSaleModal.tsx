@@ -520,8 +520,8 @@ export const EditSaleModal: React.FC<EditSaleModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs">
             <div>
               <label className="block font-bold text-slate-800 mb-2">Payment Mode</label>
-              <div className="grid grid-cols-5 gap-1.5">
-                {(['Cash', 'UPI', 'Card', 'Credit', 'Split'] as PaymentMode[]).map((mode) => (
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                {(['Cash', 'UPI', 'Card', 'Online', 'Credit', 'Split'] as PaymentMode[]).map((mode) => (
                   <button
                     key={mode}
                     type="button"
