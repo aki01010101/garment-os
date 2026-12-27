@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import QRCode from 'qrcode';
-import { CustomerDisplayPayload } from '../../types';
-import { useApp } from '../../context/AppContext';
+import { Company, CustomerDisplayPayload } from '../../types';
 import {
   listenCustomerDisplay,
   getCurrentCustomerDisplay,
@@ -59,8 +58,22 @@ import {
   listenCustomerDisplayConfig,
 } from '../../utils/customerDisplayConfig';
 
+function loadActiveCompanyFallback(): Partial<Company> | null {
+  try {
+    const rawCompanies = localStorage.getItem('verve_clothing_companies_v2');
+    const companies: Company[] = rawCompanies ? JSON.parse(rawCompanies) : [];
+    const activeId = localStorage.getItem('verve_clothing_active_company_v2');
+    if (Array.isArray(companies) && companies.length > 0) {
+      return companies.find((c) => c.id === activeId) || companies[0];
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return null;
+}
+
 export const CustomerDisplay: React.FC = () => {
-  const { activeCompany } = useApp();
+  const activeCompany = useMemo(() => loadActiveCompanyFallback(), []);
   const [config, setConfig] = useState<CustomerDisplayCustomConfig>(() => loadCustomerDisplayConfig());
 
   const [payload, setPayload] = useState<CustomerDisplayPayload>(() => {
