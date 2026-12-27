@@ -42,8 +42,10 @@ import {
   Check,
   BellRing,
   Award,
+  Menu,
 } from 'lucide-react';
 import { LoyaltyStampCard } from '../loyalty/LoyaltyStampCard';
+import { GarmentOsLogo } from '../common/GarmentOsLogo';
 
 import {
   FestiveThemeKey,
@@ -73,8 +75,9 @@ function loadActiveCompanyFallback(): Partial<Company> | null {
 }
 
 export const CustomerDisplay: React.FC = () => {
-  const activeCompany = useMemo(() => loadActiveCompanyFallback(), []);
+  const [activeCompany, setActiveCompany] = useState<Partial<Company> | null>(() => loadActiveCompanyFallback());
   const [config, setConfig] = useState<CustomerDisplayCustomConfig>(() => loadCustomerDisplayConfig());
+  const [logoLoadError, setLogoLoadError] = useState(false);
 
   const [payload, setPayload] = useState<CustomerDisplayPayload>(() => {
     return (
@@ -115,7 +118,8 @@ export const CustomerDisplay: React.FC = () => {
     return config.activeFestiveTheme || 'modern';
   });
 
-  const [isThemePickerOpen, setIsThemePickerOpen] = useState(false);
+  const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
+  const headerMenuRef = useRef<HTMLDivElement>(null);
   const activeTheme = FESTIVE_THEMES[festiveThemeKey] || FESTIVE_THEMES.modern;
 
   const selectFestiveTheme = (themeKey: FestiveThemeKey) => {
@@ -123,8 +127,26 @@ export const CustomerDisplay: React.FC = () => {
     const updated = { ...config, activeFestiveTheme: themeKey };
     setConfig(updated);
     saveCustomerDisplayConfig(updated);
-    setIsThemePickerOpen(false);
+    setIsHeaderMenuOpen(false);
   };
+
+  useEffect(() => {
+    if (!isHeaderMenuOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (headerMenuRef.current && !headerMenuRef.current.contains(event.target as Node)) {
+        setIsHeaderMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsHeaderMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isHeaderMenuOpen]);
 
   // Slideshow State
   const [slides, setSlides] = useState<IdleMediaSlide[]>(() => {
@@ -176,6 +198,20 @@ export const CustomerDisplay: React.FC = () => {
       setPayload(updated);
     });
     return () => unsubscribe();
+  }, []);
+
+  // Keep active company fallback in sync across tabs (e.g. logo uploaded in Company Settings)
+  useEffect(() => {
+    const handleCompanyStorage = (event: StorageEvent) => {
+      if (
+        event.key === 'verve_clothing_companies_v2' ||
+        event.key === 'verve_clothing_active_company_v2'
+      ) {
+        setActiveCompany(loadActiveCompanyFallback());
+      }
+    };
+    window.addEventListener('storage', handleCompanyStorage);
+    return () => window.removeEventListener('storage', handleCompanyStorage);
   }, []);
 
   // Live Clock updater
@@ -270,9 +306,9 @@ export const CustomerDisplay: React.FC = () => {
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().then(() => setIsFullscreen(true)).catch(() => {});
+      document.documentElement.requestFullscreen().then(() => setIsFullscreen(true)).catch(() => { });
     } else {
-      document.exitFullscreen().then(() => setIsFullscreen(false)).catch(() => {});
+      document.exitFullscreen().then(() => setIsFullscreen(false)).catch(() => { });
     }
   };
 
@@ -311,6 +347,10 @@ export const CustomerDisplay: React.FC = () => {
     activeCompany?.logoDisplayMode ||
     (effectiveLogoUrl ? 'logo_and_name' : 'name_only');
 
+  useEffect(() => {
+    setLogoLoadError(false);
+  }, [effectiveLogoUrl]);
+
   const formatDisplayPhone = (phone?: string) => {
     if (!phone) return '';
     if (!config.maskCustomerPhone) return phone;
@@ -341,9 +381,8 @@ export const CustomerDisplay: React.FC = () => {
 
   return (
     <div
-      className={`relative h-screen w-screen flex flex-col font-sans select-none overflow-hidden transition-colors duration-300 ${
-        isLight ? 'bg-slate-100 text-slate-800' : 'bg-slate-950 text-slate-100'
-      }`}
+      className={`relative h-screen w-screen flex flex-col font-sans select-none overflow-hidden transition-colors duration-300 ${isLight ? 'bg-slate-100 text-slate-800' : 'bg-slate-950 text-slate-100'
+        }`}
     >
       {/* ================= CHRISTMAS FALLING SNOW OVERLAY ================= */}
       {festiveThemeKey === 'christmas' && (
@@ -351,9 +390,8 @@ export const CustomerDisplay: React.FC = () => {
           {snowflakes.map((flake) => (
             <span
               key={flake.id}
-              className={`absolute -top-6 select-none animate-snowfall ${flake.size} ${
-                isLight ? 'text-sky-400 drop-shadow-xs' : 'text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.8)]'
-              }`}
+              className={`absolute -top-6 select-none animate-snowfall ${flake.size} ${isLight ? 'text-sky-400 drop-shadow-xs' : 'text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.8)]'
+                }`}
               style={{
                 left: flake.left,
                 opacity: flake.opacity,
@@ -369,9 +407,8 @@ export const CustomerDisplay: React.FC = () => {
       {/* ================= FESTIVE GREETING BANNER ================= */}
       {festiveThemeKey !== 'modern' && (
         <div
-          className={`h-8 px-6 flex items-center justify-between text-xs font-bold tracking-wide transition-all ${
-            activeTheme.bannerBg
-          } ${activeTheme.bannerText}`}
+          className={`h-8 px-6 flex items-center justify-between text-xs font-bold tracking-wide transition-all ${activeTheme.bannerBg
+            } ${activeTheme.bannerText}`}
         >
           <div className="flex items-center gap-2">
             <span className="text-sm">{activeTheme.emoji}</span>
@@ -386,28 +423,27 @@ export const CustomerDisplay: React.FC = () => {
 
       {/* ================= TOP HEADER BAR ================= */}
       <header
-        className={`h-20 border-b px-6 sm:px-10 flex items-center justify-between shrink-0 backdrop-blur-md transition-colors ${
-          isLight
+        className={`h-20 border-b px-6 sm:px-10 flex items-center justify-between shrink-0 backdrop-blur-md transition-colors ${isLight
             ? 'bg-white/95 border-slate-200 shadow-xs'
             : 'bg-slate-900/90 border-slate-800'
-        }`}
+          }`}
       >
         {/* Brand Logo & Store Header (Based on Display Mode) */}
         <div className="flex items-center gap-3 sm:gap-4">
-          {effectiveLogoUrl && (effectiveLogoMode === 'logo_and_name' || effectiveLogoMode === 'logo_only') ? (
+          {effectiveLogoUrl && !logoLoadError && (effectiveLogoMode === 'logo_and_name' || effectiveLogoMode === 'logo_only') ? (
             <div className="flex items-center gap-3">
               <img
                 src={effectiveLogoUrl}
                 alt={effectiveBrandName}
+                onError={() => setLogoLoadError(true)}
                 className="h-12 sm:h-14 max-w-[160px] sm:max-w-[200px] object-contain rounded-xl p-1 bg-white shadow-xs border border-slate-200/60"
               />
               {effectiveLogoMode === 'logo_and_name' && (
                 <div>
                   <div className="flex items-center gap-2">
                     <h1
-                      className={`text-xl sm:text-2xl font-black tracking-tight uppercase ${
-                        isLight ? 'text-slate-900' : 'text-white'
-                      }`}
+                      className={`text-xl sm:text-2xl font-black tracking-tight uppercase ${isLight ? 'text-slate-900' : 'text-white'
+                        }`}
                     >
                       {effectiveBrandName}
                     </h1>
@@ -431,19 +467,12 @@ export const CustomerDisplay: React.FC = () => {
             </div>
           ) : (
             <>
-              <div
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg font-black text-xl text-white bg-gradient-to-tr ${
-                  activeTheme.accentGradient
-                }`}
-              >
-                <ShoppingBag className="w-6 h-6" />
-              </div>
+              <GarmentOsLogo size="lg" variant="icon" className="rounded-2xl shadow-lg" />
               <div>
                 <div className="flex items-center gap-2">
                   <h1
-                    className={`text-xl sm:text-2xl font-black tracking-tight uppercase ${
-                      isLight ? 'text-slate-900' : 'text-white'
-                    }`}
+                    className={`text-xl sm:text-2xl font-black tracking-tight uppercase ${isLight ? 'text-slate-900' : 'text-white'
+                      }`}
                   >
                     {effectiveBrandName}
                   </h1>
@@ -464,15 +493,11 @@ export const CustomerDisplay: React.FC = () => {
         {/* ================= PROMINENT CUSTOMER RECOGNITION (WELCOME + NAME ONLY) ================= */}
         {payload.customerName ? (
           <div
-            className={`flex items-center gap-3 px-5 py-2.5 rounded-2xl border transition-all shadow-sm ${
-              isLight
+            className={`flex items-center gap-3 px-5 py-2.5 rounded-2xl border transition-all shadow-sm ${isLight
                 ? 'bg-indigo-50 border-indigo-200 text-indigo-950'
                 : 'bg-indigo-950/80 border-indigo-500/40 text-indigo-100'
-            }`}
+              }`}
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white font-black text-lg shadow-xs shrink-0">
-              {payload.customerName.charAt(0).toUpperCase()}
-            </div>
             <div className="flex items-center gap-2.5 flex-wrap">
               <span className="text-xs sm:text-sm uppercase font-extrabold tracking-wider text-indigo-400">
                 Welcome,
@@ -490,88 +515,13 @@ export const CustomerDisplay: React.FC = () => {
           </div>
         )}
 
-        {/* Right Info: Festive Selector, Light/Dark Switch, Clock, Fullscreen */}
+        {/* Right Info: Clock, Fullscreen, Hamburger Menu */}
         <div className="flex items-center gap-3 sm:gap-4">
-          {/* Festive Theme Switcher Button */}
-          <div className="relative">
-            <button
-              onClick={() => setIsThemePickerOpen(!isThemePickerOpen)}
-              title="Change Festive Celebration Theme"
-              className={`p-2 sm:px-3 sm:py-2 rounded-xl border flex items-center gap-1.5 text-xs font-bold transition-all cursor-pointer ${
-                isLight
-                  ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700'
-                  : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
-              }`}
-            >
-              <Palette className="w-4 h-4 text-amber-500" />
-              <span className="hidden md:inline">{activeTheme.name}</span>
-              <span>{activeTheme.emoji}</span>
-            </button>
-
-            {/* Festive Theme Dropdown Menu */}
-            {isThemePickerOpen && (
-              <div
-                className={`absolute right-0 mt-2 w-64 rounded-2xl p-2 border shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 ${
-                  isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-900 border-slate-700 text-white'
-                }`}
-              >
-                <div className="px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-700/50 mb-1">
-                  Indian & Global Festive Themes
-                </div>
-                <div className="space-y-1">
-                  {Object.values(FESTIVE_THEMES).map((th) => (
-                    <button
-                      key={th.id}
-                      onClick={() => selectFestiveTheme(th.id)}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                        festiveThemeKey === th.id
-                          ? 'bg-indigo-600 text-white'
-                          : isLight
-                          ? 'hover:bg-slate-100 text-slate-700'
-                          : 'hover:bg-slate-800 text-slate-200'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="text-base">{th.emoji}</span>
-                        <span>{th.name}</span>
-                      </div>
-                      {festiveThemeKey === th.id && <Check className="w-4 h-4" />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Light / Dark Mode Switch */}
-          <button
-            onClick={toggleDisplayMode}
-            title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-            className={`p-2 sm:px-3 sm:py-2 rounded-xl border flex items-center gap-1.5 text-xs font-bold transition-all cursor-pointer ${
-              isLight
-                ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700'
-                : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
-            }`}
-          >
-            {isLight ? (
-              <>
-                <Moon className="w-4 h-4 text-indigo-600" />
-                <span className="hidden sm:inline">Dark</span>
-              </>
-            ) : (
-              <>
-                <Sun className="w-4 h-4 text-amber-400" />
-                <span className="hidden sm:inline">Light</span>
-              </>
-            )}
-          </button>
-
           {/* Live Clock */}
           <div className="text-right hidden sm:block">
             <div
-              className={`text-sm sm:text-base font-extrabold font-mono tracking-wider flex items-center gap-1.5 justify-end ${
-                isLight ? 'text-slate-900' : 'text-white'
-              }`}
+              className={`text-sm sm:text-base font-extrabold font-mono tracking-wider flex items-center gap-1.5 justify-end ${isLight ? 'text-slate-900' : 'text-white'
+                }`}
             >
               <Clock className="w-4 h-4 text-indigo-500" />
               <span>{formattedTimeStr}</span>
@@ -585,14 +535,96 @@ export const CustomerDisplay: React.FC = () => {
           <button
             onClick={toggleFullscreen}
             title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
-            className={`p-2.5 rounded-xl border transition-colors cursor-pointer ${
-              isLight
+            className={`p-2.5 rounded-xl border transition-colors cursor-pointer ${isLight
                 ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700'
                 : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
-            }`}
+              }`}
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
+
+          {/* Hamburger Menu (Theme & Display Mode) */}
+          <div className="relative" ref={headerMenuRef}>
+            <button
+              onClick={() => setIsHeaderMenuOpen((prev) => !prev)}
+              title="Display Menu (Theme & Light/Dark Mode)"
+              aria-label="Open display menu"
+              aria-expanded={isHeaderMenuOpen}
+              className={`p-2.5 rounded-xl border transition-colors cursor-pointer ${isLight
+                  ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700'
+                  : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
+                }`}
+            >
+              {isHeaderMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+
+            {isHeaderMenuOpen && (
+              <div
+                className={`absolute right-0 mt-2 w-64 rounded-2xl p-2 border shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 ${isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-900 border-slate-700 text-white'
+                  }`}
+              >
+                {/* Display Mode Section */}
+                <div
+                  className={`px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b mb-1 ${isLight ? 'border-slate-200' : 'border-slate-700/50'
+                    }`}
+                >
+                  Display Mode
+                </div>
+                <button
+                  onClick={toggleDisplayMode}
+                  title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer mb-2 ${isLight
+                      ? 'hover:bg-slate-100 text-slate-700'
+                      : 'hover:bg-slate-800 text-slate-200'
+                    }`}
+                >
+                  <div className="flex items-center gap-2">
+                    {isLight ? (
+                      <Moon className="w-4 h-4 text-indigo-600" />
+                    ) : (
+                      <Sun className="w-4 h-4 text-amber-400" />
+                    )}
+                    <span>{isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}</span>
+                  </div>
+                  <span
+                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${isLight ? 'bg-slate-200 text-slate-700' : 'bg-slate-800 text-slate-300'
+                      }`}
+                  >
+                    {isLight ? 'Light' : 'Dark'}
+                  </span>
+                </button>
+
+                {/* Festive Theme Section */}
+                <div
+                  className={`px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b mb-1 flex items-center gap-1.5 ${isLight ? 'border-slate-200' : 'border-slate-700/50'
+                    }`}
+                >
+                  <Palette className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Festive Themes</span>
+                </div>
+                <div className="space-y-1">
+                  {Object.values(FESTIVE_THEMES).map((th) => (
+                    <button
+                      key={th.id}
+                      onClick={() => selectFestiveTheme(th.id)}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${festiveThemeKey === th.id
+                          ? 'bg-indigo-600 text-white'
+                          : isLight
+                            ? 'hover:bg-slate-100 text-slate-700'
+                            : 'hover:bg-slate-800 text-slate-200'
+                        }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-base">{th.emoji}</span>
+                        <span>{th.name}</span>
+                      </div>
+                      {festiveThemeKey === th.id && <Check className="w-4 h-4" />}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
@@ -604,11 +636,10 @@ export const CustomerDisplay: React.FC = () => {
             {/* Customer Check-in Recognition Bar (When customer is identified) */}
             {payload.customerName && (
               <div
-                className={`mb-3 p-3.5 rounded-2xl border flex items-center justify-between shadow-lg transition-all ${
-                  isLight
+                className={`mb-3 p-3.5 rounded-2xl border flex items-center justify-between shadow-lg transition-all ${isLight
                     ? 'bg-blue-50 border-blue-200 text-blue-950'
                     : 'bg-blue-950/80 border-blue-500/40 text-blue-100'
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-base shadow-xs">
@@ -668,9 +699,8 @@ export const CustomerDisplay: React.FC = () => {
 
               {/* Ambient Glow */}
               <div
-                className={`absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-20 bg-gradient-to-tr ${
-                  activeTheme.accentGradient
-                }`}
+                className={`absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-20 bg-gradient-to-tr ${activeTheme.accentGradient
+                  }`}
               />
 
               {/* Floating Slide Content */}
@@ -725,9 +755,8 @@ export const CustomerDisplay: React.FC = () => {
                       <button
                         key={idx}
                         onClick={() => setActiveSlide(idx)}
-                        className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                          activeSlide === idx ? 'w-8 bg-white' : 'w-2 bg-white/40 hover:bg-white/70'
-                        }`}
+                        className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${activeSlide === idx ? 'w-8 bg-white' : 'w-2 bg-white/40 hover:bg-white/70'
+                          }`}
                       />
                     ))}
                   </div>
@@ -747,11 +776,10 @@ export const CustomerDisplay: React.FC = () => {
             <div className="mt-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
               {/* Rotating Offer Notification Banner */}
               <div
-                className={`md:col-span-8 p-3.5 rounded-2xl border flex items-center gap-3.5 shadow-sm transition-all ${
-                  isLight
+                className={`md:col-span-8 p-3.5 rounded-2xl border flex items-center gap-3.5 shadow-sm transition-all ${isLight
                     ? 'bg-amber-50 border-amber-200 text-amber-950'
                     : 'bg-amber-950/40 border-amber-500/40 text-amber-100'
-                }`}
+                  }`}
               >
                 <div className="p-2 rounded-xl bg-amber-500 text-white shrink-0 shadow-md">
                   <Tag className="w-5 h-5" />
@@ -776,11 +804,10 @@ export const CustomerDisplay: React.FC = () => {
 
               {/* Present Items Prompt */}
               <div
-                className={`md:col-span-4 p-3.5 rounded-2xl border flex items-center gap-3 text-xs font-bold ${
-                  isLight
+                className={`md:col-span-4 p-3.5 rounded-2xl border flex items-center gap-3 text-xs font-bold ${isLight
                     ? 'bg-white border-slate-200 text-slate-700 shadow-xs'
                     : 'bg-slate-900 border-slate-800 text-slate-300'
-                }`}
+                  }`}
               >
                 <ShoppingBag className="w-5 h-5 text-indigo-500 animate-bounce shrink-0" />
                 <span>Please present your selected clothing garments at the counter</span>
@@ -794,9 +821,8 @@ export const CustomerDisplay: React.FC = () => {
           <div className="h-full w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 items-stretch min-h-0 overflow-hidden animate-in fade-in duration-200">
             {/* Left 7 Cols: Live Item List + Bottom Khata Balance */}
             <div
-              className={`lg:col-span-7 rounded-3xl border p-3.5 sm:p-4 flex flex-col h-full min-h-0 shadow-xl backdrop-blur-xs transition-colors overflow-hidden ${
-                isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-900/90 border-slate-800 text-slate-100'
-              }`}
+              className={`lg:col-span-7 rounded-3xl border p-3.5 sm:p-4 flex flex-col h-full min-h-0 shadow-xl backdrop-blur-xs transition-colors overflow-hidden ${isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-900/90 border-slate-800 text-slate-100'
+                }`}
             >
               {/* Header Bar */}
               <div className={`flex items-center justify-between pb-2.5 border-b shrink-0 ${isLight ? 'border-slate-100' : 'border-slate-800'}`}>
@@ -822,11 +848,10 @@ export const CustomerDisplay: React.FC = () => {
                     {payload.items.map((item, idx) => (
                       <div
                         key={`${item.id}-${idx}`}
-                        className={`py-1.5 px-2 rounded-xl border flex items-center justify-between gap-1.5 transition-all ${
-                          isLight
+                        className={`py-1.5 px-2 rounded-xl border flex items-center justify-between gap-1.5 transition-all ${isLight
                             ? 'bg-slate-50/90 border-slate-200/80 hover:bg-slate-100'
                             : 'bg-slate-800/60 border-slate-700/60 hover:bg-slate-800'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center gap-1.5 min-w-0">
                           {item.imageUrl ? (
@@ -863,11 +888,10 @@ export const CustomerDisplay: React.FC = () => {
                     {payload.items.map((item, idx) => (
                       <div
                         key={`${item.id}-${idx}`}
-                        className={`py-1.5 px-3 rounded-xl border flex items-center justify-between gap-2 transition-all ${
-                          isLight
+                        className={`py-1.5 px-3 rounded-xl border flex items-center justify-between gap-2 transition-all ${isLight
                             ? 'bg-slate-50/90 border-slate-200/80'
                             : 'bg-slate-800/60 border-slate-700/60'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           {item.imageUrl ? (
@@ -905,11 +929,10 @@ export const CustomerDisplay: React.FC = () => {
                     {payload.items.map((item, idx) => (
                       <div
                         key={`${item.id}-${idx}`}
-                        className={`p-2.5 rounded-2xl border flex items-center justify-between gap-3 transition-all ${
-                          isLight
+                        className={`p-2.5 rounded-2xl border flex items-center justify-between gap-3 transition-all ${isLight
                             ? 'bg-slate-50 border-slate-200'
                             : 'bg-slate-800/60 border-slate-700/60'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           {item.imageUrl ? (
@@ -925,16 +948,14 @@ export const CustomerDisplay: React.FC = () => {
                             </div>
                             <div className="flex items-center gap-2 mt-0.5 text-xs font-medium">
                               {item.size && (
-                                <span className={`px-1.5 py-0.2 rounded font-mono font-bold text-[10px] ${
-                                  isLight ? 'bg-slate-200 text-slate-800' : 'bg-slate-700 text-slate-200'
-                                }`}>
+                                <span className={`px-1.5 py-0.2 rounded font-mono font-bold text-[10px] ${isLight ? 'bg-slate-200 text-slate-800' : 'bg-slate-700 text-slate-200'
+                                  }`}>
                                   Size: {item.size}
                                 </span>
                               )}
                               {item.color && (
-                                <span className={`px-1.5 py-0.2 rounded text-[10px] ${
-                                  isLight ? 'bg-slate-200 text-slate-700' : 'bg-slate-700 text-slate-300'
-                                }`}>
+                                <span className={`px-1.5 py-0.2 rounded text-[10px] ${isLight ? 'bg-slate-200 text-slate-700' : 'bg-slate-700 text-slate-300'
+                                  }`}>
                                   {item.color}
                                 </span>
                               )}
@@ -959,11 +980,10 @@ export const CustomerDisplay: React.FC = () => {
                     {payload.items.map((item, idx) => (
                       <div
                         key={`${item.id}-${idx}`}
-                        className={`p-3.5 rounded-2xl border flex items-center justify-between gap-4 transition-all ${
-                          isLight
+                        className={`p-3.5 rounded-2xl border flex items-center justify-between gap-4 transition-all ${isLight
                             ? 'bg-slate-50 border-slate-200'
                             : 'bg-slate-800/60 border-slate-700/60'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center gap-3.5 min-w-0">
                           {item.imageUrl ? (
@@ -979,16 +999,14 @@ export const CustomerDisplay: React.FC = () => {
                             </div>
                             <div className="flex items-center gap-2 mt-0.5 text-xs font-medium">
                               {item.size && (
-                                <span className={`px-2 py-0.5 rounded-md font-mono font-bold text-[11px] ${
-                                  isLight ? 'bg-slate-200 text-slate-800' : 'bg-slate-700 text-slate-200'
-                                }`}>
+                                <span className={`px-2 py-0.5 rounded-md font-mono font-bold text-[11px] ${isLight ? 'bg-slate-200 text-slate-800' : 'bg-slate-700 text-slate-200'
+                                  }`}>
                                   Size: {item.size}
                                 </span>
                               )}
                               {item.color && (
-                                <span className={`px-2 py-0.5 rounded-md text-[11px] ${
-                                  isLight ? 'bg-slate-200 text-slate-700' : 'bg-slate-700 text-slate-300'
-                                }`}>
+                                <span className={`px-2 py-0.5 rounded-md text-[11px] ${isLight ? 'bg-slate-200 text-slate-700' : 'bg-slate-700 text-slate-300'
+                                  }`}>
                                   {item.color}
                                 </span>
                               )}
@@ -1070,9 +1088,8 @@ export const CustomerDisplay: React.FC = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className={`p-2 rounded-2xl border flex items-center justify-between gap-2 text-xs font-semibold ${
-                    isLight ? 'bg-slate-50 border-slate-200 text-slate-600' : 'bg-slate-800/40 border-slate-800 text-slate-400'
-                  }`}>
+                  <div className={`p-2 rounded-2xl border flex items-center justify-between gap-2 text-xs font-semibold ${isLight ? 'bg-slate-50 border-slate-200 text-slate-600' : 'bg-slate-800/40 border-slate-800 text-slate-400'
+                    }`}>
                     <div className="flex items-center gap-2 min-w-0">
                       <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500 shrink-0" />
                       <span className="truncate">Customer Khata Status:</span>
@@ -1091,11 +1108,10 @@ export const CustomerDisplay: React.FC = () => {
               {/* Savings Celebration Banner (if applicable) */}
               {payload.discountTotal > 0 && (
                 <div
-                  className={`p-2 sm:p-2.5 rounded-2xl border flex items-center justify-between gap-2 shrink-0 shadow-xs transition-all ${
-                    isLight
+                  className={`p-2 sm:p-2.5 rounded-2xl border flex items-center justify-between gap-2 shrink-0 shadow-xs transition-all ${isLight
                       ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
                       : 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-2">
                     <div className="p-1 rounded-lg bg-emerald-500 text-white shrink-0">
@@ -1113,9 +1129,8 @@ export const CustomerDisplay: React.FC = () => {
 
               {/* Bill Details Box */}
               <div
-                className={`p-3.5 sm:p-4 rounded-3xl border shadow-lg space-y-2 shrink-0 ${
-                  isLight ? 'bg-white border-slate-200' : 'bg-slate-900/90 border-slate-800'
-                }`}
+                className={`p-3.5 sm:p-4 rounded-3xl border shadow-lg space-y-2 shrink-0 ${isLight ? 'bg-white border-slate-200' : 'bg-slate-900/90 border-slate-800'
+                  }`}
               >
                 <div className={`space-y-1.5 text-xs pb-2 border-b ${isLight ? 'border-slate-100 text-slate-600' : 'border-slate-800 text-slate-300'}`}>
                   <div className="flex items-center justify-between">
@@ -1149,9 +1164,8 @@ export const CustomerDisplay: React.FC = () => {
                     {payload.previousKhataIncluded && payload.previousKhataIncluded > 0 ? 'Total Payable (Bill + Khata)' : 'Total Amount Payable'}
                   </span>
                   <div
-                    className={`text-3xl sm:text-4xl font-black font-mono tracking-tight leading-none ${
-                      isLight ? 'text-slate-950' : 'text-white'
-                    }`}
+                    className={`text-3xl sm:text-4xl font-black font-mono tracking-tight leading-none ${isLight ? 'text-slate-950' : 'text-white'
+                      }`}
                   >
                     ₹{payload.grandTotal.toFixed(2)}
                   </div>
@@ -1161,11 +1175,10 @@ export const CustomerDisplay: React.FC = () => {
               {/* ================= DYNAMIC QR CODE FOR IMMEDIATE PAYMENT ================= */}
               {upiQrDataUrl && (
                 <div
-                  className={`p-2.5 sm:p-3 rounded-2xl border flex items-center gap-3 shadow-md shrink-0 transition-all ${
-                    isLight
+                  className={`p-2.5 sm:p-3 rounded-2xl border flex items-center gap-3 shadow-md shrink-0 transition-all ${isLight
                       ? 'bg-emerald-50/80 border-emerald-300 text-slate-900'
                       : 'bg-slate-900 border-emerald-500/50 text-white'
-                  }`}
+                    }`}
                 >
                   <div className="p-1 rounded-xl bg-white shadow-2xs shrink-0">
                     <img
@@ -1196,16 +1209,14 @@ export const CustomerDisplay: React.FC = () => {
               {/* ================= FANTASY CHECK-IN CARD PREVIEW SECTION ================= */}
               {payload.customerName && (
                 <div
-                  className={`p-3 rounded-2xl border shadow-lg flex-1 min-h-0 flex flex-col justify-between overflow-hidden transition-all ${
-                    isLight
+                  className={`p-3 rounded-2xl border shadow-lg flex-1 min-h-0 flex flex-col justify-between overflow-hidden transition-all ${isLight
                       ? 'bg-white border-slate-200 text-slate-900'
                       : 'bg-slate-900/95 border-slate-800 text-white'
-                  }`}
+                    }`}
                 >
                   <div
-                    className={`flex items-center justify-between border-b pb-2 mb-1.5 shrink-0 ${
-                      isLight ? 'border-slate-100' : 'border-slate-800'
-                    }`}
+                    className={`flex items-center justify-between border-b pb-2 mb-1.5 shrink-0 ${isLight ? 'border-slate-100' : 'border-slate-800'
+                      }`}
                   >
                     <div className="flex items-center gap-2">
                       <div className="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-2xs">
@@ -1298,9 +1309,8 @@ export const CustomerDisplay: React.FC = () => {
 
               {/* Amount Box */}
               <div
-                className={`p-6 rounded-3xl border space-y-1 shadow-lg ${
-                  isLight ? 'bg-white border-slate-200' : 'bg-slate-900 border-slate-800'
-                }`}
+                className={`p-6 rounded-3xl border space-y-1 shadow-lg ${isLight ? 'bg-white border-slate-200' : 'bg-slate-900 border-slate-800'
+                  }`}
               >
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   Exact Bill Amount
@@ -1363,14 +1373,12 @@ export const CustomerDisplay: React.FC = () => {
               {payload.customerName && (
                 <div className={`${reviewQrDataUrl ? 'md:col-span-7' : 'md:col-span-12 max-w-lg mx-auto'} w-full text-left`}>
                   <div
-                    className={`rounded-3xl border shadow-2xl p-5 space-y-3 transition-all ${
-                      isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
-                    }`}
+                    className={`rounded-3xl border shadow-2xl p-5 space-y-3 transition-all ${isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
+                      }`}
                   >
                     <div
-                      className={`flex items-center justify-between border-b pb-3 ${
-                        isLight ? 'border-slate-100' : 'border-slate-800'
-                      }`}
+                      className={`flex items-center justify-between border-b pb-3 ${isLight ? 'border-slate-100' : 'border-slate-800'
+                        }`}
                     >
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm">
@@ -1408,9 +1416,8 @@ export const CustomerDisplay: React.FC = () => {
               {reviewQrDataUrl && (
                 <div className={`${payload.customerName ? 'md:col-span-5' : 'md:col-span-12 max-w-md mx-auto'} w-full`}>
                   <div
-                    className={`p-6 rounded-3xl border flex flex-col items-center gap-4 shadow-2xl text-center ${
-                      isLight ? 'bg-white border-slate-200 text-slate-800' : 'bg-slate-900 border-slate-800 text-white'
-                    }`}
+                    className={`p-6 rounded-3xl border flex flex-col items-center gap-4 shadow-2xl text-center ${isLight ? 'bg-white border-slate-200 text-slate-800' : 'bg-slate-900 border-slate-800 text-white'
+                      }`}
                   >
                     <img
                       src={reviewQrDataUrl}
@@ -1490,9 +1497,8 @@ export const CustomerDisplay: React.FC = () => {
       {/* ================= MARQUEE TICKER & FOOTER ================= */}
       {config.enableMarquee !== false && (
         <div
-          className={`h-9 border-t px-6 flex items-center overflow-hidden text-xs font-bold tracking-wide transition-colors shrink-0 ${
-            isLight ? 'bg-slate-200/80 border-slate-300 text-slate-700' : 'bg-slate-900 border-slate-800 text-slate-300'
-          }`}
+          className={`h-9 border-t px-6 flex items-center overflow-hidden text-xs font-bold tracking-wide transition-colors shrink-0 ${isLight ? 'bg-slate-200/80 border-slate-300 text-slate-700' : 'bg-slate-900 border-slate-800 text-slate-300'
+            }`}
         >
           <div className="flex items-center gap-2 shrink-0 mr-4 text-indigo-500 font-extrabold uppercase">
             <BellRing className="w-3.5 h-3.5" />
@@ -1500,13 +1506,12 @@ export const CustomerDisplay: React.FC = () => {
           </div>
           <div className="whitespace-nowrap overflow-hidden relative flex-1 min-w-0">
             <div
-              className={`whitespace-nowrap ${
-                config.marqueeSpeed === 'slow'
+              className={`whitespace-nowrap ${config.marqueeSpeed === 'slow'
                   ? 'animate-marquee-slow'
                   : config.marqueeSpeed === 'fast'
                     ? 'animate-marquee-fast'
                     : 'animate-marquee'
-              }`}
+                }`}
             >
               <span className="pr-16">{tickerText}</span>
               <span className="pr-16" aria-hidden="true">{tickerText}</span>
@@ -1516,9 +1521,8 @@ export const CustomerDisplay: React.FC = () => {
       )}
 
       <footer
-        className={`h-10 border-t px-6 sm:px-10 flex items-center justify-between text-[11px] transition-colors ${
-          isLight ? 'bg-white border-slate-200 text-slate-500' : 'bg-slate-950 border-slate-800 text-slate-500'
-        }`}
+        className={`h-10 border-t px-6 sm:px-10 flex items-center justify-between text-[11px] transition-colors ${isLight ? 'bg-white border-slate-200 text-slate-500' : 'bg-slate-950 border-slate-800 text-slate-500'
+          }`}
       >
         <div>
           Powered by <span className="font-bold">Garment OS</span> • Customer Interactive Display
@@ -1530,9 +1534,8 @@ export const CustomerDisplay: React.FC = () => {
       {isCustomizerOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
           <div
-            className={`w-full max-w-2xl rounded-3xl p-6 sm:p-8 border shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto ${
-              isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
-            }`}
+            className={`w-full max-w-2xl rounded-3xl p-6 sm:p-8 border shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto ${isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
+              }`}
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-700/50">
               <div className="flex items-center gap-2 font-black text-lg">
@@ -1558,12 +1561,11 @@ export const CustomerDisplay: React.FC = () => {
                   setTickerText(e.target.value);
                   try {
                     localStorage.setItem('garment_customer_display_ticker', e.target.value);
-                  } catch {}
+                  } catch { }
                 }}
                 rows={2}
-                className={`w-full p-3 rounded-2xl border text-xs font-medium focus:ring-2 focus:ring-indigo-500 outline-none ${
-                  isLight ? 'bg-slate-50 border-slate-300' : 'bg-slate-800 border-slate-700 text-white'
-                }`}
+                className={`w-full p-3 rounded-2xl border text-xs font-medium focus:ring-2 focus:ring-indigo-500 outline-none ${isLight ? 'bg-slate-50 border-slate-300' : 'bg-slate-800 border-slate-700 text-white'
+                  }`}
                 placeholder="Enter store news, exchange policy, festive greetings..."
               />
             </div>
@@ -1600,9 +1602,8 @@ export const CustomerDisplay: React.FC = () => {
                 {slides.map((s, idx) => (
                   <div
                     key={s.id}
-                    className={`p-3 rounded-2xl border flex items-center justify-between gap-3 text-xs ${
-                      isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-800/80 border-slate-700'
-                    }`}
+                    className={`p-3 rounded-2xl border flex items-center justify-between gap-3 text-xs ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-800/80 border-slate-700'
+                      }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0">

@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "src/components/pos/CustomerDisplay.tsx": {
-    "mtime": 1798355345.8010151,
-    "seen": 1798355370.1888437,
-    "ast_hash": "cf21feb141e05dc02ba86a7b152832a6",
+    "mtime": 1798356153.4300141,
+    "seen": 1798356163.3600588,
+    "ast_hash": "aba0b68305e52bb5577bf1f04762db23",
     "semantic_hash": ""
   },
   "src/components/pos/GiftVouchersModal.tsx": {
@@ -528,9 +528,9 @@
     "semantic_hash": ""
   },
   "src/components/pos/CustomerDisplayManager.tsx": {
-    "mtime": 1798025036.2052588,
-    "seen": 1798025103.5820699,
-    "ast_hash": "829aa1c3392ff635667debefdddcb4d8",
+    "mtime": 1798356130.2656338,
+    "seen": 1798356143.2066462,
+    "ast_hash": "109412e923981257930e53d0a3663faf",
     "semantic_hash": ""
   },
   "src/utils/customerDisplayConfig.ts": {
