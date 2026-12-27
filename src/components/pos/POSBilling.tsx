@@ -1159,7 +1159,7 @@ export const POSBilling: React.FC = () => {
         resolvedDueDate,
         creditNotesInput.trim() || undefined,
         sigToUse !== undefined ? sigToUse : (capturedSignature || undefined),
-        selectedCustomer && stampConfig.enabled
+        selectedCustomer && stampConfig.enabled !== false
           ? {
               stampsEarnedOverride: isStampOverrideActive ? stampsOverrideVal : undefined,
               friendReferralBonus,
@@ -1733,6 +1733,7 @@ export const POSBilling: React.FC = () => {
                   const effectiveEarned = isStampOverrideActive ? stampsOverrideVal : (autoEarned + refEarned);
                   const currentStamps = selectedCustomer.loyaltyStamps ?? 0;
                   const newBal = Math.max(0, currentStamps + effectiveEarned);
+                  const displayStamps = isStampOverrideActive ? newBal : currentStamps;
                   const reaches5 = newBal >= 5;
                   const reaches10 = newBal >= 10;
                   const cycles = selectedCustomer.stampCardCyclesCompleted ?? 0;
@@ -1744,7 +1745,7 @@ export const POSBilling: React.FC = () => {
                           <div className="flex items-center gap-1 font-bold text-blue-900 text-[11px]">
                             <Award className="w-3.5 h-3.5 text-blue-600" />
                             <span>Check-in</span>
-                            <span className="font-mono font-black text-blue-700 ml-0.5">{currentStamps}/10</span>
+                            <span className="font-mono font-black text-blue-700 ml-0.5">{displayStamps}/10</span>
                             {cycles > 0 && (
                               <span className="text-[9px] bg-blue-100 text-blue-800 px-1.5 py-0.2 rounded-full font-bold">
                                 #{cycles + 1}
@@ -1755,7 +1756,7 @@ export const POSBilling: React.FC = () => {
                           {/* Single-row 10 Stamp Circles */}
                           <div className="flex items-center gap-1 flex-wrap">
                             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => {
-                              const isStamped = n <= currentStamps;
+                              const isStamped = n <= displayStamps;
                               const isWillEarn = !isStamped && n <= newBal;
                               return (
                                 <div
@@ -1865,16 +1866,16 @@ export const POSBilling: React.FC = () => {
                                 : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                             }`}
                           >
-                            {isStampOverrideActive ? 'Override Active' : 'Stamp Override'}
+                            {isStampOverrideActive ? `Stamps: +${stampsOverrideVal}` : 'Adjust Stamps'}
                           </button>
                         </div>
                       </div>
 
-                      {/* Salesperson Override Controls Drawer */}
+                      {/* Salesperson Stamp Adjustment Controls Drawer */}
                       {isStampOverrideActive && (
                         <div className="p-2 bg-amber-50 border border-amber-200 rounded-lg text-xs flex flex-wrap items-center justify-between gap-2 animate-in fade-in duration-150">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-amber-950 text-[11px]">Staff Stamp Override:</span>
+                            <span className="font-bold text-amber-950 text-[11px]">Add Stamps:</span>
                             <button
                               type="button"
                               onClick={() => setStampsOverrideVal(Math.max(0, stampsOverrideVal - 1))}
@@ -5309,8 +5310,13 @@ export const POSBilling: React.FC = () => {
             <LoyaltyStampCard
               customerName={selectedCustomer.name}
               customerPhone={selectedCustomer.phone}
-              stamps={selectedCustomer.loyaltyStamps ?? 0}
+              stamps={
+                isStampOverrideActive
+                  ? Math.max(0, (selectedCustomer.loyaltyStamps ?? 0) + stampsOverrideVal)
+                  : (selectedCustomer.loyaltyStamps ?? 0)
+              }
               cyclesCompleted={selectedCustomer.stampCardCyclesCompleted ?? 0}
+              stampsEarnedThisSale={isStampOverrideActive ? stampsOverrideVal : 0}
               config={loyaltyConfig?.stampCard}
               variant="card"
               showTermsInitially={false}

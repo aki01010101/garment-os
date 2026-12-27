@@ -3094,7 +3094,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     let stampMilestoneClaimed: boolean = Boolean(stampOptions?.milestoneClaimed);
     const stampOverrideReason: string | undefined = stampOptions?.overrideReason;
 
-    if (selectedCustomer && stampConfig.enabled) {
+    if (selectedCustomer && stampConfig.enabled !== false) {
       const minAmount = stampConfig.minPurchaseAmount || 1000;
       const qualifiesBySpend = itemsGrandTotal >= minAmount;
       const autoStamps = qualifiesBySpend ? 1 : 0;
@@ -3242,7 +3242,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             let updatedStampHistory = cust.stampHistory ? [...cust.stampHistory] : [];
             let updatedRewardAvail = cust.stampRewardAvailable || 'none';
 
-            if (stampConfig.enabled && (stampsEarnedThisSale !== 0 || stampMilestoneClaimed)) {
+            if (stampConfig.enabled !== false && (stampsEarnedThisSale !== 0 || stampMilestoneClaimed)) {
               updatedStamps = stampsBalanceAfterSale ?? updatedStamps;
               updatedCycles = stampCardCycle ?? updatedCycles;
               if (stampsEarnedThisSale > 0) {
