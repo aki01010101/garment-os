@@ -522,26 +522,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return saved || 'comp_billed';
   });
 
-  const normalizeLegacyCustomStock = (list: Product[]): { normalized: Product[]; changed: Product[] } => {
+  const normalizeLegacyProducts = (list: Product[]): { normalized: Product[]; changed: Product[] } => {
     const changed: Product[] = [];
     const normalized = list.map((p) => {
-      const isLegacyCustom999 =
-        p.stock === 999 &&
+      let next = p;
+      let isDirty = false;
+
+      const isLegacyCustom =
+        p.stock >= 990 &&
         (p.subCategory === 'Custom Item' ||
           p.sku?.startsWith('CUST-') ||
           p.barcode?.startsWith('CUST-'));
-      if (isLegacyCustom999) {
-        const updated = { ...p, stock: 5 };
-        changed.push(updated);
-        return updated;
+      if (isLegacyCustom) {
+        next = { ...next, stock: 5 };
+        isDirty = true;
       }
-      return p;
+
+      if (p.taxRate === 12) {
+        const isInc = p.taxInclusive !== false;
+        const preTax = isInc ? p.sellingPrice / 1.05 : p.sellingPrice;
+        const updatedTaxRate = preTax <= 2500 ? 5 : 18;
+        next = { ...next, taxRate: updatedTaxRate };
+        isDirty = true;
+      }
+
+      if (isDirty) changed.push(next);
+      return next;
     });
     return { normalized, changed };
   };
 
   const [products, setProducts] = useState<Product[]>(() =>
-    normalizeLegacyCustomStock(safeLoad(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS)).normalized
+    normalizeLegacyProducts(safeLoad(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS)).normalized
   );
   const [vendors, setVendors] = useState<Vendor[]>(() => safeLoad(STORAGE_KEYS.VENDORS, INITIAL_VENDORS));
   const [purchases, setPurchases] = useState<PurchaseOrder[]>(() => safeLoad(STORAGE_KEYS.PURCHASES, INITIAL_PURCHASES));
@@ -801,7 +813,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
 
         if (res.data.products && res.data.products.length > 0) {
-          const { normalized, changed } = normalizeLegacyCustomStock(res.data.products);
+          const { normalized, changed } = normalizeLegacyProducts(res.data.products);
           setProducts(normalized);
           if (changed.length > 0) {
             changed.forEach((p) => asyncSyncProduct(p));
@@ -2317,7 +2329,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             const taxRate =
               typeof enriched.taxRate === 'number' && !isNaN(enriched.taxRate)
                 ? Math.max(0, enriched.taxRate)
-                : (sellingPrice > 1000 ? 12 : 5);
+                : (sellingPrice / 1.05 > 2500 ? 18 : 5);
 
             const minStockAlert =
               typeof enriched.minStockAlert === 'number' && !isNaN(enriched.minStockAlert)

@@ -601,8 +601,10 @@ export function autofillRow(
 
   // 8. Tax Rate (GST)
   if (typeof row.taxRate !== 'number' || isNaN(row.taxRate)) {
-    // Indian GST rule: <= 1000 is 5%, > 1000 is 12%
-    row.taxRate = (row.sellingPrice || 0) > 1000 ? 12 : 5;
+    // Indian GST rule (Sep 22, 2025): <= 2500 pre-tax is 5%, > 2500 pre-tax is 18%
+    const sell = row.sellingPrice || 0;
+    const preTax = sell / 1.05;
+    row.taxRate = preTax > 2500 ? 18 : 5;
     autofilledFields.push('taxRate');
   }
 

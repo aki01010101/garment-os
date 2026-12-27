@@ -150,14 +150,14 @@
     "semantic_hash": ""
   },
   "src/components/inventory/InventoryManager.tsx": {
-    "mtime": 1798354227.5243738,
-    "seen": 1798354303.1861165,
+    "mtime": 1798354456.6261792,
+    "seen": 1798354795.6117954,
     "ast_hash": "cf3097d7f836099b9bef0315c5a705c2",
     "semantic_hash": ""
   },
   "src/components/inventory/MatrixProductModal.tsx": {
-    "mtime": 1798354227.3305266,
-    "seen": 1798354303.186122,
+    "mtime": 1798354456.7807086,
+    "seen": 1798354795.6118004,
     "ast_hash": "dbba5204129ef050eecbf06abaff4d08",
     "semantic_hash": ""
   },
@@ -300,21 +300,21 @@
     "semantic_hash": ""
   },
   "src/components/vendors/VendorPurchaseManager.tsx": {
-    "mtime": 1798354273.519592,
-    "seen": 1798354303.193567,
+    "mtime": 1798354457.0862145,
+    "seen": 1798354795.6197262,
     "ast_hash": "db19555502c42e76ed5b9d39561b9dff",
     "semantic_hash": ""
   },
   "src/context/AppContext.tsx": {
-    "mtime": 1798026609.176796,
-    "seen": 1798091245.5620534,
-    "ast_hash": "41082e5217a5c096ac42ed875ab6906c",
+    "mtime": 1798354763.3062322,
+    "seen": 1798354795.619731,
+    "ast_hash": "e6a09f9fdb9038cee10260f153dc1c85",
     "semantic_hash": ""
   },
   "src/data/seedData.ts": {
-    "mtime": 1797675580.9644778,
-    "seen": 1797675874.8855374,
-    "ast_hash": "5f46e8466a3a102d10ce1793c40a2133",
+    "mtime": 1798354739.055179,
+    "seen": 1798354795.6197352,
+    "ast_hash": "703607ce202c8a720b98eaea58da5543",
     "semantic_hash": ""
   },
   "src/main.tsx": {
@@ -522,9 +522,9 @@
     "semantic_hash": ""
   },
   "src/utils/csvAutofill.ts": {
-    "mtime": 1794652398.4704075,
-    "seen": 1794741090.1155937,
-    "ast_hash": "c4b2243ec39b4722f26e7fffd9360d1e",
+    "mtime": 1798354763.4185884,
+    "seen": 1798354795.6215284,
+    "ast_hash": "b8a607039705014c1e4ccfad31d4d62e",
     "semantic_hash": ""
   },
   "src/components/pos/CustomerDisplayManager.tsx": {
