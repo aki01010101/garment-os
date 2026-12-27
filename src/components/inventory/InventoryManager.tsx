@@ -8,6 +8,7 @@ import {
   ClothingSize,
   Season,
   CLOTHING_SIZE_GROUPS,
+  SUBCATEGORIES_BY_CATEGORY,
 } from '../../types';
 import {
   Package,
@@ -1251,12 +1252,24 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Sub-Category</label>
-                  <input
-                    type="text"
+                  <SearchableSelect
                     value={formData.subCategory}
-                    onChange={(e) => setFormData({ ...formData, subCategory: e.target.value })}
-                    placeholder="e.g. Formal Shirts"
-                    className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg"
+                    onChange={(val) => setFormData({ ...formData, subCategory: val })}
+                    searchPlaceholder="Search or type sub-category..."
+                    placeholder="Select sub-category..."
+                    createNewLabel="Use custom sub-category"
+                    onCreateNew={(q) => setFormData({ ...formData, subCategory: q })}
+                    className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                    options={Array.from(
+                      new Set([
+                        ...(SUBCATEGORIES_BY_CATEGORY[formData.category] || []),
+                        ...(formData.subCategory ? [formData.subCategory] : []),
+                      ])
+                    ).map((sub) => ({
+                      value: sub,
+                      label: sub,
+                      keywords: sub === 'Bermuda' ? 'bermuda bemuda shorts' : sub,
+                    }))}
                   />
                 </div>
                 <div>

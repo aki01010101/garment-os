@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { ClothingCategory, ClothingSize, Season, MatrixBatchProductInput, Product } from '../../types';
+import { ClothingCategory, ClothingSize, Season, MatrixBatchProductInput, Product, SUBCATEGORIES_BY_CATEGORY } from '../../types';
 import { SearchableSelect } from '../common/SearchableSelect';
 import {
   Grid,
@@ -22,74 +22,6 @@ interface MatrixProductModalProps {
   onGenerate: (input: MatrixBatchProductInput) => Product[];
   onNavigateToTags?: () => void;
 }
-
-const SUBCATEGORIES_BY_CATEGORY: Record<ClothingCategory, string[]> = {
-  Men: [
-    'Shirts',
-    'T-Shirts',
-    'Jeans',
-    'Trousers',
-    'Formal Pants',
-    'Cargos / Joggers',
-    'Track Pants / Lowers',
-    'Shorts / Bermudas',
-    'Tracksuits',
-    'Hoodies / Sweatshirts',
-    'Jackets / Sweaters',
-    'Blazers / Suits',
-    'Thermals',
-    'Innerwear',
-  ],
-  Women: [
-    'Tops',
-    'Jeans / Jeggings',
-    'Co-ord Sets',
-    'Dresses / Gowns',
-    'Jumpsuits',
-    'Skirts',
-    'Shrugs / Capes',
-    'Leggings / Palazzos',
-    'Track Pants / Joggers',
-    'Nighty / Night Suits',
-    'Sweatshirts / Hoodies',
-    'Cardigans / Jackets',
-    'Shawls / Woolen Stoles',
-    'Lingerie / Shapewear',
-  ],
-  Kids: [
-    'Frocks / Dresses',
-    'Top & Jeans',
-    'Shirts',
-    'T-Shirts',
-    'Jeans',
-    'Shorts / Capris',
-    'Dungarees / Jumpsuits',
-    'Skirts / Shorts',
-    'Leggings',
-    'Track Pants / Joggers',
-    'Tracksuits',
-    'Night Suits',
-    'Sweaters / Hoodies',
-    'Blazers / Coats',
-    'Party Wear',
-    'School Uniforms',
-  ],
-  Accessories: [
-    'Belts',
-    'Wallets',
-    'Handbags / Clutches',
-    'Caps / Hats',
-    'Socks',
-    'Handkerchiefs',
-    'Scarves / Stoles',
-    'Ties / Bows',
-    'Suspenders',
-    'Hair Clips / Scrunchies',
-    'Sunglasses',
-    'Gloves / Mufflers',
-    'Masks',
-  ],
-};
 
 const PRESET_SIZE_GROUPS: { label: string; sizes: string[] }[] = [
   { label: 'Standard Adult (S - 3XL)', sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },

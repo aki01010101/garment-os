@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { Vendor, PurchaseItem, ClothingCategory, ClothingSize } from '../../types';
+import { Vendor, PurchaseItem, ClothingCategory, ClothingSize, SUBCATEGORIES_BY_CATEGORY } from '../../types';
 import {
   Truck,
   Plus,
@@ -74,6 +74,7 @@ export const VendorPurchaseManager: React.FC = () => {
     name: '',
     sku: '',
     category: 'Men' as ClothingCategory,
+    subCategory: SUBCATEGORIES_BY_CATEGORY.Men[0],
     size: 'M' as ClothingSize,
     color: 'Black',
     costPrice: '500',
@@ -268,7 +269,7 @@ export const VendorPurchaseManager: React.FC = () => {
       sku: autoSku,
       barcode,
       category: newStockForm.category,
-      subCategory: newStockForm.category,
+      subCategory: newStockForm.subCategory || newStockForm.category,
       size: newStockForm.size,
       color: newStockForm.color.trim() || 'Standard',
       costPrice: cost,
@@ -308,6 +309,7 @@ export const VendorPurchaseManager: React.FC = () => {
       name: '',
       sku: '',
       category: 'Men',
+      subCategory: SUBCATEGORIES_BY_CATEGORY.Men[0],
       size: 'M',
       color: 'Black',
       costPrice: '500',
@@ -1275,9 +1277,14 @@ export const VendorPurchaseManager: React.FC = () => {
                   <label className="block font-semibold text-slate-700 mb-1">Category</label>
                   <select
                     value={newStockForm.category}
-                    onChange={(e) =>
-                      setNewStockForm({ ...newStockForm, category: e.target.value as ClothingCategory })
-                    }
+                    onChange={(e) => {
+                      const nextCat = e.target.value as ClothingCategory;
+                      setNewStockForm({
+                        ...newStockForm,
+                        category: nextCat,
+                        subCategory: SUBCATEGORIES_BY_CATEGORY[nextCat]?.[0] || nextCat,
+                      });
+                    }}
                     className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg"
                   >
                     <option value="Men">Men</option>
@@ -1285,6 +1292,28 @@ export const VendorPurchaseManager: React.FC = () => {
                     <option value="Kids">Kids</option>
                     <option value="Accessories">Accessories</option>
                   </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Sub-Category</label>
+                  <SearchableSelect
+                    value={newStockForm.subCategory}
+                    onChange={(val) => setNewStockForm({ ...newStockForm, subCategory: val })}
+                    searchPlaceholder="Search or type sub-category..."
+                    placeholder="Select sub-category..."
+                    createNewLabel="Use custom"
+                    onCreateNew={(q) => setNewStockForm({ ...newStockForm, subCategory: q })}
+                    className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                    options={Array.from(
+                      new Set([
+                        ...(SUBCATEGORIES_BY_CATEGORY[newStockForm.category] || []),
+                        ...(newStockForm.subCategory ? [newStockForm.subCategory] : []),
+                      ])
+                    ).map((sub) => ({
+                      value: sub,
+                      label: sub,
+                      keywords: sub === 'Bermuda' ? 'bermuda bemuda shorts' : sub,
+                    }))}
+                  />
                 </div>
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Size</label>
