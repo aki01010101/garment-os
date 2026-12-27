@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "src/components/pos/CustomerDisplay.tsx": {
-    "mtime": 1798356153.4300141,
-    "seen": 1798356163.3600588,
-    "ast_hash": "aba0b68305e52bb5577bf1f04762db23",
+    "mtime": 1798356820.1638577,
+    "seen": 1798356833.0447693,
+    "ast_hash": "41aed75bf86e1e17488260f719087f4f",
     "semantic_hash": ""
   },
   "src/components/pos/GiftVouchersModal.tsx": {

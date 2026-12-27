@@ -45,7 +45,7 @@ import {
   Menu,
 } from 'lucide-react';
 import { LoyaltyStampCard } from '../loyalty/LoyaltyStampCard';
-import { GarmentOsLogo } from '../common/GarmentOsLogo';
+import { fetchStorePortalConfig } from '../../services/supabase';
 
 import {
   FestiveThemeKey,
@@ -74,8 +74,24 @@ function loadActiveCompanyFallback(): Partial<Company> | null {
   return null;
 }
 
+function loadAnyCompanyLogoFallback(): string | undefined {
+  try {
+    const rawCompanies = localStorage.getItem('verve_clothing_companies_v2');
+    const companies: Company[] = rawCompanies ? JSON.parse(rawCompanies) : [];
+    if (Array.isArray(companies)) {
+      const withLogo = companies.find((c) => c.logoUrl && c.logoUrl.trim().length > 0);
+      return withLogo?.logoUrl;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return undefined;
+}
+
 export const CustomerDisplay: React.FC = () => {
   const [activeCompany, setActiveCompany] = useState<Partial<Company> | null>(() => loadActiveCompanyFallback());
+  const [fallbackCompanyLogoUrl, setFallbackCompanyLogoUrl] = useState<string | undefined>(() => loadAnyCompanyLogoFallback());
+  const [cloudStoreLogoUrl, setCloudStoreLogoUrl] = useState<string | undefined>(undefined);
   const [config, setConfig] = useState<CustomerDisplayCustomConfig>(() => loadCustomerDisplayConfig());
   const [logoLoadError, setLogoLoadError] = useState(false);
 
@@ -208,10 +224,28 @@ export const CustomerDisplay: React.FC = () => {
         event.key === 'verve_clothing_active_company_v2'
       ) {
         setActiveCompany(loadActiveCompanyFallback());
+        setFallbackCompanyLogoUrl(loadAnyCompanyLogoFallback());
       }
     };
     window.addEventListener('storage', handleCompanyStorage);
     return () => window.removeEventListener('storage', handleCompanyStorage);
+  }, []);
+
+  // Fetch store/company logo from Supabase (works even if customer display runs on a fresh browser/monitor)
+  useEffect(() => {
+    let cancelled = false;
+    fetchStorePortalConfig()
+      .then((portalCfg) => {
+        if (!cancelled && portalCfg?.logoUrl) {
+          setCloudStoreLogoUrl(portalCfg.logoUrl);
+        }
+      })
+      .catch(() => {
+        // Ignore network errors on customer display
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Live Clock updater
@@ -339,13 +373,19 @@ export const CustomerDisplay: React.FC = () => {
   const activePromo = promoNotifications[activePromoIndex % promoNotifications.length] || promoNotifications[0];
   const effectiveBrandName = config.brandNameOverride || payload.companyName || activeCompany?.name || 'Fashion Boutique';
   const effectiveBrandTagline = config.brandTaglineOverride || payload.companyTagline || activeCompany?.tagline || 'Apparel & Ethnic Fashion Boutique';
-  const effectiveLogoUrl = payload.companyLogoUrl || activeCompany?.logoUrl;
-  const effectiveLogoMode =
-    payload.companyCustomerScreenLogoDisplayMode ||
-    payload.companyLogoDisplayMode ||
-    activeCompany?.customerScreenLogoDisplayMode ||
-    activeCompany?.logoDisplayMode ||
-    (effectiveLogoUrl ? 'logo_and_name' : 'name_only');
+  const usingFallbackStoreLogo = !payload.companyLogoUrl && !activeCompany?.logoUrl && Boolean(fallbackCompanyLogoUrl || cloudStoreLogoUrl);
+  const effectiveLogoUrl =
+    payload.companyLogoUrl ||
+    activeCompany?.logoUrl ||
+    fallbackCompanyLogoUrl ||
+    cloudStoreLogoUrl;
+  const effectiveLogoMode = usingFallbackStoreLogo
+    ? 'logo_and_name'
+    : payload.companyCustomerScreenLogoDisplayMode ||
+      payload.companyLogoDisplayMode ||
+      activeCompany?.customerScreenLogoDisplayMode ||
+      activeCompany?.logoDisplayMode ||
+      (effectiveLogoUrl ? 'logo_and_name' : 'name_only');
 
   useEffect(() => {
     setLogoLoadError(false);
@@ -467,7 +507,13 @@ export const CustomerDisplay: React.FC = () => {
             </div>
           ) : (
             <>
-              <GarmentOsLogo size="lg" variant="icon" className="rounded-2xl shadow-lg" />
+              <div
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg font-black text-xl text-white bg-gradient-to-tr ${
+                  activeTheme.accentGradient
+                }`}
+              >
+                <ShoppingBag className="w-6 h-6" />
+              </div>
               <div>
                 <div className="flex items-center gap-2">
                   <h1
