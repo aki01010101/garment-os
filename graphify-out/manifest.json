@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "src/components/sales/EditSaleModal.tsx": {
-    "mtime": 1798092842.907277,
-    "seen": 1798354303.1913218,
-    "ast_hash": "4b0995f59fb6872f8fcdadd915b048e2",
+    "mtime": 1798354851.928875,
+    "seen": 1798354867.8582747,
+    "ast_hash": "29bb4d97db82c9d08e6b107559a2d3b8",
     "semantic_hash": ""
   },
   "src/components/sales/SalesRegister.tsx": {

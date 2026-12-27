@@ -86,26 +86,53 @@ export const EditSaleModal: React.FC<EditSaleModalProps> = ({
     return companies.find((c) => c.id === sale.companyId) || null;
   }, [sale, companies]);
 
-  // Recalculate totals
+  // Recalculate totals (matching POS tax-inclusive/exclusive & dynamic 5%/18% garment GST rules)
   const recalculatedTotals = useMemo(() => {
     let subtotal = 0;
     let itemDiscountsTotal = 0;
     let taxTotal = 0;
+    let itemsGrossTotal = 0;
+
+    const isCompanyInclusive = company?.taxInclusive !== false;
 
     const computedItems = items.map((it) => {
       const gross = it.unitPrice * it.qty;
       const discount = (gross * it.discountPercent) / 100;
       const net = gross - discount;
-      const taxRate = company?.type === 'billed' ? it.taxRate : 0;
-      const tax = (net * taxRate) / 100;
-      const total = net + tax;
 
-      subtotal += gross;
+      const prod = products.find((p) => p.id === it.productId);
+      const itemIsInclusive = prod?.taxInclusive !== undefined ? prod.taxInclusive : isCompanyInclusive;
+
+      let taxRate = company?.type === 'billed' ? it.taxRate : 0;
+      if (company?.type === 'billed' && company?.enableDynamicGarmentGst !== false) {
+        const netPerUnit = net / (it.qty || 1);
+        const preTaxPerUnit = itemIsInclusive ? netPerUnit / 1.05 : netPerUnit;
+        taxRate = preTaxPerUnit <= 2500 ? 5 : 18;
+      }
+
+      let tax = 0;
+      let total = net;
+      if (company?.type === 'billed') {
+        if (itemIsInclusive) {
+          tax = net - net / (1 + taxRate / 100);
+          total = net;
+          subtotal += net - tax;
+        } else {
+          tax = (net * taxRate) / 100;
+          total = net + tax;
+          subtotal += net;
+        }
+      } else {
+        subtotal += net;
+      }
+
       itemDiscountsTotal += discount;
       taxTotal += tax;
+      itemsGrossTotal += total;
 
       return {
         ...it,
+        taxRate,
         discountAmount: discount,
         taxAmount: tax,
         total,
@@ -119,9 +146,7 @@ export const EditSaleModal: React.FC<EditSaleModalProps> = ({
     const grandTotal = Math.max(
       0,
       Math.round(
-        subtotal -
-          itemDiscountsTotal +
-          taxTotal -
+        itemsGrossTotal -
           loyaltyDiscountAmount -
           couponDiscountAmount -
           creditNoteDiscountAmount
@@ -135,7 +160,7 @@ export const EditSaleModal: React.FC<EditSaleModalProps> = ({
       grandTotal,
       computedItems,
     };
-  }, [items, company, sale]);
+  }, [items, company, sale, products]);
 
   if (!isOpen || !sale) return null;
 
@@ -435,12 +460,7 @@ export const EditSaleModal: React.FC<EditSaleModalProps> = ({
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {items.map((it, idx) => {
-                    const gross = it.unitPrice * it.qty;
-                    const disc = (gross * it.discountPercent) / 100;
-                    const net = gross - disc;
-                    const taxRate = company?.type === 'billed' ? it.taxRate : 0;
-                    const tax = (net * taxRate) / 100;
-                    const lineTot = net + tax;
+                    const lineTot = recalculatedTotals.computedItems[idx]?.total ?? it.unitPrice * it.qty;
 
                     return (
                       <tr key={idx} className="hover:bg-slate-50/70">
