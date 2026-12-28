@@ -8,6 +8,7 @@ import { PrinterGuideModal } from './components/printer/PrinterGuideModal';
 import { LoginLockScreen } from './components/auth/LoginLockScreen';
 import { FirstTimeSetupModal } from './components/onboarding/FirstTimeSetupModal';
 import { CloudAuthModal } from './components/auth/CloudAuthModal';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ShieldAlert, Loader2 } from 'lucide-react';
 
 const POSBilling = lazy(() => import('./components/pos/POSBilling').then((m) => ({ default: m.POSBilling })));
@@ -214,7 +215,8 @@ const AppContent: React.FC = () => {
         {/* Main Workspace Viewport */}
         <main className={`flex-1 min-w-0 overflow-y-auto no-print ${currentTab === 'landing' ? 'p-0' : 'p-2 sm:p-4 md:p-6'}`}>
           <div className={currentTab === 'landing' ? 'w-full' : 'max-w-7xl mx-auto'}>
-            <Suspense fallback={<RouteFallback />}>
+            <ErrorBoundary compact resetKey={currentTab}>
+              <Suspense fallback={<RouteFallback />}>
               {currentTab === 'pos' && hasPermission('pos') && <POSBilling />}
               {currentTab === 'sales-register' && hasPermission('sales-register') && <SalesRegister />}
               {currentTab === 'inventory' && hasPermission('inventory') && (
@@ -240,7 +242,8 @@ const AppContent: React.FC = () => {
                   onNavigateToTab={(t) => navigateToTab(t)}
                 />
               )}
-            </Suspense>
+              </Suspense>
+            </ErrorBoundary>
           </div>
         </main>
       </div>
@@ -278,14 +281,17 @@ export default function App() {
   const isCustomerPortalMode =
     typeof window !== 'undefined' &&
     (window.location.pathname === '/store' ||
+      window.location.pathname.startsWith('/store/') ||
       window.location.pathname === '/connect' ||
       window.location.search.includes('page=store'));
 
   if (isCustomerPortalMode) {
     return (
-      <Suspense fallback={<RouteFallback dark />}>
-        <CustomerPortalPage />
-      </Suspense>
+      <ErrorBoundary>
+        <Suspense fallback={<RouteFallback dark />}>
+          <CustomerPortalPage />
+        </Suspense>
+      </ErrorBoundary>
     );
   }
 
@@ -295,9 +301,11 @@ export default function App() {
 
   if (isCustomerDisplayMode) {
     return (
-      <Suspense fallback={<RouteFallback dark />}>
-        <CustomerDisplay />
-      </Suspense>
+      <ErrorBoundary>
+        <Suspense fallback={<RouteFallback dark />}>
+          <CustomerDisplay />
+        </Suspense>
+      </ErrorBoundary>
     );
   }
 

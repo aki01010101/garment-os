@@ -1409,6 +1409,7 @@ export interface StorePortalTheme {
 export interface StorePortalConfig {
   id?: string;
   userId?: string;
+  storeSlug?: string;
   brandName: string;
   tagline: string;
   logoUrl?: string;

@@ -59,9 +59,18 @@ export function listenCustomerDisplay(
 ): () => void {
   if (typeof window === 'undefined') return () => {};
 
+  let lastSeenTs = 0;
+  const emitIfNewer = (next: CustomerDisplayPayload) => {
+    const ts = next?.timestamp || 0;
+    if (ts >= lastSeenTs) {
+      lastSeenTs = ts;
+      callback(next);
+    }
+  };
+
   const handleMessage = (event: MessageEvent) => {
     if (event.data && typeof event.data === 'object' && 'state' in event.data) {
-      callback(event.data as CustomerDisplayPayload);
+      emitIfNewer(event.data as CustomerDisplayPayload);
     }
   };
 
@@ -69,7 +78,7 @@ export function listenCustomerDisplay(
     if (event.key === STORAGE_KEY && event.newValue) {
       try {
         const parsed = JSON.parse(event.newValue);
-        callback(parsed as CustomerDisplayPayload);
+        emitIfNewer(parsed as CustomerDisplayPayload);
       } catch {}
     }
   };
@@ -77,7 +86,7 @@ export function listenCustomerDisplay(
   const handleCustomEvent = (event: Event) => {
     const custom = event as CustomEvent<CustomerDisplayPayload>;
     if (custom.detail) {
-      callback(custom.detail);
+      emitIfNewer(custom.detail);
     }
   };
 
@@ -88,6 +97,15 @@ export function listenCustomerDisplay(
   window.addEventListener('storage', handleStorage);
   window.addEventListener('garment_customer_display_update', handleCustomEvent);
 
+  // Periodic localStorage heartbeat fallback in case a backgrounded tab misses a BroadcastChannel event
+  const heartbeat = window.setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    const latest = getCurrentCustomerDisplay();
+    if (latest && (latest.timestamp || 0) > lastSeenTs) {
+      emitIfNewer(latest);
+    }
+  }, 2000);
+
   // Return unsubscribe cleanup function
   return () => {
     if (bc) {
@@ -95,6 +113,7 @@ export function listenCustomerDisplay(
     }
     window.removeEventListener('storage', handleStorage);
     window.removeEventListener('garment_customer_display_update', handleCustomEvent);
+    window.clearInterval(heartbeat);
   };
 }
 

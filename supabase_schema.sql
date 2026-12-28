@@ -708,6 +708,7 @@ ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_loyalty_points BO
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_social_links BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_requirements_form BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_address BOOLEAN DEFAULT true;
+ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS store_slug TEXT;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS theme JSONB;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT;
 
@@ -802,6 +803,7 @@ ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_loyalty_points BO
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_social_links BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_requirements_form BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_address BOOLEAN DEFAULT true;
+ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS store_slug TEXT;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS theme JSONB;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT;
 

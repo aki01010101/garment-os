@@ -99,7 +99,10 @@ export const CustomerPortalPage: React.FC = () => {
   const storeUserId = useMemo(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      return params.get('store') || params.get('u') || undefined;
+      const fromQuery = params.get('store') || params.get('u') || undefined;
+      if (fromQuery) return fromQuery;
+      const pathMatch = window.location.pathname.match(/^\/store\/([^/]+)\/?$/i);
+      return pathMatch ? decodeURIComponent(pathMatch[1]) : undefined;
     } catch {
       return undefined;
     }
@@ -248,19 +251,20 @@ export const CustomerPortalPage: React.FC = () => {
           try {
             localStorage.setItem(cfgCacheKey, JSON.stringify(cfg));
           } catch {}
+          const resolvedUid = cfg.userId || storeUserId;
+          fetchStoreNewArrivals(resolvedUid).then((items) => {
+            if (mounted) {
+              setPublicNewArrivals(items);
+              try {
+                localStorage.setItem(arrivalsCacheKey, JSON.stringify(items));
+              } catch {}
+            }
+          });
         }
       })
       .finally(() => {
         if (mounted) setIsLoadingConfig(false);
       });
-    fetchStoreNewArrivals(storeUserId).then((items) => {
-      if (mounted) {
-        setPublicNewArrivals(items);
-        try {
-          localStorage.setItem(arrivalsCacheKey, JSON.stringify(items));
-        } catch {}
-      }
-    });
     return () => {
       mounted = false;
     };

@@ -3,6 +3,8 @@ import { AlertTriangle, RefreshCw, Trash2, Home } from 'lucide-react';
 
 interface Props {
   children: ReactNode;
+  compact?: boolean;
+  resetKey?: string;
 }
 
 interface State {
@@ -30,6 +32,16 @@ export class ErrorBoundary extends Component<Props, State> {
     this.setState({ errorInfo });
   }
 
+  componentDidUpdate(prevProps: Props): void {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false, error: null, errorInfo: null });
+    }
+  }
+
+  handleRetry = () => {
+    this.setState({ hasError: false, error: null, errorInfo: null });
+  };
+
   handleReload = () => {
     window.location.reload();
   };
@@ -46,6 +58,42 @@ export class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
+      if (this.props.compact) {
+        return (
+          <div className="bg-white border border-rose-200 rounded-2xl p-6 shadow-sm max-w-xl mx-auto my-8 space-y-4">
+            <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
+              <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-sm font-bold text-slate-900">This module encountered an error</h2>
+                <p className="text-xs text-slate-500">Other modules and your saved data are unaffected.</p>
+              </div>
+            </div>
+            <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs font-mono text-rose-700 overflow-x-auto max-h-32">
+              {this.state.error?.name || 'Error'}: {this.state.error?.message || 'Unexpected error'}
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={this.handleRetry}
+                className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Retry Module</span>
+              </button>
+              <button
+                type="button"
+                onClick={this.handleReload}
+                className="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer"
+              >
+                Reload App
+              </button>
+            </div>
+          </div>
+        );
+      }
+
       return (
         <div className="min-h-screen bg-slate-900 text-white flex items-center justify-center p-4">
           <div className="bg-slate-800 border border-slate-700 max-w-lg w-full rounded-2xl p-6 shadow-2xl space-y-5 animate-in fade-in">

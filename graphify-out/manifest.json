@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1798025212.2582767,
-    "seen": 1798025423.9499981,
-    "ast_hash": "38d7bcf58620ab3e47d8de5af62d4c8d",
+    "mtime": 1798434121.563859,
+    "seen": 1798434252.226891,
+    "ast_hash": "dc28fdc6e8fc63464382f3887045ca2e",
     "semantic_hash": ""
   },
   "src/components/Navbar.tsx": {
@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "src/components/common/ErrorBoundary.tsx": {
-    "mtime": 1793706495.9900568,
-    "seen": 1794298521.756378,
-    "ast_hash": "be614a34459421c5a7a046ca5a8d0fa9",
+    "mtime": 1798434053.8091376,
+    "seen": 1798434252.229749,
+    "ast_hash": "08a67174967c451a01f0e0e3b2f93aff",
     "semantic_hash": ""
   },
   "src/components/common/GarmentOsLogo.tsx": {
@@ -330,15 +330,15 @@
     "semantic_hash": ""
   },
   "src/services/supabase.ts": {
-    "mtime": 1798024733.6920185,
-    "seen": 1798024844.6375856,
-    "ast_hash": "8b465d95718fe47c9ff9685fbd4074d1",
+    "mtime": 1798434121.2462611,
+    "seen": 1798434252.2494588,
+    "ast_hash": "5577a4551feeabe0b75292323d04bbe9",
     "semantic_hash": ""
   },
   "src/types.ts": {
-    "mtime": 1798354204.6806335,
-    "seen": 1798354303.194958,
-    "ast_hash": "ec0b62f01e1d735fcccf7668438741f3",
+    "mtime": 1798434120.8193386,
+    "seen": 1798434252.2494645,
+    "ast_hash": "e59e82bf9779109e580ad62118aa56bb",
     "semantic_hash": ""
   },
   "src/utils/audio.ts": {
@@ -480,8 +480,8 @@
     "semantic_hash": ""
   },
   "src/components/pos/CustomerDisplay.tsx": {
-    "mtime": 1798356820.1638577,
-    "seen": 1798356833.0447693,
+    "mtime": 1798357543.807735,
+    "seen": 1798434252.2421393,
     "ast_hash": "41aed75bf86e1e17488260f719087f4f",
     "semantic_hash": ""
   },
@@ -498,9 +498,9 @@
     "semantic_hash": ""
   },
   "src/utils/customerDisplaySync.ts": {
-    "mtime": 1794394311.270957,
-    "seen": 1794401017.7365243,
-    "ast_hash": "d984c0ec98c4e180b289497a1eeddfec",
+    "mtime": 1798434072.766839,
+    "seen": 1798434252.2507746,
+    "ast_hash": "e5e3e983e3fff5c9dc960de981f130b4",
     "semantic_hash": ""
   },
   "src/utils/offlineSync.ts": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "src/components/portal/CustomerPortalPage.tsx": {
-    "mtime": 1797752062.6274378,
-    "seen": 1797752129.995508,
-    "ast_hash": "3be4e40e930371589d6fc611c0474a52",
+    "mtime": 1798434144.379986,
+    "seen": 1798434252.2417533,
+    "ast_hash": "2baf8e80969f3aafe5f8b5a35231875c",
     "semantic_hash": ""
   },
   "src/components/settings/StorePortalSettings.tsx": {

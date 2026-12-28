@@ -2288,6 +2288,7 @@ function mapPortalConfigFromDb(row: any): StorePortalConfig {
   return {
     id: row.id,
     userId: row.user_id || undefined,
+    storeSlug: row.store_slug || row.theme?.storeSlug || undefined,
     brandName: row.brand_name || DEFAULT_STORE_PORTAL_CONFIG.brandName,
     tagline: row.tagline || DEFAULT_STORE_PORTAL_CONFIG.tagline,
     logoUrl: row.logo_url || undefined,
@@ -2333,7 +2334,42 @@ export async function fetchStorePortalConfig(storeUserId?: string): Promise<Stor
   if (!supabase) return DEFAULT_STORE_PORTAL_CONFIG;
 
   try {
-    let uid = storeUserId || (await getCloudUser())?.id;
+    let uid: string | undefined = storeUserId;
+    const isUuid = (val?: string) =>
+      Boolean(val && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val));
+
+    // Support human-friendly store slugs (e.g. /store/fantasy or ?store=fantasy)
+    if (uid && !isUuid(uid)) {
+      const cleanSlug = uid.trim().toLowerCase();
+      const { data: slugMatch } = await supabase
+        .from('store_portal_configs')
+        .select('user_id')
+        .eq('store_slug', cleanSlug)
+        .limit(1);
+      if (slugMatch && slugMatch.length > 0 && slugMatch[0].user_id) {
+        uid = slugMatch[0].user_id;
+      } else {
+        // Also check app_settings store_portal_config if store_slug column not yet migrated
+        const { data: slugSettings } = await supabase
+          .from('app_settings')
+          .select('user_id, value')
+          .like('key', 'user_%_store_portal_config');
+        const matchedSetting = (slugSettings || []).find(
+          (r: any) =>
+            r.value?.storeSlug?.toLowerCase() === cleanSlug ||
+            r.value?.brandName?.toLowerCase().replace(/[^a-z0-9]+/g, '-') === cleanSlug
+        );
+        if (matchedSetting?.user_id) {
+          uid = matchedSetting.user_id;
+        } else {
+          uid = undefined;
+        }
+      }
+    }
+
+    if (!uid) {
+      uid = (await getCloudUser())?.id;
+    }
     if (!uid) {
       // Fallback: if /store is opened without ?store=, resolve the most recently configured portal's user_id
       const { data: latestPortal } = await supabase
@@ -2463,8 +2499,10 @@ export async function saveStorePortalConfig(
       show_social_links: config.showSocialLinks ?? true,
       show_requirements_form: config.showRequirementsForm ?? true,
       show_address: config.showAddress ?? true,
+      store_slug: config.storeSlug ? config.storeSlug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-') : null,
       theme: {
         ...(config.theme || DEFAULT_PORTAL_THEME),
+        storeSlug: config.storeSlug ? config.storeSlug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-') : undefined,
         logoDisplayMode: config.logoDisplayMode || 'logo_and_name',
         logoSize: config.logoSize || 'md',
         logoShape: config.logoShape || 'auto',
