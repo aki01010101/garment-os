@@ -39,6 +39,7 @@ export const SUBCATEGORIES_BY_CATEGORY: Record<ClothingCategory, string[]> = {
     'Skirts',
     'Shrugs / Capes',
     'Leggings / Palazzos',
+    'Cardigan',
     'Cardigans / Jackets',
     'Shawls / Woolen Stoles',
     'Lingerie / Shapewear',
