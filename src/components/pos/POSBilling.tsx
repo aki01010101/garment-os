@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { useApp } from '../../context/AppContext';
+import { useApp, getNextInvoiceSequenceNumber } from '../../context/AppContext';
 import { Product, ClothingCategory, AlterationDetails, PaymentMode, CustomerDisplayItem } from '../../types';
 import { broadcastCustomerDisplay, openCustomerDisplayWindow } from '../../utils/customerDisplaySync';
 import { buildUpiPaymentUri } from '../../utils/upi';
@@ -126,6 +126,10 @@ export const POSBilling: React.FC = () => {
     recordCreditPayment,
     hasModuleAction,
   } = useApp();
+
+  const nextAutoInvoiceNumber = useMemo(() => {
+    return `${activeCompany.invoicePrefix}${getNextInvoiceSequenceNumber(activeCompany, sales)}`;
+  }, [activeCompany, sales]);
 
   const canAddPos = hasModuleAction('pos', 'add');
   const canDeletePos = hasModuleAction('pos', 'delete');
@@ -1404,7 +1408,7 @@ export const POSBilling: React.FC = () => {
                   />
                   <span>{comp.name}</span>
                   <span className="font-mono text-[10px] opacity-80">
-                    ({comp.invoicePrefix}{comp.currentInvoiceNumber})
+                    ({comp.invoicePrefix}{getNextInvoiceSequenceNumber(comp, sales)})
                   </span>
                 </button>
               );
@@ -2256,7 +2260,7 @@ export const POSBilling: React.FC = () => {
               type="text"
               value={customInvoiceNumber}
               onChange={(e) => setCustomInvoiceNumber(e.target.value)}
-              placeholder={`${activeCompany.invoicePrefix}${activeCompany.currentInvoiceNumber}`}
+              placeholder={nextAutoInvoiceNumber}
               autoFocus
               className="w-full min-w-[80px] max-w-[130px] px-2 py-1.5 text-xs font-mono font-bold bg-slate-50 border border-indigo-400 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-900"
             />
@@ -2284,7 +2288,7 @@ export const POSBilling: React.FC = () => {
         ) : (
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="font-mono font-extrabold text-slate-900 truncate">
-              {customInvoiceNumber.trim() || `${activeCompany.invoicePrefix}${activeCompany.currentInvoiceNumber}`}
+              {customInvoiceNumber.trim() || nextAutoInvoiceNumber}
             </span>
             {customInvoiceNumber.trim() && (
               <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
@@ -2295,7 +2299,7 @@ export const POSBilling: React.FC = () => {
               type="button"
               onClick={() => {
                 if (!customInvoiceNumber) {
-                  setCustomInvoiceNumber(`${activeCompany.invoicePrefix}${activeCompany.currentInvoiceNumber}`);
+                  setCustomInvoiceNumber(nextAutoInvoiceNumber);
                 }
                 setIsEditingInvoiceNo(true);
               }}

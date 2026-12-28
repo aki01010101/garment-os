@@ -76,6 +76,7 @@ const SECTIONS: SectionConfig[] = [
       { id: 'women_jeans', label: 'Jeans', fullName: 'Women Jeans', sizeGroup: 'waist' },
       { id: 'women_pant', label: 'Pant', fullName: 'Women Pant', sizeGroup: 'waist' },
       { id: 'women_sweatshirt', label: 'Sweatshirt', fullName: 'Women Sweatshirt' },
+      { id: 'women_cardigan', label: 'Cardigan', fullName: 'Women Cardigan' },
       { id: 'women_jacket', label: 'Jacket', fullName: 'Women Jacket' },
       { id: 'women_lower', label: 'Lower', fullName: 'Women Lower' },
       { id: 'women_tracksuit', label: 'Track Suit', fullName: 'Women Track Suit' },

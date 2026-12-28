@@ -121,6 +121,34 @@ import {
 } from '../services/supabase';
 import { CloudUser } from '../types';
 
+export function getNextInvoiceSequenceNumber(
+  company: Pick<Company, 'id' | 'invoicePrefix' | 'currentInvoiceNumber'>,
+  salesList: Pick<SaleTransaction, 'companyId' | 'invoiceNumber'>[]
+): number {
+  const prefix = (company.invoicePrefix || '').trim();
+  const prefixLower = prefix.toLowerCase();
+  let maxSeq = 0;
+
+  for (const sale of salesList) {
+    if (sale.companyId !== company.id) continue;
+    const inv = (sale.invoiceNumber || '').trim();
+    if (!inv) continue;
+    if (prefixLower) {
+      if (!inv.toLowerCase().startsWith(prefixLower)) continue;
+      const suffix = inv.slice(prefix.length).trim();
+      if (/^\d+$/.test(suffix)) {
+        const num = parseInt(suffix, 10);
+        if (num > maxSeq) maxSeq = num;
+      }
+    } else if (/^\d+$/.test(inv)) {
+      const num = parseInt(inv, 10);
+      if (num > maxSeq) maxSeq = num;
+    }
+  }
+
+  return maxSeq > 0 ? maxSeq + 1 : (company.currentInvoiceNumber || 1);
+}
+
 interface AppContextType {
   // Companies
   companies: Company[];
@@ -2950,7 +2978,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (cart.length === 0) throw new Error('Cart is empty');
 
     const company = activeCompany;
-    const defaultInvoiceNumber = `${company.invoicePrefix}${company.currentInvoiceNumber}`;
+    const nextInvoiceSeq = getNextInvoiceSequenceNumber(company, sales);
+    const defaultInvoiceNumber = `${company.invoicePrefix}${nextInvoiceSeq}`;
     const invoiceNumber = customInvoiceNumber?.trim() ? customInvoiceNumber.trim() : defaultInvoiceNumber;
     const defaultInclusive = taxInclusive !== undefined ? taxInclusive : (company.taxInclusive !== false);
 
@@ -3213,9 +3242,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return updated;
     });
 
-    // 2. Increment Company Invoice Counter (only when auto-generated sequence was used) & sync to Supabase
-    if (invoiceNumber === defaultInvoiceNumber) {
-      const nextCompanyState = { ...company, currentInvoiceNumber: company.currentInvoiceNumber + 1 };
+    // 2. Sync Company Invoice Counter to max cut bill number + 1 & sync to Supabase
+    const updatedNextSeq = getNextInvoiceSequenceNumber(company, [transaction, ...sales]);
+    if (updatedNextSeq !== company.currentInvoiceNumber) {
+      const nextCompanyState = { ...company, currentInvoiceNumber: updatedNextSeq };
       setCompanies((prev) =>
         prev.map((c) => (c.id === company.id ? nextCompanyState : c))
       );

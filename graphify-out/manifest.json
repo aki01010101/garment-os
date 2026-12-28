@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "src/components/pos/POSBilling.tsx": {
-    "mtime": 1798355103.8116124,
-    "seen": 1798355370.1892638,
-    "ast_hash": "cf85e76c7f10e4c77ce33f74f8e544d7",
+    "mtime": 1798450908.2131996,
+    "seen": 1798450943.7833316,
+    "ast_hash": "0100fb54aabe20b17ab0ffdf7236faae",
     "semantic_hash": ""
   },
   "src/components/pos/StoreCreditNotesModal.tsx": {
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "src/context/AppContext.tsx": {
-    "mtime": 1798355104.0815282,
-    "seen": 1798355370.1915197,
-    "ast_hash": "3683f7c8c453e153693e7df7deb380c3",
+    "mtime": 1798450908.007726,
+    "seen": 1798450943.7862935,
+    "ast_hash": "6345510277a2c7313db8c496b16e043a",
     "semantic_hash": ""
   },
   "src/data/seedData.ts": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "src/components/pos/CustomItemModal.tsx": {
-    "mtime": 1798354244.732195,
-    "seen": 1798354303.1886835,
-    "ast_hash": "7b22fe4938fb0a5ea34c0c6f9b104f94",
+    "mtime": 1798449607.42445,
+    "seen": 1798449616.6570492,
+    "ast_hash": "42e8705e89a48bfe23e7b66799b433f6",
     "semantic_hash": ""
   },
   "src/components/auth/CloudAuthModal.tsx": {
