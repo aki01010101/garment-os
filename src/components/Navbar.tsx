@@ -360,50 +360,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Offline-First PWA Synchronization Indicator */}
           <OfflineSyncIndicator />
 
-          {/* Multi-Device Cloud Sync Button / Badge */}
-          <button
-            type="button"
-            onClick={() => setCloudAuthModalOpen(true)}
-            title={
-              cloudUser
-                ? `Signed in as @${cloudUser.username || cloudUser.email} (Cloud Synced)`
-                : 'Sign in to sync store catalog & sales across devices'
-            }
-            className={`min-h-[36px] px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer border flex items-center gap-1.5 ${
-              cloudUser
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 shadow-2xs'
-                : 'bg-indigo-600 text-white border-indigo-700 hover:bg-indigo-700 shadow-xs'
-            }`}
-          >
-            {cloudUser ? (
-              <>
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="hidden sm:inline font-bold">Cloud Synced</span>
-                <span className="sm:hidden font-bold">Cloud</span>
-              </>
-            ) : (
-              <>
-                <Cloud className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden sm:inline font-bold">Sync Devices</span>
-                <span className="sm:hidden font-bold">Sync</span>
-              </>
-            )}
-          </button>
-
-          {/* Landing Page Button */}
-          <button
-            onClick={() => onTabChange(currentTab === 'landing' ? 'pos' : 'landing')}
-            title="View Modern Clean Landing Page & Product Overview"
-            className={`flex items-center justify-center gap-1.5 min-h-[36px] px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer border ${
-              currentTab === 'landing'
-                ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border-indigo-200'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-            <span className="hidden md:inline">{currentTab === 'landing' ? 'Back to POS' : 'Landing Page'}</span>
-          </button>
-
           {/* Quick Lock Terminal Button */}
           <button
             onClick={() => lockScreen('Terminal locked by staff')}
