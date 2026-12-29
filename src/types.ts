@@ -823,9 +823,11 @@ export interface MatrixBatchProductInput {
   purchaseSource?: 'billed' | 'cash' | 'mixed';
   minStockAlert: number;
   description?: string;
+  color?: string;
+  salePrices?: number[];
   colors: string[];
   sizes: string[];
-  grid: Record<string, number>; // key: `${color}__${size}`, value: qty
+  grid: Record<string, number>; // key: `${priceOrColor}__${size}`, value: qty
 }
 
 export interface StockAuditItem {

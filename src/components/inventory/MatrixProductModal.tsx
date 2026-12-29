@@ -35,19 +35,8 @@ const PRESET_SIZE_GROUPS: { label: string; sizes: string[] }[] = [
   { label: 'One Size', sizes: ['Free Size'] },
 ];
 
-const PRESET_COLORS = [
-  'White',
-  'Black',
-  'Navy Blue',
-  'Sky Blue',
-  'Olive Green',
-  'Beige',
-  'Maroon',
-  'Charcoal Grey',
-  'Pastel Pink',
-  'Mustard Yellow',
-  'Wine Red',
-  'Emerald Green',
+const PRESET_SALE_PRICES = [
+  499, 599, 699, 799, 899, 999, 1199, 1299, 1499, 1799, 1999, 2499, 2999,
 ];
 
 export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
@@ -63,19 +52,19 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
   const [isCustomSubCategory, setIsCustomSubCategory] = useState(false);
   const [season, setSeason] = useState<Season>('All-Season');
   const [costPrice, setCostPrice] = useState('');
-  const [sellingPrice, setSellingPrice] = useState('1399');
+  const [defaultColor, setDefaultColor] = useState('Standard');
   const [taxRate, setTaxRate] = useState<number>(5);
   const [taxInclusive, setTaxInclusive] = useState<boolean>(true);
   const [purchaseSource, setPurchaseSource] = useState<'billed' | 'cash' | 'mixed'>('billed');
   const [minStockAlert, setMinStockAlert] = useState('4');
 
-  // Selected Variants
-  const [selectedColors, setSelectedColors] = useState<string[]>(['White', 'Navy Blue', 'Black']);
-  const [customColorInput, setCustomColorInput] = useState('');
+  // Selected Variants (Sale Prices x Sizes)
+  const [selectedPrices, setSelectedPrices] = useState<number[]>([799, 999, 1299]);
+  const [customPriceInput, setCustomPriceInput] = useState('');
   const [selectedSizes, setSelectedSizes] = useState<string[]>(['M', 'L', 'XL', 'XXL']);
   const [customSizeInput, setCustomSizeInput] = useState('');
 
-  // 2D Grid: key is `${color}__${size}`, value is quantity
+  // 2D Grid: key is `${price}__${size}`, value is quantity
   const [grid, setGrid] = useState<Record<string, number>>({});
   const [quickFillQty, setQuickFillQty] = useState('10');
   const [generatedProducts, setGeneratedProducts] = useState<Product[] | null>(null);
@@ -97,17 +86,17 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
     }
   };
 
-  const toggleColor = (color: string) => {
-    setSelectedColors((prev) =>
-      prev.includes(color) ? prev.filter((c) => c !== color) : [...prev, color]
+  const togglePrice = (price: number) => {
+    setSelectedPrices((prev) =>
+      prev.includes(price) ? prev.filter((p) => p !== price) : [...prev, price].sort((a, b) => a - b)
     );
   };
 
-  const addCustomColor = () => {
-    const trimmed = customColorInput.trim();
-    if (trimmed && !selectedColors.includes(trimmed)) {
-      setSelectedColors((prev) => [...prev, trimmed]);
-      setCustomColorInput('');
+  const addCustomPrice = () => {
+    const num = Math.round(parseFloat(customPriceInput));
+    if (!isNaN(num) && num > 0 && !selectedPrices.includes(num)) {
+      setSelectedPrices((prev) => [...prev, num].sort((a, b) => a - b));
+      setCustomPriceInput('');
     }
   };
 
@@ -129,8 +118,8 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
     }
   };
 
-  const handleCellChange = (color: string, size: string, qty: number) => {
-    const key = `${color}__${size}`;
+  const handleCellChange = (price: number, size: string, qty: number) => {
+    const key = `${price}__${size}`;
     setGrid((prev) => ({
       ...prev,
       [key]: Math.max(0, qty),
@@ -140,19 +129,19 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
   const handleQuickFillAll = () => {
     const qty = parseInt(quickFillQty) || 0;
     const newGrid: Record<string, number> = {};
-    selectedColors.forEach((color) => {
+    selectedPrices.forEach((price) => {
       selectedSizes.forEach((size) => {
-        newGrid[`${color}__${size}`] = qty;
+        newGrid[`${price}__${size}`] = qty;
       });
     });
     setGrid(newGrid);
   };
 
-  const handleQuickFillColorRow = (color: string, qty: number) => {
+  const handleQuickFillPriceRow = (price: number, qty: number) => {
     setGrid((prev) => {
       const copy = { ...prev };
       selectedSizes.forEach((size) => {
-        copy[`${color}__${size}`] = qty;
+        copy[`${price}__${size}`] = qty;
       });
       return copy;
     });
@@ -160,19 +149,19 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
 
   // Matrix Stats Computations
   const stats = useMemo(() => {
-    const totalVariants = selectedColors.length * selectedSizes.length;
+    const totalVariants = selectedPrices.length * selectedSizes.length;
     let totalPieces = 0;
-    selectedColors.forEach((color) => {
+    let totalRetailValue = 0;
+    selectedPrices.forEach((price) => {
       selectedSizes.forEach((size) => {
-        const qty = grid[`${color}__${size}`] ?? 0;
+        const qty = grid[`${price}__${size}`] ?? 0;
         totalPieces += qty;
+        totalRetailValue += qty * price;
       });
     });
 
     const unitCost = parseFloat(costPrice) || 0;
-    const unitRetail = parseFloat(sellingPrice) || 0;
     const totalCostValue = totalPieces * unitCost;
-    const totalRetailValue = totalPieces * unitRetail;
 
     return {
       totalVariants,
@@ -180,12 +169,12 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
       totalCostValue,
       totalRetailValue,
     };
-  }, [selectedColors, selectedSizes, grid, costPrice, sellingPrice]);
+  }, [selectedPrices, selectedSizes, grid, costPrice]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!styleName.trim() || !skuPrefix.trim()) return;
-    if (selectedColors.length === 0 || selectedSizes.length === 0) return;
+    if (selectedPrices.length === 0 || selectedSizes.length === 0) return;
 
     const input: MatrixBatchProductInput = {
       styleName: styleName.trim(),
@@ -194,12 +183,14 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
       subCategory: subCategory.trim(),
       season,
       costPrice: parseFloat(costPrice) || 0,
-      sellingPrice: parseFloat(sellingPrice) || 0,
+      sellingPrice: selectedPrices[0] || 0,
       taxRate,
       taxInclusive,
       purchaseSource,
       minStockAlert: parseInt(minStockAlert) || 4,
-      colors: selectedColors,
+      color: defaultColor.trim() || 'Standard',
+      salePrices: selectedPrices,
+      colors: [defaultColor.trim() || 'Standard'],
       sizes: selectedSizes,
       grid,
     };
@@ -220,9 +211,9 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
               <Grid className="w-5 h-5" />
             </span>
             <div>
-              <h3 className="font-bold text-sm tracking-tight">Apparel Size × Color Matrix Generator</h3>
+              <h3 className="font-bold text-sm tracking-tight">Apparel Size × Sale Price Matrix Generator</h3>
               <p className="text-[11px] text-slate-400">
-                Batch generate 20+ SKU & barcode variants from a single style master in seconds
+                Batch generate SKU & barcode variants across multiple sale prices and sizes in seconds
               </p>
             </div>
           </div>
@@ -262,8 +253,8 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                 <strong className="text-indigo-700">{stats.totalPieces} Units</strong>
               </div>
               <div className="flex justify-between text-slate-600">
-                <span>Colors & Sizes:</span>
-                <span>{selectedColors.length} Colors × {selectedSizes.length} Sizes</span>
+                <span>Sale Prices &amp; Sizes:</span>
+                <span>{selectedPrices.length} Sale Prices × {selectedSizes.length} Sizes</span>
               </div>
               <div className="flex justify-between text-slate-600">
                 <span>Retail Valuation:</span>
@@ -455,15 +446,14 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Selling Price (₹) *
+                    Color (Optional)
                   </label>
                   <input
-                    type="number"
-                    required
-                    min="1"
-                    value={sellingPrice}
-                    onChange={(e) => setSellingPrice(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-mono font-bold text-indigo-700 text-xs"
+                    type="text"
+                    value={defaultColor}
+                    onChange={(e) => setDefaultColor(e.target.value)}
+                    placeholder="Standard"
+                    className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-medium text-slate-800 text-xs"
                   />
                 </div>
 
@@ -495,54 +485,57 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
               </div>
             </div>
 
-            {/* 2. Color Selection */}
+            {/* 2. Sale Price Selection */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  2. Select Colors ({selectedColors.length} chosen)
+                  2. Select Sale Prices ({selectedPrices.length} chosen)
                 </span>
                 <div className="flex items-center gap-1.5">
                   <input
-                    type="text"
-                    placeholder="Custom color..."
-                    value={customColorInput}
-                    onChange={(e) => setCustomColorInput(e.target.value)}
+                    type="number"
+                    min="1"
+                    placeholder="Custom ₹..."
+                    value={customPriceInput}
+                    onChange={(e) => setCustomPriceInput(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
-                        addCustomColor();
+                        addCustomPrice();
                       }
                     }}
-                    className="px-2 py-1 text-xs border border-slate-300 rounded-md w-32"
+                    className="px-2 py-1 text-xs border border-slate-300 rounded-md w-28 font-mono"
                   />
                   <button
                     type="button"
-                    onClick={addCustomColor}
+                    onClick={addCustomPrice}
                     className="px-2 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-md cursor-pointer"
                   >
-                    + Add
+                    + Add ₹
                   </button>
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-1.5">
-                {PRESET_COLORS.map((color) => {
-                  const isSelected = selectedColors.includes(color);
-                  return (
-                    <button
-                      key={color}
-                      type="button"
-                      onClick={() => toggleColor(color)}
-                      className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer flex items-center gap-1.5 ${isSelected
-                          ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
-                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                        }`}
-                    >
-                      {isSelected && <Check className="w-3 h-3" />}
-                      <span>{color}</span>
-                    </button>
-                  );
-                })}
+                {Array.from(new Set([...PRESET_SALE_PRICES, ...selectedPrices]))
+                  .sort((a, b) => a - b)
+                  .map((price) => {
+                    const isSelected = selectedPrices.includes(price);
+                    return (
+                      <button
+                        key={price}
+                        type="button"
+                        onClick={() => togglePrice(price)}
+                        className={`px-2.5 py-1 rounded-full text-xs font-mono font-semibold border transition-colors cursor-pointer flex items-center gap-1.5 ${isSelected
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                          }`}
+                      >
+                        {isSelected && <Check className="w-3 h-3" />}
+                        <span>₹{price}</span>
+                      </button>
+                    );
+                  })}
               </div>
             </div>
 
@@ -611,15 +604,15 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
             </div>
 
             {/* 4. Interactive 2D Matrix Grid */}
-            {selectedColors.length > 0 && selectedSizes.length > 0 && (
+            {selectedPrices.length > 0 && selectedSizes.length > 0 && (
               <div className="space-y-3 pt-2 border-t border-slate-200">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                      4. Stock Quantity Matrix ({selectedColors.length} Colors × {selectedSizes.length} Sizes = {stats.totalVariants} SKUs)
+                      4. Stock Quantity Matrix ({selectedPrices.length} Sale Prices × {selectedSizes.length} Sizes = {stats.totalVariants} SKUs)
                     </span>
                     <p className="text-[11px] text-slate-500">
-                      Enter quantity per variant or use Quick Fill to pre-populate common quantities.
+                      Enter quantity per sale price &amp; size variant or use Quick Fill to pre-populate quantities.
                     </p>
                   </div>
 
@@ -646,7 +639,7 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                   <table className="w-full text-left text-xs">
                     <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 uppercase text-[10px] font-bold">
                       <tr>
-                        <th className="py-2.5 px-3 w-36">Color</th>
+                        <th className="py-2.5 px-3 w-36">Sale Price (₹)</th>
                         {selectedSizes.map((size) => (
                           <th key={size} className="py-2.5 px-2 text-center font-mono">
                             {size}
@@ -656,31 +649,31 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 font-sans">
-                      {selectedColors.map((color) => {
-                        let colorRowTotal = 0;
+                      {selectedPrices.map((price) => {
+                        let priceRowTotal = 0;
                         selectedSizes.forEach((size) => {
-                          colorRowTotal += grid[`${color}__${size}`] ?? 0;
+                          priceRowTotal += grid[`${price}__${size}`] ?? 0;
                         });
 
                         return (
-                          <tr key={color} className="hover:bg-slate-50/50">
+                          <tr key={price} className="hover:bg-slate-50/50">
                             <td className="py-2 px-3">
                               <div className="flex items-center justify-between">
-                                <span className="font-semibold text-slate-900">{color}</span>
+                                <span className="font-mono font-bold text-slate-900">₹{price}</span>
                                 <button
                                   type="button"
                                   onClick={() =>
-                                    handleQuickFillColorRow(color, parseInt(quickFillQty) || 0)
+                                    handleQuickFillPriceRow(price, parseInt(quickFillQty) || 0)
                                   }
                                   className="text-[10px] text-indigo-600 hover:underline cursor-pointer"
-                                  title={`Fill entire ${color} row with ${quickFillQty}`}
+                                  title={`Fill entire ₹${price} row with ${quickFillQty}`}
                                 >
                                   Fill Row
                                 </button>
                               </div>
                             </td>
                             {selectedSizes.map((size) => {
-                              const key = `${color}__${size}`;
+                              const key = `${price}__${size}`;
                               const val = grid[key] !== undefined ? grid[key] : '';
                               return (
                                 <td key={size} className="py-2 px-1 text-center">
@@ -691,7 +684,7 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                                     value={val}
                                     onChange={(e) =>
                                       handleCellChange(
-                                        color,
+                                        price,
                                         size,
                                         parseInt(e.target.value) || 0
                                       )
@@ -702,7 +695,7 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                               );
                             })}
                             <td className="py-2 px-3 text-right font-mono font-bold text-slate-800">
-                              {colorRowTotal}
+                              {priceRowTotal}
                             </td>
                           </tr>
                         );
@@ -713,8 +706,8 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                         <td className="py-2.5 px-3 text-slate-700">Column Totals:</td>
                         {selectedSizes.map((size) => {
                           let colTotal = 0;
-                          selectedColors.forEach((color) => {
-                            colTotal += grid[`${color}__${size}`] ?? 0;
+                          selectedPrices.forEach((price) => {
+                            colTotal += grid[`${price}__${size}`] ?? 0;
                           });
                           return (
                             <td key={size} className="py-2.5 px-1 text-center font-mono text-slate-900">

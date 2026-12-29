@@ -2411,37 +2411,76 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const timestamp = Date.now();
     let counter = 1;
 
-    for (const color of input.colors) {
-      for (const size of input.sizes) {
-        const key = `${color}__${size}`;
-        const qty = input.grid[key] ?? 0;
+    if (input.salePrices && input.salePrices.length > 0) {
+      const baseColor = (input.color || 'Standard').trim() || 'Standard';
+      for (const price of input.salePrices) {
+        for (const size of input.sizes) {
+          const key = `${price}__${size}`;
+          const qty = input.grid[key] ?? 0;
 
-        const colorCode = color.replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase();
-        const sizeCode = size.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-        const sku = `${input.skuPrefix.trim().toUpperCase()}-${colorCode}-${sizeCode}`;
-        const barcode = `890${Math.floor(100000000 + Math.random() * 900000000)}`;
+          const sizeCode = size.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+          const sku = `${input.skuPrefix.trim().toUpperCase()}-${price}-${sizeCode}`;
+          const barcode = `890${Math.floor(100000000 + Math.random() * 900000000)}`;
+          const isInc = input.taxInclusive !== false;
+          const preTax = isInc ? price / 1.05 : price;
+          const computedTaxRate = input.taxRate === 0 ? 0 : (preTax > 2500 ? 18 : 5);
 
-        const newProd: Product = {
-          id: `prod_mtx_${timestamp}_${counter++}`,
-          name: `${input.styleName} - ${color} (${size})`,
-          sku,
-          barcode,
-          category: input.category,
-          subCategory: input.subCategory,
-          size,
-          color,
-          season: input.season,
-          costPrice: input.costPrice,
-          sellingPrice: input.sellingPrice,
-          stock: qty,
-          minStockAlert: input.minStockAlert || 4,
-          taxRate: input.taxRate || 5,
-          taxInclusive: input.taxInclusive,
-          purchaseSource: input.purchaseSource || 'billed',
-          description: input.description || `${input.styleName} in ${color}, size ${size}`,
-        };
+          const newProd: Product = {
+            id: `prod_mtx_${timestamp}_${counter++}`,
+            name: `${input.styleName} - ₹${price} (${size})`,
+            sku,
+            barcode,
+            category: input.category,
+            subCategory: input.subCategory,
+            size,
+            color: baseColor,
+            season: input.season,
+            costPrice: input.costPrice,
+            sellingPrice: price,
+            stock: qty,
+            minStockAlert: input.minStockAlert || 4,
+            taxRate: computedTaxRate,
+            taxInclusive: input.taxInclusive,
+            purchaseSource: input.purchaseSource || 'billed',
+            description: input.description || `${input.styleName} (₹${price}), size ${size}`,
+          };
 
-        newProducts.push(newProd);
+          newProducts.push(newProd);
+        }
+      }
+    } else {
+      for (const color of input.colors) {
+        for (const size of input.sizes) {
+          const key = `${color}__${size}`;
+          const qty = input.grid[key] ?? 0;
+
+          const colorCode = color.replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase();
+          const sizeCode = size.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+          const sku = `${input.skuPrefix.trim().toUpperCase()}-${colorCode}-${sizeCode}`;
+          const barcode = `890${Math.floor(100000000 + Math.random() * 900000000)}`;
+
+          const newProd: Product = {
+            id: `prod_mtx_${timestamp}_${counter++}`,
+            name: `${input.styleName} - ${color} (${size})`,
+            sku,
+            barcode,
+            category: input.category,
+            subCategory: input.subCategory,
+            size,
+            color,
+            season: input.season,
+            costPrice: input.costPrice,
+            sellingPrice: input.sellingPrice,
+            stock: qty,
+            minStockAlert: input.minStockAlert || 4,
+            taxRate: input.taxRate || 5,
+            taxInclusive: input.taxInclusive,
+            purchaseSource: input.purchaseSource || 'billed',
+            description: input.description || `${input.styleName} in ${color}, size ${size}`,
+          };
+
+          newProducts.push(newProd);
+        }
       }
     }
 

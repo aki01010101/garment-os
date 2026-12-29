@@ -1,7 +1,7 @@
-# Graph Report - Garment POS  (2026-12-28)
+# Graph Report - Garment POS  (2026-12-29)
 
 ## Corpus Check
-- 102 files · ~249,088 words
+- 102 files · ~249,269 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: .example 1, (none) 1, .webmanifest 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fda21e38`
+- Built from commit: `271bdb04`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -71,10 +71,10 @@
   vite.config.ts → src/server/printerBridge.js
 - `registerPrinterRoutes()` --calls--> `printRawToWindowsPrinter()`  [EXTRACTED]
   vite.config.ts → src/server/printerBridge.js
-- `POSBilling()` --calls--> `CameraBarcodeScannerModal()`  [EXTRACTED]
-  src/components/pos/POSBilling.tsx → src/components/common/CameraBarcodeScannerModal.tsx
-- `POSBilling()` --calls--> `UpiPaymentQr()`  [EXTRACTED]
-  src/components/pos/POSBilling.tsx → src/components/common/UpiPaymentQr.tsx
+- `AppContextType` --references--> `AlterationRecord`  [EXTRACTED]
+  src/context/AppContext.tsx → src/types.ts
+- `AppContextType` --references--> `AssociateCommissionConfig`  [EXTRACTED]
+  src/context/AppContext.tsx → src/types.ts
 
 ## Import Cycles
 - None detected.
