@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { ClothingCategory, ClothingSize, Season, MatrixBatchProductInput, Product, SUBCATEGORIES_BY_CATEGORY } from '../../types';
 import { SearchableSelect } from '../common/SearchableSelect';
+import { compressImageFileToDataUrl } from '../../utils/imageCompress';
 import {
   Grid,
   X,
@@ -14,6 +15,8 @@ import {
   Tag,
   DollarSign,
   Package,
+  Upload,
+  Image as ImageIcon,
 } from 'lucide-react';
 
 interface MatrixProductModalProps {
@@ -57,6 +60,9 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
   const [taxInclusive, setTaxInclusive] = useState<boolean>(true);
   const [purchaseSource, setPurchaseSource] = useState<'billed' | 'cash' | 'mixed'>('billed');
   const [minStockAlert, setMinStockAlert] = useState('4');
+  const [images, setImages] = useState<string[]>([]);
+  const [imageUrlInput, setImageUrlInput] = useState('');
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   // Selected Variants (Sale Prices x Sizes)
   const [selectedPrices, setSelectedPrices] = useState<number[]>([799, 999, 1299]);
@@ -171,10 +177,49 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
     };
   }, [selectedPrices, selectedSizes, grid, costPrice]);
 
+  const handleUploadImages = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    setIsUploadingImage(true);
+    try {
+      const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
+      const compressed = await Promise.all(files.map((f) => compressImageFileToDataUrl(f)));
+      if (compressed.length > 0) {
+        setImages((prev) => [...prev, ...compressed]);
+      }
+    } catch {
+      // Ignore invalid image files
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
+  const handleAddImageUrl = () => {
+    const trimmed = imageUrlInput.trim();
+    if (!trimmed) return;
+    setImages((prev) => (prev.includes(trimmed) ? prev : [...prev, trimmed]));
+    setImageUrlInput('');
+  };
+
+  const handleSetPrimaryImage = (idx: number) => {
+    if (idx === 0) return;
+    setImages((prev) => {
+      const target = prev[idx];
+      if (!target) return prev;
+      return [target, ...prev.filter((_, i) => i !== idx)];
+    });
+  };
+
+  const handleRemoveImage = (idx: number) => {
+    setImages((prev) => prev.filter((_, i) => i !== idx));
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!styleName.trim() || !skuPrefix.trim()) return;
     if (selectedPrices.length === 0 || selectedSizes.length === 0) return;
+
+    const pendingUrl = imageUrlInput.trim();
+    const finalImages = pendingUrl && !images.includes(pendingUrl) ? [...images, pendingUrl] : images;
 
     const input: MatrixBatchProductInput = {
       styleName: styleName.trim(),
@@ -188,6 +233,8 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
       taxInclusive,
       purchaseSource,
       minStockAlert: parseInt(minStockAlert) || 4,
+      imageUrl: finalImages[0] || undefined,
+      images: finalImages.length > 0 ? finalImages : undefined,
       color: defaultColor.trim() || 'Standard',
       salePrices: selectedPrices,
       colors: [defaultColor.trim() || 'Standard'],
@@ -482,6 +529,96 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                     <option value="exclusive">GST Added Separately</option>
                   </select>
                 </div>
+              </div>
+
+              {/* Optional Style Photos */}
+              <div className="pt-2 border-t border-slate-200/80 space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-semibold text-slate-700 flex items-center gap-1.5">
+                    <ImageIcon className="w-3.5 h-3.5 text-indigo-600" />
+                    <span>Style Photos (Optional — applied to generated variants)</span>
+                  </label>
+                  {images.length > 0 && (
+                    <span className="text-[10px] font-medium text-slate-400">
+                      {images.length} added · Click photo to set primary
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{isUploadingImage ? 'Adding...' : 'Upload Image(s)'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="hidden"
+                      onChange={(e) => {
+                        handleUploadImages(e.target.files);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+
+                  <div className="flex items-center gap-1 flex-1 min-w-[180px]">
+                    <input
+                      type="text"
+                      value={imageUrlInput}
+                      onChange={(e) => setImageUrlInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddImageUrl();
+                        }
+                      }}
+                      placeholder="Or paste image URL..."
+                      className="flex-1 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-[11px] focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    />
+                    {imageUrlInput.trim() && (
+                      <button
+                        type="button"
+                        onClick={handleAddImageUrl}
+                        className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-[11px] font-bold cursor-pointer shrink-0"
+                      >
+                        Add
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {images.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {images.map((src, idx) => (
+                      <div
+                        key={`${idx}-${src.slice(-16)}`}
+                        onClick={() => handleSetPrimaryImage(idx)}
+                        title={idx === 0 ? 'Primary photo (applied to all variants)' : 'Click to set as primary'}
+                        className={`relative w-14 h-14 rounded-xl overflow-hidden border-2 cursor-pointer bg-white transition-all ${
+                          idx === 0 ? 'border-indigo-500 shadow-sm' : 'border-slate-200 hover:border-indigo-300'
+                        }`}
+                      >
+                        <img src={src} alt={`Style photo ${idx + 1}`} className="w-full h-full object-cover" />
+                        {idx === 0 && (
+                          <span className="absolute bottom-0 inset-x-0 bg-indigo-600/90 text-white text-[8px] font-bold text-center py-0.5 uppercase tracking-wider">
+                            Primary
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleRemoveImage(idx);
+                          }}
+                          className="absolute top-0.5 right-0.5 p-0.5 bg-slate-900/80 hover:bg-rose-600 text-white rounded-full cursor-pointer"
+                          title="Remove photo"
+                        >
+                          <X className="w-2.5 h-2.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 

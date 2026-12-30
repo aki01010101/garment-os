@@ -823,6 +823,8 @@ export interface MatrixBatchProductInput {
   purchaseSource?: 'billed' | 'cash' | 'mixed';
   minStockAlert: number;
   description?: string;
+  imageUrl?: string;
+  images?: string[];
   color?: string;
   salePrices?: number[];
   colors: string[];

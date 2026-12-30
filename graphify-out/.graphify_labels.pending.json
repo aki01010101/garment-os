@@ -6,7 +6,7 @@
   "4": "useApp",
   "5": "App.tsx",
   "6": "AppContext.tsx",
-  "7": "InventoryManager.tsx",
+  "7": "BulkCsvImportModal.tsx",
   "8": "package.json",
   "9": "supabase.ts",
   "10": "dependencies",
@@ -28,11 +28,13 @@
   "26": "FirstTimeSetupModal.tsx",
   "27": "sw.js",
   "28": "pos_rules.md",
+  "29": "CustomItemModal.tsx",
+  "30": "InventoryManager.tsx",
   "32": "overrides",
   "33": "Product",
   "34": "motion@^12.23.24",
   "35": "StockAuditModal.tsx",
   "36": "react-dom",
   "37": "recharts",
-  "39": "SmartRestockPredictorModal.tsx"
+  "39": "VendorPurchaseManager.tsx"
 }

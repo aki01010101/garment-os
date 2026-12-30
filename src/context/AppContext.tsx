@@ -2425,6 +2425,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           const preTax = isInc ? price / 1.05 : price;
           const computedTaxRate = input.taxRate === 0 ? 0 : (preTax > 2500 ? 18 : 5);
 
+          const resolvedImageUrl = input.imageUrl || input.images?.[0] || undefined;
           const newProd: Product = {
             id: `prod_mtx_${timestamp}_${counter++}`,
             name: `${input.styleName} - ₹${price} (${size})`,
@@ -2443,6 +2444,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             taxInclusive: input.taxInclusive,
             purchaseSource: input.purchaseSource || 'billed',
             description: input.description || `${input.styleName} (₹${price}), size ${size}`,
+            imageUrl: resolvedImageUrl,
           };
 
           newProducts.push(newProd);
@@ -2459,6 +2461,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           const sku = `${input.skuPrefix.trim().toUpperCase()}-${colorCode}-${sizeCode}`;
           const barcode = `890${Math.floor(100000000 + Math.random() * 900000000)}`;
 
+          const resolvedImageUrl = input.imageUrl || input.images?.[0] || undefined;
           const newProd: Product = {
             id: `prod_mtx_${timestamp}_${counter++}`,
             name: `${input.styleName} - ${color} (${size})`,
@@ -2477,6 +2480,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             taxInclusive: input.taxInclusive,
             purchaseSource: input.purchaseSource || 'billed',
             description: input.description || `${input.styleName} in ${color}, size ${size}`,
+            imageUrl: resolvedImageUrl,
           };
 
           newProducts.push(newProd);

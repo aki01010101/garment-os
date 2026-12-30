@@ -345,6 +345,7 @@ export const POSBilling: React.FC = () => {
         minStockAlert: 0,
         taxRate: defaultCustomTaxRate,
         taxInclusive: itemIsInclusive,
+        imageUrl: payload.imageUrl || payload.images?.[0] || undefined,
       });
     } else {
       targetProduct = {
@@ -363,6 +364,7 @@ export const POSBilling: React.FC = () => {
         minStockAlert: 0,
         taxRate: defaultCustomTaxRate,
         taxInclusive: itemIsInclusive,
+        imageUrl: payload.imageUrl || payload.images?.[0] || undefined,
       };
     }
 
