@@ -55,6 +55,7 @@ import {
   fetchCustomerPortalDashboardData,
   fetchCustomerRequirements,
   fetchStoreNewArrivals,
+  fetchStoreTryOnProducts,
   fetchStoreNotifications,
   fetchStorePortalConfig,
   getSupabase,
@@ -195,6 +196,7 @@ export const CustomerPortalPage: React.FC = () => {
       return [];
     }
   });
+  const [tryOnProducts, setTryOnProducts] = useState<Product[]>([]);
 
   // Push Notifications State
   const [notifPermission, setNotifPermission] = useState<NotificationPermission>(() =>
@@ -261,6 +263,11 @@ export const CustomerPortalPage: React.FC = () => {
               } catch {}
             }
           });
+          if (cfg.enableVirtualTryOn) {
+            fetchStoreTryOnProducts(resolvedUid).then((items) => {
+              if (mounted) setTryOnProducts(items);
+            });
+          }
         }
       })
       .finally(() => {
@@ -1573,7 +1580,11 @@ export const CustomerPortalPage: React.FC = () => {
           <VirtualTryOnTab
             portalConfig={portalConfig}
             products={
-              dashboardData.newArrivals.length > 0 ? dashboardData.newArrivals : publicNewArrivals
+              tryOnProducts.length > 0
+                ? tryOnProducts
+                : dashboardData.newArrivals.length > 0
+                ? dashboardData.newArrivals
+                : publicNewArrivals
             }
             signedInCustomer={signedInCustomer}
             storeUserId={storeUserId}

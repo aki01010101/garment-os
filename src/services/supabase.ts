@@ -3371,6 +3371,27 @@ export async function fetchStoreNewArrivals(storeUserId?: string): Promise<Produ
   }
 }
 
+export async function fetchStoreTryOnProducts(storeUserId?: string): Promise<Product[]> {
+  const supabase = getSupabase();
+  if (!supabase) return [];
+  const uid = storeUserId || (await getCloudUser())?.id;
+  if (!uid) return [];
+  try {
+    const { data } = await supabase
+      .from('products')
+      .select('*')
+      .eq('user_id', uid)
+      .gt('stock', 0)
+      .not('image_url', 'is', null)
+      .neq('image_url', '')
+      .order('updated_at', { ascending: false })
+      .limit(50);
+    return (data || []).map(mapProductFromDb);
+  } catch {
+    return [];
+  }
+}
+
 export async function updateCustomerProfileFromPortal(
   customer: Customer,
   storeUserId?: string

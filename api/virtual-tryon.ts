@@ -149,6 +149,30 @@ async function tryGemini(req: VirtualTryOnRequest, apiKey: string): Promise<Virt
   };
 }
 
+async function tryFalAi(req: VirtualTryOnRequest, apiKey: string): Promise<VirtualTryOnResponse> {
+  const response = await fetch('https://fal.run/fal-ai/fashn/tryon/v1.5', {
+    method: 'POST',
+    headers: {
+      Authorization: `Key ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model_image: req.bodyImage,
+      garment_image: req.garmentImage,
+      category: 'auto',
+      mode: 'balanced',
+    }),
+  });
+  if (!response.ok) {
+    const errText = await response.text().catch(() => '');
+    throw new Error(`fal.ai HTTP ${response.status}: ${errText.slice(0, 200)}`);
+  }
+  const data: any = await response.json();
+  const url = data?.images?.[0]?.url || data?.image?.url;
+  if (!url) throw new Error('fal.ai returned no image');
+  return { imageUrl: url, provider: 'fal.ai', model: 'fashn-tryon-v1.5' };
+}
+
 export async function generateVirtualTryOn(req: VirtualTryOnRequest): Promise<VirtualTryOnResponse> {
   if (!req.bodyImage || !req.garmentName) {
     throw new Error('Missing required bodyImage or garmentName');
@@ -166,7 +190,17 @@ export async function generateVirtualTryOn(req: VirtualTryOnRequest): Promise<Vi
     }
   }
 
-  // 2. Fallback: Google Gemini (if configured)
+  // 2. Fallback: fal.ai FASHN v1.5 (if FAL_KEY configured)
+  const falKey = process.env.FAL_KEY;
+  if (falKey && !falKey.includes('MY_')) {
+    try {
+      return await tryFalAi(req, falKey);
+    } catch (err: any) {
+      errors.push(err?.message || 'fal.ai failed');
+    }
+  }
+
+  // 3. Fallback: Google Gemini (if GEMINI_API_KEY configured)
   const geminiKey = process.env.GEMINI_API_KEY;
   if (geminiKey && geminiKey !== 'MY_GEMINI_API_KEY') {
     try {
@@ -179,7 +213,7 @@ export async function generateVirtualTryOn(req: VirtualTryOnRequest): Promise<Vi
   throw new Error(
     errors.length > 0
       ? `All try-on providers failed: ${errors.join(' | ')}`
-      : 'No AI image provider key configured (set POLLINATIONS_API_KEY or GEMINI_API_KEY)'
+      : 'No AI image provider key configured (set POLLINATIONS_API_KEY, FAL_KEY, or GEMINI_API_KEY)'
   );
 }
 

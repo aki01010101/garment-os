@@ -18,6 +18,7 @@ import {
   Ruler,
   Eye,
   AlertCircle,
+  MessageCircle,
 } from 'lucide-react';
 import { Product, Customer, StorePortalConfig } from '../../types';
 import { compressImageFileToDataUrl } from '../../utils/imageCompress';
@@ -833,7 +834,30 @@ export const VirtualTryOnTab: React.FC<VirtualTryOnTabProps> = ({
                 Category: <strong>{currentProduct.category} / {currentProduct.subCategory}</strong>
               </div>
               <div>
-                Selected Size: <strong className="font-mono">{usualSize}</strong> (Available: {currentProduct.stock} pcs)
+                Selected Size:
+                <div className="flex flex-wrap gap-1.5 mt-1.5">
+                  {SIZES_BY_GENDER[gender].slice(0, 6).map((sz) => (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => setUsualSize(sz)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border cursor-pointer ${
+                        usualSize === sz
+                          ? 'text-white'
+                          : isDark
+                          ? 'bg-slate-800 border-white/10 text-slate-300'
+                          : 'bg-slate-50 border-slate-200 text-slate-700'
+                      }`}
+                      style={
+                        usualSize === sz
+                          ? { backgroundColor: accentColor, borderColor: accentColor }
+                          : undefined
+                      }
+                    >
+                      {sz}
+                    </button>
+                  ))}
+                </div>
               </div>
               {generationErrors[currentProduct.id] && (
                 <div className="text-[11px] text-amber-500 pt-1">
@@ -880,18 +904,33 @@ export const VirtualTryOnTab: React.FC<VirtualTryOnTabProps> = ({
               <div className="py-6 text-center space-y-3">
                 <Check className="w-10 h-10 text-emerald-500 mx-auto" />
                 <div className="font-bold text-sm">{orderSuccessMsg}</div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOrderSuccessMsg(null);
-                    setBag([]);
-                    setIsBagOpen(false);
-                  }}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer"
-                  style={{ backgroundColor: accentColor }}
-                >
-                  Done
-                </button>
+                <div className="flex flex-wrap gap-2 justify-center pt-1">
+                  {(portalConfig.whatsappPhone || portalConfig.callPhone) && (
+                    <a
+                      href={`https://wa.me/91${(portalConfig.whatsappPhone || portalConfig.callPhone || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(
+                        `Hi ${portalConfig.brandName}! I just submitted my AI Try-On ${orderType === 'reserve' ? 'Store Pickup' : 'Delivery'} order (${bag.map((b) => `${b.qty}x ${b.product.name} [${b.selectedSize}]`).join(', ')}) for ₹${bagTotal.toLocaleString('en-IN')}. Name: ${customerName}, Phone: ${customerPhone}`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 inline-flex items-center gap-1.5"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>Confirm on WhatsApp</span>
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOrderSuccessMsg(null);
+                      setBag([]);
+                      setIsBagOpen(false);
+                    }}
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer"
+                    style={{ backgroundColor: accentColor }}
+                  >
+                    Done
+                  </button>
+                </div>
               </div>
             ) : bag.length === 0 ? (
               <p className={`text-xs text-center py-6 ${mutedText}`}>

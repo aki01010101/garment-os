@@ -19,13 +19,18 @@
   "17": "Garment OS - Retail Clothing POS & CRM",
   "18": "virtual-tryon.ts",
   "19": "getCloudUser",
-  "20": "FirstTimeSetupModal.tsx",
-  "21": "@tailwindcss/vite",
+  "20": "EscPosBuilder",
+  "21": "VendorPurchaseManager.tsx",
   "22": "types.ts",
-  "23": "AppProvider",
-  "24": "@vitejs/plugin-react",
+  "23": "StockAuditModal.tsx",
+  "24": "CustomItemModal.tsx",
+  "25": "Product",
   "26": "FirstTimeSetupModal.tsx",
   "27": "sw.js",
   "28": "pos_rules.md",
-  "29": "useApp"
+  "29": "InventoryManager.tsx",
+  "30": "OfflineSyncIndicator.tsx",
+  "31": "Navbar.tsx",
+  "32": "SaleTransaction",
+  "33": "vite"
 }
