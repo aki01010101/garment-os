@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1798434700.9535213,
-    "seen": 1798442563.7153444,
-    "ast_hash": "dc28fdc6e8fc63464382f3887045ca2e",
+    "mtime": 1798704398.4427671,
+    "seen": 1798704485.2983162,
+    "ast_hash": "c16e8cec637162b8c57a166d5cb43d9d",
     "semantic_hash": ""
   },
   "src/components/Navbar.tsx": {
@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "src/components/Sidebar.tsx": {
-    "mtime": 1797751220.813732,
-    "seen": 1797751737.3045564,
-    "ast_hash": "1e4208bb3c54404acdb0c6d7bd795bb1",
+    "mtime": 1798704398.3468122,
+    "seen": 1798704485.298384,
+    "ast_hash": "cdeb620e86dfad74317f022e488480e7",
     "semantic_hash": ""
   },
   "src/components/alterations/AlterationNotifyModal.tsx": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "src/components/crm/CustomerCRM.tsx": {
-    "mtime": 1798025213.1629245,
-    "seen": 1798025423.953556,
-    "ast_hash": "90e107d786376b54d09bd86f6150247d",
+    "mtime": 1798704458.937222,
+    "seen": 1798704485.299575,
+    "ast_hash": "80c0c0162c4390202aea67b1218be42d",
     "semantic_hash": ""
   },
   "src/components/crm/CustomerProfileModal.tsx": {
@@ -150,9 +150,9 @@
     "semantic_hash": ""
   },
   "src/components/inventory/InventoryManager.tsx": {
-    "mtime": 1798354456.6261792,
-    "seen": 1798354795.6117954,
-    "ast_hash": "cf3097d7f836099b9bef0315c5a705c2",
+    "mtime": 1798704458.7421916,
+    "seen": 1798704485.3000991,
+    "ast_hash": "34e65f2af62ceb141b35fd003d5419d5",
     "semantic_hash": ""
   },
   "src/components/inventory/MatrixProductModal.tsx": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "src/components/pos/POSBilling.tsx": {
-    "mtime": 1798623050.6063943,
-    "seen": 1798623081.190699,
-    "ast_hash": "64c247a987c70c28eecddbe0e13b3ca5",
+    "mtime": 1798704434.3195765,
+    "seen": 1798704485.3037462,
+    "ast_hash": "5f8c23b03f9e02a8fedde3c3885af731",
     "semantic_hash": ""
   },
   "src/components/pos/StoreCreditNotesModal.tsx": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "src/components/settings/SettingsManager.tsx": {
-    "mtime": 1798025682.5023472,
-    "seen": 1798025935.1860344,
-    "ast_hash": "b0f970dc7164d71c01c54498434872b3",
+    "mtime": 1798704458.8348138,
+    "seen": 1798704485.3046901,
+    "ast_hash": "e348a5514c182181ab6b1ec66a4c6b9c",
     "semantic_hash": ""
   },
   "src/components/settings/SupabaseDatabaseSettings.tsx": {

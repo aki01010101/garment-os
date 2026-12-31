@@ -1922,8 +1922,8 @@ export const POSBilling: React.FC = () => {
                 )}
               </div>
             ) : (
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                <div className="relative flex-1">
+              <div className="flex flex-row items-center gap-2">
+                <div className="relative flex-1 min-w-0">
                   <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
                   <input
                     type="text"
@@ -1933,7 +1933,7 @@ export const POSBilling: React.FC = () => {
                       setCustomerSearch(e.target.value);
                       setIsCustomerSearchOpen(true);
                     }}
-                    placeholder="Attach Customer: Search by mobile number or name (or press F8)..."
+                    placeholder="Customer mobile or name..."
                     className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
                   />
 
@@ -1986,10 +1986,11 @@ export const POSBilling: React.FC = () => {
 
                 <button
                   onClick={() => setIsNewCustomerModalOpen(true)}
-                  className="px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg flex items-center gap-1.5 border border-indigo-200 shrink-0 cursor-pointer"
+                  className="px-2.5 sm:px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg flex items-center gap-1.5 border border-indigo-200 shrink-0 cursor-pointer"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
-                  <span>+ New Customer</span>
+                  <span className="sm:hidden">New</span>
+                  <span className="hidden sm:inline">+ New Customer</span>
                 </button>
               </div>
             )}
@@ -1999,8 +2000,8 @@ export const POSBilling: React.FC = () => {
 
       {/* 3. PRODUCT SEARCH & BARCODE SCANNER BAR */}
       <div className={`${selectedCustomer ? 'lg:col-span-9' : 'lg:col-span-5'} bg-white p-3 rounded-xl border border-slate-200 shadow-xs relative flex flex-col justify-center`}>
-        <div className="flex items-center gap-3">
-          <div className="relative flex-1">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
             <input
               ref={searchInputRef}
@@ -2012,7 +2013,7 @@ export const POSBilling: React.FC = () => {
                 setIsSearchFocused(true);
               }}
               onKeyDown={handleSearchKeyDown}
-              placeholder="Scan garment barcode or type shirt, denim, SKU... (Enter to add)"
+              placeholder="Scan barcode or search item..."
               className="w-full pl-9 pr-4 py-2 text-sm sm:text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 font-medium"
             />
             {searchQuery && (
@@ -2032,10 +2033,11 @@ export const POSBilling: React.FC = () => {
               setIsCustomItemModalOpen(true);
             }}
             title="Add Custom / Miscellaneous Item with just Name and Sale Price (F7)"
-            className="px-3 py-2 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 active:bg-indigo-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-2xs"
+            className="px-2.5 sm:px-3 py-2 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 active:bg-indigo-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-2xs"
           >
             <PlusCircle className="w-4 h-4 text-indigo-600" />
-            <span>+ Custom Item</span>
+            <span className="sm:hidden">Custom</span>
+            <span className="hidden sm:inline">+ Custom Item</span>
             <kbd className="hidden sm:inline-block px-1 py-0.2 text-[9px] font-mono bg-white border border-indigo-200 text-indigo-600 rounded font-bold">
               F7
             </kbd>
@@ -2399,9 +2401,9 @@ export const POSBilling: React.FC = () => {
           )}
 
           {/* Table Body */}
-          <div className="overflow-x-auto flex-1 min-h-[340px]">
+          <div className="overflow-x-auto flex-1 min-h-[220px] lg:min-h-[340px]">
             {cart.length === 0 ? (
-              <div className="h-full py-16 flex flex-col items-center justify-center text-center p-6 text-slate-400 space-y-2">
+              <div className="h-full py-8 lg:py-16 flex flex-col items-center justify-center text-center p-5 lg:p-6 text-slate-400 space-y-2">
                 <ShoppingCart className="w-10 h-10 stroke-1 text-slate-300" />
                 <div className="text-xs font-semibold text-slate-600">
                   No garments added to this bill yet.
@@ -4197,9 +4199,9 @@ export const POSBilling: React.FC = () => {
         </div>
       </div>
 
-      {/* 5. MOBILE STICKY FLOATING CART DOCK */}
+      {/* 5. MOBILE STICKY FLOATING CART DOCK (Positioned above 5-button mobile footer) */}
       {cart.length > 0 && (
-        <div className="lg:hidden fixed bottom-3 left-3 right-3 z-30 animate-in slide-in-from-bottom-3 duration-200 no-print">
+        <div className="lg:hidden fixed bottom-[4.25rem] left-3 right-3 z-30 animate-in slide-in-from-bottom-3 duration-200 no-print">
           <div className="bg-slate-900 text-white rounded-2xl shadow-2xl p-2.5 px-4 flex items-center justify-between border border-slate-800/80 backdrop-blur-md">
             <div>
               <div className="flex items-center gap-1.5 text-xs text-slate-300">

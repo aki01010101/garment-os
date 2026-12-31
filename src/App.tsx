@@ -210,10 +210,11 @@ const AppContent: React.FC = () => {
           onToggleCollapse={toggleSidebarCollapse}
           isMobileOpen={isMobileSidebarOpen}
           onCloseMobile={() => setIsMobileSidebarOpen(false)}
+          onOpenMobile={() => setIsMobileSidebarOpen(true)}
         />
 
         {/* Main Workspace Viewport */}
-        <main className={`flex-1 min-w-0 overflow-y-auto no-print ${currentTab === 'landing' ? 'p-0' : 'p-2 sm:p-4 md:p-6'}`}>
+        <main className={`flex-1 min-w-0 overflow-y-auto no-print ${currentTab === 'landing' ? 'p-0' : 'p-2 sm:p-4 md:p-6 pb-20 lg:pb-6'}`}>
           <div className={currentTab === 'landing' ? 'w-full' : 'max-w-7xl mx-auto'}>
             <ErrorBoundary compact resetKey={currentTab}>
               <Suspense fallback={<RouteFallback />}>

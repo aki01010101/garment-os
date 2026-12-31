@@ -20,6 +20,7 @@ import {
   Lock,
   BookOpen,
   Cloud,
+  Menu,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -29,6 +30,7 @@ interface SidebarProps {
   onToggleCollapse: () => void;
   isMobileOpen: boolean;
   onCloseMobile: () => void;
+  onOpenMobile?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -38,6 +40,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleCollapse,
   isMobileOpen,
   onCloseMobile,
+  onOpenMobile,
 }) => {
   const { hasPermission, currentUser, activeCompany, lockScreen, cloudUser, setCloudAuthModalOpen } = useApp();
 
@@ -267,6 +270,57 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         </div>
       )}
+
+      {/* 3. MOBILE 5-BUTTON STICKY FOOTER BAR (lg:hidden — Desktop untouched) */}
+      <nav
+        aria-label="Mobile Bottom Navigation"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] no-print"
+      >
+        <div className="grid grid-cols-5 h-16">
+          {[
+            { id: 'pos', label: 'POS', icon: ShoppingBag },
+            { id: 'sales-register', label: 'Sales', icon: Receipt },
+            hasPermission('inventory')
+              ? { id: 'inventory', label: 'Stock', icon: Package }
+              : { id: 'alterations', label: 'Tailor', icon: Scissors },
+            hasPermission('khata')
+              ? { id: 'khata', label: 'Khata', icon: BookOpen }
+              : { id: 'returns', label: 'Returns', icon: RotateCcw },
+          ].map((btn) => {
+            const Icon = btn.icon;
+            const isAllowed = hasPermission(btn.id);
+            const isActive = currentTab === btn.id;
+            return (
+              <button
+                key={btn.id}
+                type="button"
+                disabled={!isAllowed}
+                onClick={() => {
+                  if (isAllowed) {
+                    onTabChange(btn.id);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
+                }}
+                className={`flex flex-col items-center justify-center gap-1 text-[10px] font-bold transition-colors cursor-pointer disabled:opacity-35 ${
+                  isActive ? 'text-indigo-600' : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                <Icon className={`w-5 h-5 ${isActive ? 'text-indigo-600' : 'text-slate-500'}`} />
+                <span className="leading-none">{btn.label}</span>
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => (onOpenMobile ? onOpenMobile() : onCloseMobile())}
+            className="flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
+          >
+            <Menu className="w-5 h-5 text-slate-500" />
+            <span className="leading-none">More</span>
+          </button>
+        </div>
+      </nav>
     </>
   );
 };

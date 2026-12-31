@@ -441,7 +441,7 @@ export const CustomerCRM: React.FC = () => {
       </div>
 
       {/* CRM Navigation Tabs: Directory vs RFM Campaigns */}
-      <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs font-semibold w-full sm:w-fit overflow-x-auto">
+      <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs font-semibold w-full sm:w-fit overflow-x-auto [&>button]:shrink-0">
         <button
           onClick={() => setCrmView('directory')}
           className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${

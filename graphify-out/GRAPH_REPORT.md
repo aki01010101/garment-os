@@ -1,7 +1,7 @@
 # Graph Report - Garment POS  (2026-12-31)
 
 ## Corpus Check
-- 104 files · ~254,921 words
+- 104 files · ~255,149 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: .example 1, (none) 1, .webmanifest 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `adc56dc7`
+- Built from commit: `61f87ea7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -63,14 +63,14 @@
 10. `Customer` - 32 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `registerPrinterRoutes()` --calls--> `handleViteTryOnMiddleware()`  [EXTRACTED]
-  vite.config.ts → api/virtual-tryon.ts
 - `SmartBundleSuggestion` --references--> `Product`  [EXTRACTED]
   src/components/inventory/DeadStockLiquidatorModal.tsx → src/types.ts
 - `DigitalReceiptModalProps` --references--> `SaleTransaction`  [EXTRACTED]
   src/components/pos/DigitalReceiptModal.tsx → src/types.ts
 - `CustomerSpendMetrics` --references--> `SaleTransaction`  [EXTRACTED]
   src/utils/crmUtils.ts → src/types.ts
+- `registerPrinterRoutes()` --calls--> `handleViteTryOnMiddleware()`  [EXTRACTED]
+  vite.config.ts → api/virtual-tryon.ts
 - `registerPrinterRoutes()` --calls--> `detectPrintersAndPorts()`  [EXTRACTED]
   vite.config.ts → src/server/printerBridge.js
 
