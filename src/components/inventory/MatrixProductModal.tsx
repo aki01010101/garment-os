@@ -250,8 +250,6 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
 
   if (!isOpen) return null;
 
-  const [isCameraOpen, setIsCameraOpen] = useState(false);
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
       <div className="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col my-6 max-h-[92vh] animate-in fade-in zoom-in-95 duration-150">
@@ -590,9 +588,7 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                   .sort((a, b) => a - b)
                   .map((price) => {
                     const isSelected = selectedPrices.includes(price);
-                    const [isCameraOpen, setIsCameraOpen] = useState(false);
-
-  return (
+                    return (
                       <button
                         key={price}
                         type="button"
@@ -726,9 +722,7 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                           priceRowTotal += grid[`${price}__${size}`] ?? 0;
                         });
 
-                        const [isCameraOpen, setIsCameraOpen] = useState(false);
-
-  return (
+                        return (
                           <tr key={price} className="hover:bg-slate-50/50">
                             <td className="py-2 px-3">
                               <div className="flex items-center justify-between">
@@ -748,9 +742,7 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                             {selectedSizes.map((size) => {
                               const key = `${price}__${size}`;
                               const val = grid[key] !== undefined ? grid[key] : '';
-                              const [isCameraOpen, setIsCameraOpen] = useState(false);
-
-  return (
+                              return (
                                 <td key={size} className="py-2 px-1 text-center">
                                   <input
                                     type="number"
@@ -784,9 +776,7 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                           selectedPrices.forEach((price) => {
                             colTotal += grid[`${price}__${size}`] ?? 0;
                           });
-                          const [isCameraOpen, setIsCameraOpen] = useState(false);
-
-  return (
+                          return (
                             <td key={size} className="py-2.5 px-1 text-center font-mono text-slate-900">
                               {colTotal}
                             </td>

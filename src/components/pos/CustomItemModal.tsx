@@ -355,8 +355,6 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
     }
   };
 
-  const [isCameraOpen, setIsCameraOpen] = useState(false);
-
   return (
     <div
       className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 animate-fade-in"
@@ -405,9 +403,7 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
               {SECTIONS.map((sec) => {
                 const active = selectedSection === sec.key;
-                const [isCameraOpen, setIsCameraOpen] = useState(false);
-
-  return (
+                return (
                   <button
                     key={sec.key}
                     type="button"
@@ -433,9 +429,7 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
             <div className="flex flex-wrap gap-1.5">
               {activeSection.articles.map((article) => {
                 const active = selectedArticleId === article.id;
-                const [isCameraOpen, setIsCameraOpen] = useState(false);
-
-  return (
+                return (
                   <button
                     key={article.id}
                     type="button"
@@ -466,9 +460,7 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
             <div className="flex flex-wrap gap-1.5">
               {availableSizes.map((sz) => {
                 const active = size === sz;
-                const [isCameraOpen, setIsCameraOpen] = useState(false);
-
-  return (
+                return (
                   <button
                     key={sz}
                     type="button"
