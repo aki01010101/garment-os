@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { ClothingCategory, ClothingSize, Season, MatrixBatchProductInput, Product, SUBCATEGORIES_BY_CATEGORY } from '../../types';
 import { SearchableSelect } from '../common/SearchableSelect';
 import { compressImageFileToDataUrl } from '../../utils/imageCompress';
+import { CameraPhotoModal } from '../common/CameraPhotoModal';
 import {
   Grid,
   X,
@@ -16,6 +17,7 @@ import {
   DollarSign,
   Package,
   Upload,
+  Camera,
   Image as ImageIcon,
 } from 'lucide-react';
 
@@ -177,7 +179,7 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
     };
   }, [selectedPrices, selectedSizes, grid, costPrice]);
 
-  const handleUploadImages = async (fileList: FileList | null) => {
+  const handleUploadImages = async (fileList: FileList | File[] | null) => {
     if (!fileList || fileList.length === 0) return;
     setIsUploadingImage(true);
     try {
@@ -247,6 +249,8 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
   };
 
   if (!isOpen) return null;
+
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
@@ -560,6 +564,20 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                       }}
                     />
                   </label>
+                  <button
+                    type="button"
+                    onClick={() => setIsCameraOpen(true)}
+                    className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                    <span>Camera</span>
+                  </button>
+                  <CameraPhotoModal
+                    isOpen={isCameraOpen}
+                    onClose={() => setIsCameraOpen(false)}
+                    title="Capture Style Photo"
+                    onCapture={(file) => handleUploadImages([file])}
+                  />
 
                   <div className="flex items-center gap-1 flex-1 min-w-[180px]">
                     <input
@@ -658,7 +676,9 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                   .sort((a, b) => a - b)
                   .map((price) => {
                     const isSelected = selectedPrices.includes(price);
-                    return (
+                    const [isCameraOpen, setIsCameraOpen] = useState(false);
+
+  return (
                       <button
                         key={price}
                         type="button"
@@ -792,7 +812,9 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                           priceRowTotal += grid[`${price}__${size}`] ?? 0;
                         });
 
-                        return (
+                        const [isCameraOpen, setIsCameraOpen] = useState(false);
+
+  return (
                           <tr key={price} className="hover:bg-slate-50/50">
                             <td className="py-2 px-3">
                               <div className="flex items-center justify-between">
@@ -812,7 +834,9 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                             {selectedSizes.map((size) => {
                               const key = `${price}__${size}`;
                               const val = grid[key] !== undefined ? grid[key] : '';
-                              return (
+                              const [isCameraOpen, setIsCameraOpen] = useState(false);
+
+  return (
                                 <td key={size} className="py-2 px-1 text-center">
                                   <input
                                     type="number"
@@ -846,7 +870,9 @@ export const MatrixProductModal: React.FC<MatrixProductModalProps> = ({
                           selectedPrices.forEach((price) => {
                             colTotal += grid[`${price}__${size}`] ?? 0;
                           });
-                          return (
+                          const [isCameraOpen, setIsCameraOpen] = useState(false);
+
+  return (
                             <td key={size} className="py-2.5 px-1 text-center font-mono text-slate-900">
                               {colTotal}
                             </td>

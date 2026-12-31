@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import { compressImageFileToDataUrl } from '../../utils/imageCompress';
 import { SearchableSelect } from '../common/SearchableSelect';
+import { CameraPhotoModal } from '../common/CameraPhotoModal';
 import {
   Product,
   ClothingCategory,
@@ -106,6 +107,7 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
 
   // Edit / Add Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isPhotoCameraOpen, setIsPhotoCameraOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isCustomSizeInput, setIsCustomSizeInput] = useState(false);
 
@@ -1419,7 +1421,7 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
                     </div>
                   )}
                   <div className="flex-1 space-y-1.5">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <label className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg font-bold flex items-center gap-1.5 cursor-pointer">
                         <Upload className="w-3.5 h-3.5" />
                         <span>Upload Photo</span>
@@ -1437,7 +1439,26 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
                           }}
                         />
                       </label>
+                      <button
+                        type="button"
+                        onClick={() => setIsPhotoCameraOpen(true)}
+                        className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg font-bold flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Camera className="w-3.5 h-3.5" />
+                        <span>Camera</span>
+                      </button>
                     </div>
+                    <CameraPhotoModal
+                      isOpen={isPhotoCameraOpen}
+                      onClose={() => setIsPhotoCameraOpen(false)}
+                      title="Capture Garment Photo"
+                      onCapture={async (file) => {
+                        try {
+                          const dataUrl = await compressImageFileToDataUrl(file);
+                          setFormData((prev) => ({ ...prev, imageUrl: dataUrl }));
+                        } catch {}
+                      }}
+                    />
                     <input
                       type="text"
                       value={formData.imageUrl || ''}

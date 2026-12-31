@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Vendor, Product, ClothingCategory, ClothingSize, PurchaseOrder, PurchaseItem } from '../../types';
 import { SearchableSelect } from '../common/SearchableSelect';
+import { CameraPhotoModal } from '../common/CameraPhotoModal';
 import {
   FileText,
   Upload,
@@ -161,6 +162,7 @@ export const InvoiceInwardingModal: React.FC<InvoiceInwardingModalProps> = ({
   } = useApp();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isBillCameraOpen, setIsBillCameraOpen] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(false);
   const [scanComplete, setScanComplete] = useState(false);
@@ -248,10 +250,7 @@ export const InvoiceInwardingModal: React.FC<InvoiceInwardingModalProps> = ({
   };
 
   // Handle local file upload
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const processInvoiceFile = (file: File) => {
     const reader = new FileReader();
     reader.onload = (event) => {
       const dataUrl = event.target?.result as string;
@@ -301,6 +300,12 @@ export const InvoiceInwardingModal: React.FC<InvoiceInwardingModalProps> = ({
       }, 1000);
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    processInvoiceFile(file);
   };
 
   const handleUpdateItem = (id: string, field: keyof ExtractedInvoiceItem, value: any) => {
@@ -562,14 +567,30 @@ export const InvoiceInwardingModal: React.FC<InvoiceInwardingModalProps> = ({
                     className="hidden"
                     onChange={handleFileUpload}
                   />
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="w-full py-2 px-3 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 flex items-center justify-center gap-2 shadow-2xs transition-colors cursor-pointer"
-                  >
-                    <Upload className="w-4 h-4 text-indigo-600" />
-                    <span>Choose File or Photo</span>
-                  </button>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="w-full py-2 px-2.5 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+                    >
+                      <Upload className="w-3.5 h-3.5 text-indigo-600" />
+                      <span>Choose File</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsBillCameraOpen(true)}
+                      className="w-full py-2 px-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg text-xs font-semibold text-emerald-700 flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+                    >
+                      <Camera className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>Camera</span>
+                    </button>
+                  </div>
+                  <CameraPhotoModal
+                    isOpen={isBillCameraOpen}
+                    onClose={() => setIsBillCameraOpen(false)}
+                    title="Capture Supplier Bill"
+                    onCapture={processInvoiceFile}
+                  />
                 </div>
 
                 {/* Sample Bills */}

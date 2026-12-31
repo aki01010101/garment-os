@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Company, CompanyType, LogoDisplayMode } from '../../types';
 import { asyncSyncCompany } from '../../services/supabase';
+import { CameraPhotoModal } from '../common/CameraPhotoModal';
 import {
   Building2,
   Plus,
@@ -27,6 +28,7 @@ import {
   Image as ImageIcon,
   Trash2,
   Upload,
+  Camera,
   Monitor,
   Eye,
 } from 'lucide-react';
@@ -65,6 +67,7 @@ export const CompanySettings: React.FC = () => {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
+  const [isLogoCameraOpen, setIsLogoCameraOpen] = useState(false);
 
   const [formData, setFormData] = useState<Omit<Company, 'id'>>({
     name: '',
@@ -90,10 +93,7 @@ export const CompanySettings: React.FC = () => {
     customerScreenLogoDisplayMode: 'logo_and_name',
   });
 
-  const handleLogoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const processLogoFile = (file: File) => {
     if (!file.type.startsWith('image/')) {
       setLogoUploadError('Please select a valid image file (PNG, JPG, SVG, WebP).');
       return;
@@ -117,6 +117,12 @@ export const CompanySettings: React.FC = () => {
       }));
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleLogoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    processLogoFile(file);
   };
 
   const handleRemoveLogo = () => {
@@ -1088,15 +1094,32 @@ export const CompanySettings: React.FC = () => {
                             </div>
                             <p className="text-xs font-bold text-slate-800">Upload Store Logo</p>
                             <p className="text-[10px] text-slate-500 mt-0.5">PNG, JPG, SVG or WebP (max 2MB)</p>
-                            <label
-                              htmlFor="logo-upload-input"
-                              className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold cursor-pointer shadow-xs transition-colors"
-                            >
-                              <ImageIcon className="w-3.5 h-3.5" />
-                              <span>Select Image File</span>
-                            </label>
+                            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                              <label
+                                htmlFor="logo-upload-input"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                              >
+                                <ImageIcon className="w-3.5 h-3.5" />
+                                <span>Select Image File</span>
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => setIsLogoCameraOpen(true)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold cursor-pointer shadow-xs transition-colors"
+                              >
+                                <Camera className="w-3.5 h-3.5" />
+                                <span>Use Camera</span>
+                              </button>
+                            </div>
                           </div>
                         )}
+
+                        <CameraPhotoModal
+                          isOpen={isLogoCameraOpen}
+                          onClose={() => setIsLogoCameraOpen(false)}
+                          title="Capture Store Logo"
+                          onCapture={processLogoFile}
+                        />
 
                         <input
                           id="logo-upload-input"

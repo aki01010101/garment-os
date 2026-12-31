@@ -22,10 +22,12 @@ import {
   Palette,
   RefreshCw,
   Crop,
+  Camera,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { LogoDisplayMode, StoreNotification, StorePortalConfig, StorePortalTheme } from '../../types';
 import { LogoCropModal, LogoCropShape } from './LogoCropModal';
+import { CameraPhotoModal } from '../common/CameraPhotoModal';
 import {
   DEFAULT_PORTAL_THEME,
   PORTAL_THEME_PRESETS,
@@ -133,10 +135,9 @@ export const StorePortalSettings: React.FC = () => {
   };
 
   const [cropModalSrc, setCropModalSrc] = useState<string | null>(null);
+  const [isLogoCameraOpen, setIsLogoCameraOpen] = useState(false);
 
-  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const processLogoFile = (file: File) => {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
@@ -144,6 +145,12 @@ export const StorePortalSettings: React.FC = () => {
       }
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    processLogoFile(file);
     e.target.value = '';
   };
 
@@ -434,6 +441,21 @@ export const StorePortalSettings: React.FC = () => {
                 <span>Upload</span>
                 <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
               </label>
+              <button
+                type="button"
+                onClick={() => setIsLogoCameraOpen(true)}
+                className="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg font-bold text-emerald-700 flex items-center gap-1 cursor-pointer shrink-0"
+                title="Capture logo using camera"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>Camera</span>
+              </button>
+              <CameraPhotoModal
+                isOpen={isLogoCameraOpen}
+                onClose={() => setIsLogoCameraOpen(false)}
+                title="Capture Store Logo"
+                onCapture={processLogoFile}
+              />
             </div>
           </div>
 

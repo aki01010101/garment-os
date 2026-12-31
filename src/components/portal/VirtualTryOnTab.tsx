@@ -23,6 +23,7 @@ import {
 import { Product, Customer, StorePortalConfig } from '../../types';
 import { compressImageFileToDataUrl } from '../../utils/imageCompress';
 import { submitCustomerRequirement } from '../../services/supabase';
+import { CameraPhotoModal } from '../common/CameraPhotoModal';
 
 interface VirtualTryOnTabProps {
   portalConfig: StorePortalConfig;
@@ -86,6 +87,7 @@ export const VirtualTryOnTab: React.FC<VirtualTryOnTabProps> = ({
       return '';
     }
   });
+  const [cameraTarget, setCameraTarget] = useState<'face' | 'body' | null>(null);
   const [bodyPhoto, setBodyPhoto] = useState<string>(() => {
     try {
       return localStorage.getItem('garment_os_tryon_body') || '';
@@ -528,19 +530,29 @@ export const VirtualTryOnTab: React.FC<VirtualTryOnTabProps> = ({
                 </div>
               )}
 
-              <label
-                className="w-full py-2 px-3 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer"
-                style={{ backgroundColor: accentColor }}
-              >
-                <Camera className="w-3.5 h-3.5" />
-                <span>{facePhoto ? 'Change Face Photo' : 'Upload / Take Selfie'}</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => handleUploadPhoto(e.target.files?.[0], 'face')}
-                />
-              </label>
+              <div className="w-full grid grid-cols-2 gap-2">
+                <label
+                  className="py-2 px-2.5 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer"
+                  style={{ backgroundColor: accentColor }}
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{facePhoto ? 'Upload' : 'Upload Photo'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => handleUploadPhoto(e.target.files?.[0], 'face')}
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setCameraTarget('face')}
+                  className="py-2 px-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>Camera</span>
+                </button>
+              </div>
             </div>
 
             {/* Full Body Photo */}
@@ -570,21 +582,43 @@ export const VirtualTryOnTab: React.FC<VirtualTryOnTabProps> = ({
                 </div>
               )}
 
-              <label
-                className="w-full py-2 px-3 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer"
-                style={{ backgroundColor: accentColor }}
-              >
-                <Camera className="w-3.5 h-3.5" />
-                <span>{bodyPhoto ? 'Change Body Photo' : 'Upload / Take Body Shot'}</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => handleUploadPhoto(e.target.files?.[0], 'body')}
-                />
-              </label>
+              <div className="w-full grid grid-cols-2 gap-2">
+                <label
+                  className="py-2 px-2.5 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer"
+                  style={{ backgroundColor: accentColor }}
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{bodyPhoto ? 'Upload' : 'Upload Photo'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => handleUploadPhoto(e.target.files?.[0], 'body')}
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setCameraTarget('body')}
+                  className="py-2 px-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>Camera</span>
+                </button>
+              </div>
             </div>
           </div>
+
+          <CameraPhotoModal
+            isOpen={cameraTarget !== null}
+            onClose={() => setCameraTarget(null)}
+            preferredFacingMode={cameraTarget === 'face' ? 'user' : 'environment'}
+            title={cameraTarget === 'face' ? 'Take Close-Up Selfie' : 'Take Full-Body Photo'}
+            onCapture={(file) => {
+              if (cameraTarget) {
+                handleUploadPhoto(file, cameraTarget);
+              }
+            }}
+          />
 
           <div className={`flex items-center gap-2 text-[11px] ${mutedText}`}>
             <Lock className="w-3.5 h-3.5 shrink-0" />

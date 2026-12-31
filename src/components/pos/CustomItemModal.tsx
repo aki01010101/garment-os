@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ClothingCategory, ClothingSize } from '../../types';
 import { compressImageFileToDataUrl } from '../../utils/imageCompress';
+import { CameraPhotoModal } from '../common/CameraPhotoModal';
 import {
   X,
   PlusCircle,
@@ -8,6 +9,7 @@ import {
   Plus,
   Minus,
   Upload,
+  Camera,
   Image as ImageIcon,
 } from 'lucide-react';
 
@@ -270,7 +272,7 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
     }, 30);
   };
 
-  const handleUploadImages = async (fileList: FileList | null) => {
+  const handleUploadImages = async (fileList: FileList | File[] | null) => {
     if (!fileList || fileList.length === 0) return;
     setIsUploadingImage(true);
     try {
@@ -353,6 +355,8 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
     }
   };
 
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+
   return (
     <div
       className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 animate-fade-in"
@@ -401,7 +405,9 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
               {SECTIONS.map((sec) => {
                 const active = selectedSection === sec.key;
-                return (
+                const [isCameraOpen, setIsCameraOpen] = useState(false);
+
+  return (
                   <button
                     key={sec.key}
                     type="button"
@@ -427,7 +433,9 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
             <div className="flex flex-wrap gap-1.5">
               {activeSection.articles.map((article) => {
                 const active = selectedArticleId === article.id;
-                return (
+                const [isCameraOpen, setIsCameraOpen] = useState(false);
+
+  return (
                   <button
                     key={article.id}
                     type="button"
@@ -458,7 +466,9 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
             <div className="flex flex-wrap gap-1.5">
               {availableSizes.map((sz) => {
                 const active = size === sz;
-                return (
+                const [isCameraOpen, setIsCameraOpen] = useState(false);
+
+  return (
                   <button
                     key={sz}
                     type="button"
@@ -603,6 +613,20 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({
                     }}
                   />
                 </label>
+                <button
+                  type="button"
+                  onClick={() => setIsCameraOpen(true)}
+                  className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>Camera</span>
+                </button>
+                <CameraPhotoModal
+                  isOpen={isCameraOpen}
+                  onClose={() => setIsCameraOpen(false)}
+                  title="Capture Garment Photo"
+                  onCapture={(file) => handleUploadImages([file])}
+                />
 
                 <div className="flex items-center gap-1 flex-1 min-w-[160px]">
                   <input
