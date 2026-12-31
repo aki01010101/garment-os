@@ -709,6 +709,8 @@ ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_social_links BOOL
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_requirements_form BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_address BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS store_slug TEXT;
+ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS enable_virtual_try_on BOOLEAN DEFAULT false;
+ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS virtual_try_on_daily_limit INT DEFAULT 10;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS theme JSONB;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT;
 
@@ -804,6 +806,8 @@ ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_social_links BOOL
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_requirements_form BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS show_address BOOLEAN DEFAULT true;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS store_slug TEXT;
+ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS enable_virtual_try_on BOOLEAN DEFAULT false;
+ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS virtual_try_on_daily_limit INT DEFAULT 10;
 ALTER TABLE store_portal_configs ADD COLUMN IF NOT EXISTS theme JSONB;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT;
 

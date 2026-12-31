@@ -330,15 +330,15 @@
     "semantic_hash": ""
   },
   "src/services/supabase.ts": {
-    "mtime": 1798434701.4448385,
-    "seen": 1798442563.7234135,
-    "ast_hash": "5577a4551feeabe0b75292323d04bbe9",
+    "mtime": 1798702970.849497,
+    "seen": 1798703167.7055507,
+    "ast_hash": "6fd12bac93fccc6214300111274aabba",
     "semantic_hash": ""
   },
   "src/types.ts": {
-    "mtime": 1798623050.1299033,
-    "seen": 1798623081.192716,
-    "ast_hash": "31e851647c50d56c91af3bdf77822377",
+    "mtime": 1798702998.996331,
+    "seen": 1798703167.7055516,
+    "ast_hash": "e8766a3833e2719354b11d9d3a2e05b9",
     "semantic_hash": ""
   },
   "src/utils/audio.ts": {
@@ -390,15 +390,15 @@
     "semantic_hash": ""
   },
   "vercel.json": {
-    "mtime": 1793534883.2799766,
-    "seen": 1794298521.7564857,
-    "ast_hash": "74395d358b03255715eb2d07ef800da2",
+    "mtime": 1798702999.1571662,
+    "seen": 1798703167.7064044,
+    "ast_hash": "f9d91cb3469acc6c57a8d56cfb2b99b0",
     "semantic_hash": ""
   },
   "vite.config.ts": {
-    "mtime": 1794741175.7252245,
-    "seen": 1794742171.5019693,
-    "ast_hash": "58172384dc385b4153166ebac027babc",
+    "mtime": 1798703024.872554,
+    "seen": 1798703167.7064056,
+    "ast_hash": "d8b24356fd9507e46b68bbd368943365",
     "semantic_hash": ""
   },
   "README.md": {
@@ -570,15 +570,15 @@
     "semantic_hash": ""
   },
   "src/components/portal/CustomerPortalPage.tsx": {
-    "mtime": 1798434144.379986,
-    "seen": 1798434252.2417533,
-    "ast_hash": "2baf8e80969f3aafe5f8b5a35231875c",
+    "mtime": 1798703131.7880948,
+    "seen": 1798703167.7040596,
+    "ast_hash": "13f65c64539bd44981c58d1a1c538a16",
     "semantic_hash": ""
   },
   "src/components/settings/StorePortalSettings.tsx": {
-    "mtime": 1797751705.1260538,
-    "seen": 1797751737.3190613,
-    "ast_hash": "1d8457b233ed962f595c0f689e09c3f6",
+    "mtime": 1798702971.0032654,
+    "seen": 1798703167.7051146,
+    "ast_hash": "2527187292002e68b4987c623ecee68a",
     "semantic_hash": ""
   },
   "public/icon-192.png": {
@@ -627,6 +627,18 @@
     "mtime": 1798022288.6941078,
     "seen": 1798022444.1842473,
     "ast_hash": "b291c076b76a9eae44d56142c81d426e",
+    "semantic_hash": ""
+  },
+  "api/virtual-tryon.ts": {
+    "mtime": 1798702999.0700927,
+    "seen": 1798703167.7010798,
+    "ast_hash": "54208f3406a4283e03c858de17d94396",
+    "semantic_hash": ""
+  },
+  "src/components/portal/VirtualTryOnTab.tsx": {
+    "mtime": 1798703109.782384,
+    "seen": 1798703167.7040613,
+    "ast_hash": "8094176b3410d5dce824037db7adbb37",
     "semantic_hash": ""
   },
   "package-lock.json": {

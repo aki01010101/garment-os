@@ -784,6 +784,91 @@ export const StorePortalSettings: React.FC = () => {
               </label>
             ))}
           </div>
+
+          {/* Beta / Testing: AI Virtual Try-On */}
+          <div className="mt-4 p-4 rounded-2xl border border-indigo-200 bg-indigo-50/50 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-bold text-slate-900 text-xs sm:text-sm">
+                    AI Virtual Try-On Studio
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200">
+                    Testing / Beta
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-600 mt-0.5">
+                  Let customers upload 2 photos (face + full body) &amp; swipe through your inventory in a Tinder-style Try-On deck.
+                </p>
+              </div>
+              <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-indigo-200 cursor-pointer font-bold text-xs text-slate-800 shadow-2xs">
+                <input
+                  type="checkbox"
+                  checked={config.enableVirtualTryOn ?? false}
+                  onChange={(e) => setConfig({ ...config, enableVirtualTryOn: e.target.checked })}
+                  className="rounded border-slate-300 text-indigo-600 w-4 h-4"
+                />
+                <span>{config.enableVirtualTryOn ? 'Enabled' : 'Disabled'}</span>
+              </label>
+            </div>
+
+            {config.enableVirtualTryOn && (
+              <div className="pt-3 border-t border-indigo-200/70 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Daily Try-On Limit / Customer
+                  </label>
+                  <select
+                    value={config.virtualTryOnDailyLimit ?? 10}
+                    onChange={(e) =>
+                      setConfig({ ...config, virtualTryOnDailyLimit: Number(e.target.value) })
+                    }
+                    className="w-full px-3 py-1.5 bg-white border border-indigo-200 rounded-lg font-mono font-semibold text-xs"
+                  >
+                    <option value={5}>5 previews / day</option>
+                    <option value={10}>10 previews / day (Recommended)</option>
+                    <option value={20}>20 previews / day</option>
+                    <option value={50}>50 previews / day</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Enabled Inventory Categories
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {(['Men', 'Women', 'Kids'] as const).map((cat) => {
+                      const activeCats = config.virtualTryOnCategories ?? ['Men', 'Women', 'Kids'];
+                      const checked = activeCats.includes(cat);
+                      return (
+                        <label
+                          key={cat}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border cursor-pointer font-semibold ${
+                            checked
+                              ? 'bg-indigo-600 text-white border-indigo-600'
+                              : 'bg-white text-slate-700 border-slate-200'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => {
+                              const next = checked
+                                ? activeCats.filter((c) => c !== cat)
+                                : [...activeCats, cat];
+                              setConfig({ ...config, virtualTryOnCategories: next });
+                            }}
+                            className="sr-only"
+                          />
+                          <span>{cat}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Social Media Links */}
@@ -851,6 +936,91 @@ export const StorePortalSettings: React.FC = () => {
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Beta / Testing: AI Virtual Try-On */}
+          <div className="mt-4 p-4 rounded-2xl border border-indigo-200 bg-indigo-50/50 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-bold text-slate-900 text-xs sm:text-sm">
+                    AI Virtual Try-On Studio
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200">
+                    Testing / Beta
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-600 mt-0.5">
+                  Let customers upload 2 photos (face + full body) &amp; swipe through your inventory in a Tinder-style Try-On deck.
+                </p>
+              </div>
+              <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-indigo-200 cursor-pointer font-bold text-xs text-slate-800 shadow-2xs">
+                <input
+                  type="checkbox"
+                  checked={config.enableVirtualTryOn ?? false}
+                  onChange={(e) => setConfig({ ...config, enableVirtualTryOn: e.target.checked })}
+                  className="rounded border-slate-300 text-indigo-600 w-4 h-4"
+                />
+                <span>{config.enableVirtualTryOn ? 'Enabled' : 'Disabled'}</span>
+              </label>
+            </div>
+
+            {config.enableVirtualTryOn && (
+              <div className="pt-3 border-t border-indigo-200/70 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Daily Try-On Limit / Customer
+                  </label>
+                  <select
+                    value={config.virtualTryOnDailyLimit ?? 10}
+                    onChange={(e) =>
+                      setConfig({ ...config, virtualTryOnDailyLimit: Number(e.target.value) })
+                    }
+                    className="w-full px-3 py-1.5 bg-white border border-indigo-200 rounded-lg font-mono font-semibold text-xs"
+                  >
+                    <option value={5}>5 previews / day</option>
+                    <option value={10}>10 previews / day (Recommended)</option>
+                    <option value={20}>20 previews / day</option>
+                    <option value={50}>50 previews / day</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Enabled Inventory Categories
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {(['Men', 'Women', 'Kids'] as const).map((cat) => {
+                      const activeCats = config.virtualTryOnCategories ?? ['Men', 'Women', 'Kids'];
+                      const checked = activeCats.includes(cat);
+                      return (
+                        <label
+                          key={cat}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border cursor-pointer font-semibold ${
+                            checked
+                              ? 'bg-indigo-600 text-white border-indigo-600'
+                              : 'bg-white text-slate-700 border-slate-200'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => {
+                              const next = checked
+                                ? activeCats.filter((c) => c !== cat)
+                                : [...activeCats, cat];
+                              setConfig({ ...config, virtualTryOnCategories: next });
+                            }}
+                            className="sr-only"
+                          />
+                          <span>{cat}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

@@ -1,0 +1,227 @@
+import type { IncomingMessage, ServerResponse } from 'http';
+
+export interface VirtualTryOnRequest {
+  faceImage?: string;
+  bodyImage: string;
+  garmentImage: string;
+  garmentName: string;
+  category?: string;
+  gender?: string;
+  size?: string;
+  fitPreference?: string;
+  height?: string;
+}
+
+export interface VirtualTryOnResponse {
+  imageUrl: string;
+  provider: string;
+  model: string;
+}
+
+function buildTryOnPrompt(req: VirtualTryOnRequest): string {
+  const personDesc = req.gender ? `${req.gender} shopper` : 'person';
+  const fitDesc = req.fitPreference ? `${req.fitPreference.toLowerCase()} fit` : 'natural tailored fit';
+  const sizeDesc = req.size ? `size ${req.size}` : '';
+  return [
+    `Photorealistic full-body fashion virtual try-on photograph of the exact same ${personDesc} from the reference photo,`,
+    `preserving their exact face, skin tone, hair, body proportions, and pose,`,
+    `now wearing the exact garment "${req.garmentName}" (${req.category || 'apparel'}, ${sizeDesc}, ${fitDesc}) from the garment reference.`,
+    `Keep the garment's exact color, pattern, fabric texture, collar, and sleeves realistic with natural folds and studio boutique lighting.`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+async function tryPollinations(
+  req: VirtualTryOnRequest,
+  apiKey: string
+): Promise<VirtualTryOnResponse> {
+  const prompt = buildTryOnPrompt(req);
+  const attempts: { model: string; body: Record<string, any> }[] = [
+    {
+      model: 'kontext',
+      body: {
+        model: 'kontext',
+        prompt,
+        image: req.bodyImage,
+        size: '1024x1360',
+        response_format: 'b64_json',
+      },
+    },
+    {
+      model: 'gptimage',
+      body: {
+        model: 'gptimage',
+        prompt,
+        image: req.bodyImage,
+        size: '1024x1024',
+        response_format: 'b64_json',
+      },
+    },
+    {
+      model: 'flux',
+      body: {
+        model: 'flux',
+        prompt,
+        size: '1024x1360',
+        response_format: 'b64_json',
+      },
+    },
+  ];
+
+  let lastError = 'Pollinations request failed';
+
+  for (const attempt of attempts) {
+    try {
+      const response = await fetch('https://gen.pollinations.ai/v1/images/generations', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(attempt.body),
+      });
+
+      if (!response.ok) {
+        const errText = await response.text().catch(() => '');
+        lastError = `Pollinations (${attempt.model}) HTTP ${response.status}: ${errText.slice(0, 200)}`;
+        continue;
+      }
+
+      const data: any = await response.json();
+      const first = data?.data?.[0];
+      if (first?.b64_json) {
+        return {
+          imageUrl: `data:image/png;base64,${first.b64_json}`,
+          provider: 'pollinations',
+          model: attempt.model,
+        };
+      }
+      if (first?.url) {
+        return {
+          imageUrl: first.url,
+          provider: 'pollinations',
+          model: attempt.model,
+        };
+      }
+      lastError = `Pollinations (${attempt.model}) returned empty image payload`;
+    } catch (err: any) {
+      lastError = `Pollinations (${attempt.model}) error: ${err?.message || 'Network error'}`;
+    }
+  }
+
+  throw new Error(lastError);
+}
+
+async function tryGemini(req: VirtualTryOnRequest, apiKey: string): Promise<VirtualTryOnResponse> {
+  const { GoogleGenAI } = await import('@google/genai');
+  const ai = new GoogleGenAI({ apiKey });
+
+  const parseDataUrl = (url: string): { mimeType: string; data: string } | null => {
+    const m = url.match(/^data:([^;]+);base64,(.+)$/);
+    if (!m) return null;
+    return { mimeType: m[1], data: m[2] };
+  };
+
+  const parts: any[] = [{ text: buildTryOnPrompt(req) }];
+  const bodyPart = parseDataUrl(req.bodyImage);
+  if (bodyPart) parts.push({ inlineData: bodyPart });
+  const facePart = req.faceImage ? parseDataUrl(req.faceImage) : null;
+  if (facePart) parts.push({ inlineData: facePart });
+  const garmentPart = parseDataUrl(req.garmentImage);
+  if (garmentPart) parts.push({ inlineData: garmentPart });
+
+  const response: any = await ai.models.generateContent({
+    model: 'gemini-2.0-flash-exp-image-generation',
+    contents: [{ role: 'user', parts }],
+    config: { responseModalities: ['IMAGE', 'TEXT'] },
+  });
+
+  const candidateParts = response?.candidates?.[0]?.content?.parts || [];
+  const imgPart = candidateParts.find((p: any) => p.inlineData?.data);
+  if (!imgPart) {
+    throw new Error('Gemini returned no image');
+  }
+  return {
+    imageUrl: `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`,
+    provider: 'gemini',
+    model: 'gemini-2.0-flash-exp-image-generation',
+  };
+}
+
+export async function generateVirtualTryOn(req: VirtualTryOnRequest): Promise<VirtualTryOnResponse> {
+  if (!req.bodyImage || !req.garmentName) {
+    throw new Error('Missing required bodyImage or garmentName');
+  }
+
+  const errors: string[] = [];
+
+  // 1. Primary: Pollinations (enter.pollinations.ai / gen.pollinations.ai)
+  const pollinationsKey = process.env.POLLINATIONS_API_KEY;
+  if (pollinationsKey && !pollinationsKey.includes('YOUR_')) {
+    try {
+      return await tryPollinations(req, pollinationsKey);
+    } catch (err: any) {
+      errors.push(err?.message || 'Pollinations failed');
+    }
+  }
+
+  // 2. Fallback: Google Gemini (if configured)
+  const geminiKey = process.env.GEMINI_API_KEY;
+  if (geminiKey && geminiKey !== 'MY_GEMINI_API_KEY') {
+    try {
+      return await tryGemini(req, geminiKey);
+    } catch (err: any) {
+      errors.push(err?.message || 'Gemini failed');
+    }
+  }
+
+  throw new Error(
+    errors.length > 0
+      ? `All try-on providers failed: ${errors.join(' | ')}`
+      : 'No AI image provider key configured (set POLLINATIONS_API_KEY or GEMINI_API_KEY)'
+  );
+}
+
+export default async function handler(req: any, res: any) {
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'Method not allowed' });
+    return;
+  }
+
+  try {
+    const body: VirtualTryOnRequest =
+      typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
+    const result = await generateVirtualTryOn(body);
+    res.status(200).json(result);
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message || 'Virtual try-on generation failed' });
+  }
+}
+
+export async function handleViteTryOnMiddleware(
+  req: IncomingMessage,
+  res: ServerResponse
+): Promise<void> {
+  if (req.method !== 'POST') {
+    res.statusCode = 405;
+    res.end(JSON.stringify({ error: 'Method not allowed' }));
+    return;
+  }
+
+  const chunks: Buffer[] = [];
+  req.on('data', (chunk: Buffer) => chunks.push(chunk));
+  req.on('end', async () => {
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      const raw = Buffer.concat(chunks).toString('utf8');
+      const body: VirtualTryOnRequest = raw ? JSON.parse(raw) : ({} as VirtualTryOnRequest);
+      const result = await generateVirtualTryOn(body);
+      res.statusCode = 200;
+      res.end(JSON.stringify(result));
+    } catch (err: any) {
+      res.statusCode = 500;
+      res.end(JSON.stringify({ error: err?.message || 'Virtual try-on generation failed' }));
+    }
+  });
+}

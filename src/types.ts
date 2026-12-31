@@ -1439,6 +1439,9 @@ export interface StorePortalConfig {
   showAlterations?: boolean;
   showNewArrivals?: boolean;
   showReferral?: boolean;
+  enableVirtualTryOn?: boolean;
+  virtualTryOnDailyLimit?: number;
+  virtualTryOnCategories?: ClothingCategory[];
   updatedAt?: string;
 }
 

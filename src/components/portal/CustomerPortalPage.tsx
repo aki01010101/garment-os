@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import QRCode from 'qrcode';
+import { VirtualTryOnTab } from './VirtualTryOnTab';
 import {
   Phone,
   MapPin,
@@ -126,7 +127,7 @@ export const CustomerPortalPage: React.FC = () => {
       return true;
     }
   });
-  const [activeTab, setActiveTab] = useState<'home' | 'card' | 'bills' | 'alerts' | 'shop'>('home');
+  const [activeTab, setActiveTab] = useState<'home' | 'card' | 'tryon' | 'bills' | 'alerts' | 'shop'>('home');
 
   // PWA Install Prompt
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -1568,6 +1569,19 @@ export const CustomerPortalPage: React.FC = () => {
         )}
 
         {/* BILLS & ALTERATIONS TAB */}
+        {activeTab === 'tryon' && portalConfig.enableVirtualTryOn && (
+          <VirtualTryOnTab
+            portalConfig={portalConfig}
+            products={
+              dashboardData.newArrivals.length > 0 ? dashboardData.newArrivals : publicNewArrivals
+            }
+            signedInCustomer={signedInCustomer}
+            storeUserId={storeUserId}
+            isDark={isDark}
+            accentColor={activeTheme.accentColor}
+          />
+        )}
+
         {activeTab === 'bills' && (
           <>
             {!signedInCustomer ? (
@@ -1923,10 +1937,17 @@ export const CustomerPortalPage: React.FC = () => {
             : 'bg-white/95 border-slate-200 text-slate-600'
         }`}
       >
-        <div className="max-w-lg mx-auto grid grid-cols-5 h-16">
+        <div
+          className={`max-w-lg mx-auto grid ${
+            portalConfig.enableVirtualTryOn ? 'grid-cols-6' : 'grid-cols-5'
+          } h-16`}
+        >
           {[
             { id: 'home' as const, label: 'Home', icon: Home, badge: 0 },
             { id: 'card' as const, label: 'Check-in', icon: Award, badge: 0 },
+            ...(portalConfig.enableVirtualTryOn
+              ? [{ id: 'tryon' as const, label: 'Try-On', icon: Sparkles, badge: 0 }]
+              : []),
             { id: 'bills' as const, label: 'Bills', icon: Receipt, badge: 0 },
             { id: 'alerts' as const, label: 'Alerts', icon: Bell, badge: visibleNotifications.length },
             { id: 'shop' as const, label: 'Shop', icon: ShoppingBag, badge: 0 },

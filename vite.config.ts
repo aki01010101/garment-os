@@ -2,7 +2,9 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { defineConfig, Plugin } from 'vite';
+import 'dotenv/config';
 import { detectPrintersAndPorts, printRawToWindowsPrinter, printRawToSerial } from './src/server/printerBridge.js';
+import { handleViteTryOnMiddleware } from './api/virtual-tryon.js';
 
 function registerPrinterRoutes(server: any) {
   server.middlewares.use('/api/printers', async (req: any, res: any) => {
@@ -61,6 +63,10 @@ function registerPrinterRoutes(server: any) {
     }
     res.statusCode = 405;
     res.end();
+  });
+
+  server.middlewares.use('/api/virtual-tryon', async (req: any, res: any) => {
+    await handleViteTryOnMiddleware(req, res);
   });
 }
 
