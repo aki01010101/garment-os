@@ -1,17 +1,17 @@
 # Graph Report - Garment POS  (2026-12-31)
 
 ## Corpus Check
-- 104 files · ~255,652 words
+- 104 files · ~256,187 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: .example 1, (none) 1, .webmanifest 1)
 
 ## Summary
-- 755 nodes · 2650 edges · 34 communities (31 shown, 3 thin omitted)
+- 755 nodes · 2658 edges · 33 communities (31 shown, 2 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 116 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2bdc15b4`
+- Built from commit: `eefd5ba9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -48,7 +48,6 @@
 - OfflineSyncIndicator.tsx
 - Navbar.tsx
 - SaleTransaction
-- vite
 
 ## God Nodes (most connected - your core abstractions)
 1. `useApp()` - 98 edges
@@ -77,7 +76,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (34 total, 3 thin omitted)
+## Communities (33 total, 2 thin omitted)
 
 ### Community 0 - "GiftVouchersModal.tsx"
 Cohesion: 0.36
@@ -120,8 +119,8 @@ Cohesion: 0.15
 Nodes (30): asyncSyncCustomerMeasurement(), DEFAULT_SUPABASE_ANON_KEY, DEFAULT_SUPABASE_URL, fetchCustomerPortalDashboardData(), getSupabaseConfig(), mapAlterationFromDb(), mapCampaignTemplateFromDb(), mapCommissionConfigFromDb() (+22 more)
 
 ### Community 10 - "dependencies"
-Cohesion: 0.09
-Nodes (23): dependencies, express@^4.21.2, html5-qrcode@^2.3.8, jsbarcode@^3.12.3, lucide-react@^0.546.0, motion@^12.23.24, qrcode@^1.5.4, react@^19.0.1 (+15 more)
+Cohesion: 0.08
+Nodes (24): dependencies, express@^4.21.2, html5-qrcode@^2.3.8, jsbarcode@^3.12.3, lucide-react@^0.546.0, motion@^12.23.24, react@^19.0.1, react-dom@^19.0.1 (+16 more)
 
 ### Community 11 - "compilerOptions"
 Cohesion: 0.11
@@ -129,11 +128,11 @@ Nodes (17): compilerOptions, allowImportingTsExtensions, allowJs, experimentalDe
 
 ### Community 12 - "vite.config.ts"
 Cohesion: 0.16
-Nodes (11): handleViteTryOnMiddleware(), dotenv@^17.2.3, @tailwindcss/vite@^4.3.3, @vitejs/plugin-react@^6.1.1, dotenv, @tailwindcss/vite, @vitejs/plugin-react, detectPrintersAndPorts() (+3 more)
+Nodes (11): handleViteTryOnMiddleware(), dotenv@^17.2.3, @tailwindcss/vite@^4.3.3, vite@^8.3.0, dotenv, @tailwindcss/vite, vite, detectPrintersAndPorts() (+3 more)
 
 ### Community 13 - "CustomerDisplay.tsx"
-Cohesion: 0.13
-Nodes (31): qrcode, UpiPaymentQrProps, CustomerDisplay(), loadActiveCompanyFallback(), loadAnyCompanyLogoFallback(), CustomerDisplayManager(), CustomerDisplayPayload, CHANNEL_NAME (+23 more)
+Cohesion: 0.12
+Nodes (32): qrcode@^1.5.4, qrcode, UpiPaymentQrProps, CustomerDisplay(), loadActiveCompanyFallback(), loadAnyCompanyLogoFallback(), CustomerDisplayManager(), CustomerDisplayPayload (+24 more)
 
 ### Community 14 - "scripts"
 Cohesion: 0.33
@@ -206,7 +205,7 @@ Nodes (6): ThermalReceiptProps, EditSaleModalProps, PaymentMode, SaleItem, SaleT
 ## Knowledge Gaps
 - **3 isolated node(s):** `INITIAL_ALTERATIONS`, `INITIAL_CREDIT_NOTES`, `INITIAL_PROMOTIONS`
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 141 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -222,6 +221,6 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `AppContextType` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `useApp()` connect `escpos.ts` to `GiftVouchersModal.tsx`, `SaleTransaction`, `useApp`, `App.tsx`, `AppContext.tsx`, `CustomerDisplay.tsx`, `getCloudUser`, `EscPosBuilder`, `VendorPurchaseManager.tsx`, `types.ts`, `StockAuditModal.tsx`, `Product`, `FirstTimeSetupModal.tsx`, `InventoryManager.tsx`, `OfflineSyncIndicator.tsx`, `Navbar.tsx`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **Should `safeUpsert` be split into smaller, more focused modules?**
   _Cohesion score 0.08272859216255443 - nodes in this community are weakly interconnected._

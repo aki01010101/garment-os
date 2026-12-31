@@ -37,11 +37,14 @@ export function buildUpiPaymentUri(params: UpiUriParams): string {
   const cleanUpiId = (upiId || '').trim();
   if (!cleanUpiId) return '';
 
-  const cleanAmount = Math.max(0, amount).toFixed(2);
   const cleanPayee = encodeURIComponent((payeeName || 'Store Merchant').trim());
   const cleanNote = encodeURIComponent((transactionNote || 'POS Bill').trim());
 
-  let uri = `upi://pay?pa=${cleanUpiId}&pn=${cleanPayee}&am=${cleanAmount}&cu=INR&tn=${cleanNote}`;
+  let uri = `upi://pay?pa=${cleanUpiId}&pn=${cleanPayee}&cu=INR&tn=${cleanNote}`;
+
+  if (amount > 0) {
+    uri += `&am=${amount.toFixed(2)}`;
+  }
 
   if (transactionRef) {
     uri += `&tr=${encodeURIComponent(transactionRef.trim())}`;

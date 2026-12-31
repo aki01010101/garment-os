@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
+import { loadCustomerDisplayConfig, saveCustomerDisplayConfig } from '../../utils/customerDisplayConfig';
 import { CompanySettings } from '../companies/CompanySettings';
 import { StorePortalSettings } from './StorePortalSettings';
 import {
@@ -112,12 +113,20 @@ export const SettingsManager: React.FC = () => {
     setAutoSendWhatsAppOnPrint,
   } = useApp();
 
-  const [activeTab, setActiveTab] = useState<'staff' | 'entities' | 'promotions' | 'preferences' | 'database' | 'customer-display' | 'customer-portal'>('staff');
+  const [activeTab, setActiveTab] = useState<'staff' | 'entities' | 'upi' | 'promotions' | 'preferences' | 'database' | 'customer-display' | 'customer-portal'>('staff');
   const [isSetupWizardOpen, setIsSetupWizardOpen] = useState(false);
 
   // UPI & Google Reviews Settings State
   const [upiIdInput, setUpiIdInput] = useState(storeUpiId);
   const [upiNameInput, setUpiNameInput] = useState(storeUpiName);
+
+  useEffect(() => {
+    setUpiIdInput(storeUpiId);
+  }, [storeUpiId]);
+
+  useEffect(() => {
+    setUpiNameInput(storeUpiName);
+  }, [storeUpiName]);
   const [reviewUrlInput, setReviewUrlInput] = useState(storeGoogleReviewUrl);
   const [reviewPromptInput, setReviewPromptInput] = useState(googleReviewPromptText || 'Rate Us 5★ On Google');
 
@@ -607,6 +616,17 @@ export const SettingsManager: React.FC = () => {
           </button>
 
           <button
+            onClick={() => setActiveTab('upi')}
+            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${activeTab === 'upi'
+              ? 'bg-white text-slate-900 shadow-xs font-bold'
+              : 'text-slate-600 hover:text-slate-900'
+              }`}
+          >
+            <QrCode className="w-3.5 h-3.5 text-emerald-600" />
+            <span>UPI &amp; Payments</span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('promotions')}
             className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${activeTab === 'promotions'
               ? 'bg-white text-slate-900 shadow-xs font-bold'
@@ -841,6 +861,103 @@ export const SettingsManager: React.FC = () => {
       {activeTab === 'entities' && (
         <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
           <CompanySettings />
+        </div>
+      )}
+
+      {/* TAB: UPI & Digital Payments */}
+      {activeTab === 'upi' && (
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <Smartphone className="w-4 h-4 text-emerald-600" />
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">
+                  UPI &amp; Digital Payments (Dynamic Amount QR Code)
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Customers scanning this QR code in GPay, PhonePe, Paytm, or BHIM will see your store name and the exact bill amount automatically pre-filled.
+                </p>
+              </div>
+            </div>
+            <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 w-fit">
+              Current UPI: {storeUpiId || 'Not Set'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <div className="lg:col-span-2 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Store UPI ID / Virtual Payment Address (VPA) <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={upiIdInput}
+                  onChange={(e) => setUpiIdInput(e.target.value)}
+                  placeholder="e.g. fantasy@icici, 9416109928@paytm, store@okaxis"
+                  className="w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                />
+                <span className="text-[10px] text-slate-400 mt-1 block">
+                  Supported handles: @icici, @okaxis, @okhdfcbank, @oksbi, @paytm, @ybl, @axl, etc.
+                </span>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Payee / Merchant Business Display Name
+                </label>
+                <input
+                  type="text"
+                  value={upiNameInput}
+                  onChange={(e) => setUpiNameInput(e.target.value)}
+                  placeholder="e.g. Fantasy Family Fashion Store"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+
+              <div className="pt-2 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!upiIdInput.trim()) {
+                      showToast('Please enter a valid UPI ID (e.g. store@icici)', 'error');
+                      return;
+                    }
+                    const cleanUpi = upiIdInput.trim();
+                    const cleanName = upiNameInput.trim() || 'Fantasy Family Fashion Store';
+                    setStoreUpiId(cleanUpi);
+                    setStoreUpiName(cleanName);
+                    const dispCfg = loadCustomerDisplayConfig();
+                    saveCustomerDisplayConfig({
+                      ...dispCfg,
+                      upiIdOverride: cleanUpi,
+                      upiMerchantNameOverride: cleanName,
+                    });
+                    showToast('Store UPI Payment Settings updated & synced to POS + Customer Screen!');
+                  }}
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg cursor-pointer transition-colors shadow-2xs flex items-center gap-1.5"
+                >
+                  <Check className="w-3.5 h-3.5 stroke-[3]" />
+                  <span>Save UPI Payment Settings</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-2">
+                Live Dynamic UPI QR Preview:
+              </span>
+              <UpiPaymentQr
+                upiId={upiIdInput.trim() || storeUpiId}
+                payeeName={upiNameInput.trim() || 'Fantasy Family Fashion Store'}
+                amount={1499.0}
+                transactionNote="POS Retail Demo Bill"
+                size={150}
+                showDetails={true}
+                className="w-full"
+              />
+            </div>
+          </div>
         </div>
       )}
 

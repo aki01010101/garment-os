@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "src/components/common/UpiPaymentQr.tsx": {
-    "mtime": 1793964094.016783,
-    "seen": 1794298521.7563846,
-    "ast_hash": "986d977711ae4f7226292a4c39a1eeb1",
+    "mtime": 1798705303.8802316,
+    "seen": 1798705419.4984398,
+    "ast_hash": "faef385e355877c5f07fc12fffa1291c",
     "semantic_hash": ""
   },
   "src/components/companies/CompanySettings.tsx": {
@@ -114,8 +114,8 @@
     "semantic_hash": ""
   },
   "src/components/crm/CustomerCRM.tsx": {
-    "mtime": 1798704597.6313062,
-    "seen": 1798704622.171869,
+    "mtime": 1798704770.644284,
+    "seen": 1798705419.4988952,
     "ast_hash": "6da78115664079bcd15ad1665cef2765",
     "semantic_hash": ""
   },
@@ -174,8 +174,8 @@
     "semantic_hash": ""
   },
   "src/components/khata/CustomerKhataManager.tsx": {
-    "mtime": 1798704567.2999372,
-    "seen": 1798704622.1726408,
+    "mtime": 1798704770.7181046,
+    "seen": 1798705419.502086,
     "ast_hash": "2d0958c633b213a77480cbe6deb00e16",
     "semantic_hash": ""
   },
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "src/components/pos/POSBilling.tsx": {
-    "mtime": 1798704735.779112,
-    "seen": 1798704756.9251618,
-    "ast_hash": "311b16021577b153815709c101e977b6",
+    "mtime": 1798705372.5587494,
+    "seen": 1798705419.5049176,
+    "ast_hash": "7ce7cb03b6ae7ef5d4d30fdd2fe7dcf8",
     "semantic_hash": ""
   },
   "src/components/pos/StoreCreditNotesModal.tsx": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "src/components/settings/SettingsManager.tsx": {
-    "mtime": 1798704526.8048196,
-    "seen": 1798704622.1740384,
-    "ast_hash": "e348a5514c182181ab6b1ec66a4c6b9c",
+    "mtime": 1798705356.970666,
+    "seen": 1798705419.507102,
+    "ast_hash": "feaf0b93c92cc721f55d0e8246e48be3",
     "semantic_hash": ""
   },
   "src/components/settings/SupabaseDatabaseSettings.tsx": {
@@ -300,8 +300,8 @@
     "semantic_hash": ""
   },
   "src/components/vendors/VendorPurchaseManager.tsx": {
-    "mtime": 1798704567.426857,
-    "seen": 1798704622.17426,
+    "mtime": 1798704770.8644586,
+    "seen": 1798705419.5078967,
     "ast_hash": "98f71f145edfc00fdfc3e3f7b0c37f2d",
     "semantic_hash": ""
   },
@@ -378,9 +378,9 @@
     "semantic_hash": ""
   },
   "src/utils/upi.ts": {
-    "mtime": 1793441593.914773,
-    "seen": 1794298521.7564816,
-    "ast_hash": "b8fe68e5e917bc1aff69a2a73d7dff09",
+    "mtime": 1798705266.0141687,
+    "seen": 1798705419.51272,
+    "ast_hash": "c0e42c43f25011d92ac436bd9e7da0c5",
     "semantic_hash": ""
   },
   "tsconfig.json": {

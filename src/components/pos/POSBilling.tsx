@@ -2,6 +2,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useApp, getNextInvoiceSequenceNumber } from '../../context/AppContext';
 import { Product, ClothingCategory, AlterationDetails, PaymentMode, CustomerDisplayItem } from '../../types';
 import { broadcastCustomerDisplay, openCustomerDisplayWindow } from '../../utils/customerDisplaySync';
+import { loadCustomerDisplayConfig } from '../../utils/customerDisplayConfig';
 import { buildUpiPaymentUri } from '../../utils/upi';
 import {
   Search,
@@ -1024,14 +1025,16 @@ export const POSBilling: React.FC = () => {
     const isUpiPayment =
       paymentMode === 'UPI' || (paymentMode === 'Split' && splitUpiVal > 0);
 
+    const dispCfg = loadCustomerDisplayConfig();
     const upiPayAmount = paymentMode === 'Split' && splitUpiVal > 0 ? splitUpiVal : finalPayableTotal;
-    const effectiveUpiId = storeUpiId || 'retailstore@upi';
+    const effectiveUpiId = (storeUpiId || dispCfg.upiIdOverride || '').trim();
+    const effectiveUpiName = (storeUpiName || dispCfg.upiMerchantNameOverride || activeCompany.name).trim();
 
     const dynamicUpiUri =
       effectiveUpiId && upiPayAmount > 0
         ? buildUpiPaymentUri({
             upiId: effectiveUpiId,
-            payeeName: storeUpiName || activeCompany.name,
+            payeeName: effectiveUpiName,
             amount: upiPayAmount,
             transactionNote: `${activeCompany.name} Bill`,
           })
@@ -3738,8 +3741,8 @@ export const POSBilling: React.FC = () => {
             {paymentMode === 'UPI' && (
               <div className="space-y-2 animate-in fade-in duration-150">
                 <UpiPaymentQr
-                  upiId={storeUpiId}
-                  payeeName={storeUpiName || activeCompany.name}
+                  upiId={storeUpiId || loadCustomerDisplayConfig().upiIdOverride || ''}
+                  payeeName={storeUpiName || loadCustomerDisplayConfig().upiMerchantNameOverride || activeCompany.name}
                   amount={finalPayableTotal}
                   transactionNote={`${activeCompany.name} Bill`}
                   size={140}
@@ -5137,8 +5140,8 @@ export const POSBilling: React.FC = () => {
 
             <div className="p-5 space-y-4">
               <UpiPaymentQr
-                upiId={storeUpiId}
-                payeeName={storeUpiName || activeCompany.name}
+                upiId={storeUpiId || loadCustomerDisplayConfig().upiIdOverride || ''}
+                payeeName={storeUpiName || loadCustomerDisplayConfig().upiMerchantNameOverride || activeCompany.name}
                 amount={finalPayableTotal}
                 transactionNote={`${activeCompany.name} Bill`}
                 size={210}

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { buildUpiPaymentUri } from '../../utils/upi';
 import { Copy, Check, QrCode, AlertCircle } from 'lucide-react';
@@ -41,33 +41,51 @@ export const UpiPaymentQr: React.FC<UpiPaymentQrProps> = ({
     });
   }, [upiId, payeeName, amount, transactionNote, transactionRef]);
 
-  // 2. Generate SVG QR Code
-  const qrSvgString = useMemo(() => {
-    if (!upiUri) return '';
-    let svgOutput = '';
-    try {
-      QRCode.toString(
-        upiUri,
-        {
-          type: 'svg',
-          width: size,
-          margin: isThermalReceipt ? 1 : 2,
-          color: { dark: '#000000', light: '#ffffff' },
-          errorCorrectionLevel: 'M',
-        },
-        (err, str) => {
-          if (!err && str) {
-            svgOutput = str.replace(
+  // 2. Generate QR Code reliably (async-safe across all browsers)
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
+  const [qrSvgString, setQrSvgString] = useState<string>('');
+
+  useEffect(() => {
+    let active = true;
+    if (!upiUri) {
+      setQrDataUrl('');
+      setQrSvgString('');
+      return;
+    }
+
+    QRCode.toDataURL(upiUri, {
+      width: size * 2,
+      margin: isThermalReceipt ? 1 : 2,
+      color: { dark: '#000000', light: '#ffffff' },
+      errorCorrectionLevel: 'M',
+    })
+      .then((url) => {
+        if (active) setQrDataUrl(url);
+      })
+      .catch((err) => console.warn('UPI QR DataURL error:', err));
+
+    QRCode.toString(upiUri, {
+      type: 'svg',
+      width: size,
+      margin: isThermalReceipt ? 1 : 2,
+      color: { dark: '#000000', light: '#ffffff' },
+      errorCorrectionLevel: 'M',
+    })
+      .then((str) => {
+        if (active && str) {
+          setQrSvgString(
+            str.replace(
               '<svg',
               `<svg width="${size}" height="${size}" style="display:block;margin:0 auto;width:100%;height:100%;max-width:${size}px;max-height:${size}px;-webkit-print-color-adjust:exact;print-color-adjust:exact;"`
-            );
-          }
+            )
+          );
         }
-      );
-    } catch (err) {
-      console.warn('UPI QR generation error:', err);
-    }
-    return svgOutput;
+      })
+      .catch((err) => console.warn('UPI QR SVG error:', err));
+
+    return () => {
+      active = false;
+    };
   }, [upiUri, size, isThermalReceipt]);
 
   const handleCopyUri = () => {
@@ -121,11 +139,19 @@ export const UpiPaymentQr: React.FC<UpiPaymentQrProps> = ({
         className={`upi-receipt-qr code-container flex flex-col items-center justify-center select-none ${className}`}
         style={{ textAlign: 'center', margin: '3px auto 1px auto', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: '100%' }}
       >
-        <div
-          style={{ width: `${size}px`, height: `${size}px`, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-          className="qr-wrapper flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:block bg-white p-0.5"
-          dangerouslySetInnerHTML={{ __html: qrSvgString }}
-        />
+        {qrSvgString ? (
+          <div
+            style={{ width: `${size}px`, height: `${size}px`, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            className="qr-wrapper flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:block bg-white p-0.5"
+            dangerouslySetInnerHTML={{ __html: qrSvgString }}
+          />
+        ) : qrDataUrl ? (
+          <img
+            src={qrDataUrl}
+            alt={`UPI QR ${upiId}`}
+            style={{ width: `${size}px`, height: `${size}px`, margin: '0 auto', display: 'block' }}
+          />
+        ) : null}
         {showDetails && (
           <div
             className="code-label font-mono text-[8px] font-bold text-black mt-0.5 text-center"
@@ -154,11 +180,20 @@ export const UpiPaymentQr: React.FC<UpiPaymentQrProps> = ({
 
       {/* QR Code Container */}
       <div className="p-2 bg-white rounded-xl border border-slate-200 shadow-2xs relative flex items-center justify-center">
-        <div
-          style={{ width: `${size}px`, height: `${size}px` }}
-          className="[&>svg]:w-full [&>svg]:h-full [&>svg]:block"
-          dangerouslySetInnerHTML={{ __html: qrSvgString }}
-        />
+        {qrDataUrl ? (
+          <img
+            src={qrDataUrl}
+            alt={`UPI QR for ${upiId}`}
+            style={{ width: `${size}px`, height: `${size}px`, imageRendering: 'pixelated' }}
+            className="block mx-auto"
+          />
+        ) : (
+          <div
+            style={{ width: `${size}px`, height: `${size}px` }}
+            className="[&>svg]:w-full [&>svg]:h-full [&>svg]:block"
+            dangerouslySetInnerHTML={{ __html: qrSvgString }}
+          />
+        )}
       </div>
 
       {/* Payee Details */}
