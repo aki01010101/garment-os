@@ -150,14 +150,14 @@
     "semantic_hash": ""
   },
   "src/components/inventory/InventoryManager.tsx": {
-    "mtime": 1798714800.2100997,
-    "seen": 1798714872.5801105,
+    "mtime": 1798714921.019512,
+    "seen": 1798716263.5828211,
     "ast_hash": "8fcbc29307ca8aa73163ee9c30783a95",
     "semantic_hash": ""
   },
   "src/components/inventory/MatrixProductModal.tsx": {
-    "mtime": 1798714837.1448038,
-    "seen": 1798714872.5801146,
+    "mtime": 1798714921.1326375,
+    "seen": 1798716263.582824,
     "ast_hash": "ef70095d865af2522253b454a1c4398b",
     "semantic_hash": ""
   },
@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "api/virtual-tryon.ts": {
-    "mtime": 1798703306.4015763,
-    "seen": 1798703371.6993058,
-    "ast_hash": "0b57223107dd6716fc818946c367c3e0",
+    "mtime": 1798716232.5254557,
+    "seen": 1798716263.5759103,
+    "ast_hash": "255cd28bd7bd3dc8edfb22e76ae2004c",
     "semantic_hash": ""
   },
   "src/components/portal/VirtualTryOnTab.tsx": {
@@ -654,15 +654,21 @@
     "semantic_hash": ""
   },
   "api/catalog-model-gen.ts": {
-    "mtime": 1798714716.0895283,
-    "seen": 1798714872.570547,
-    "ast_hash": "637b37a10d0a8f80bc9244a07ab08236",
+    "mtime": 1798716232.332629,
+    "seen": 1798716263.5758917,
+    "ast_hash": "10e5f53cc0f3227e3b96cfaad8c2d003",
     "semantic_hash": ""
   },
   "src/components/inventory/GarmentPhotoStudio.tsx": {
     "mtime": 1798714747.990189,
     "seen": 1798714872.5801058,
     "ast_hash": "7f370ea1fd7bff76c337093683ef1e7e",
+    "semantic_hash": ""
+  },
+  "api/image-providers.ts": {
+    "mtime": 1798716232.1091106,
+    "seen": 1798716263.5759046,
+    "ast_hash": "167da24f594a02421345b9210ea922e1",
     "semantic_hash": ""
   },
   "package-lock.json": {

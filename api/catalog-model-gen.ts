@@ -1,4 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'http';
+import {
+  generateWithBytez,
+  generateWithNvidia,
+  generateWithOpenRouter,
+} from './image-providers.js';
 
 export interface CatalogModelGenRequest {
   frontImage?: string;
@@ -261,7 +266,10 @@ async function generateSingleShot(
   persona: string,
   backdrop: string,
   pollinationsKey?: string,
-  geminiKey?: string
+  geminiKey?: string,
+  openRouterKey?: string,
+  nvidiaKey?: string,
+  bytezKey?: string
 ): Promise<GeneratedCatalogShot> {
   const prompt = buildShotPrompt(kind, req, persona, backdrop);
   const errors: string[] = [];
@@ -275,12 +283,39 @@ async function generateSingleShot(
     }
   }
 
+  if (openRouterKey) {
+    try {
+      const res = await generateWithOpenRouter(prompt, refImage ? [refImage] : [], openRouterKey);
+      return { kind, label, ...res };
+    } catch (e: any) {
+      errors.push(e?.message || 'OpenRouter failed');
+    }
+  }
+
   if (geminiKey) {
     try {
       const res = await generateWithGemini(prompt, refImage, geminiKey);
       return { kind, label, ...res };
     } catch (e: any) {
       errors.push(e?.message || 'Gemini failed');
+    }
+  }
+
+  if (nvidiaKey) {
+    try {
+      const res = await generateWithNvidia(prompt, nvidiaKey);
+      return { kind, label, ...res };
+    } catch (e: any) {
+      errors.push(e?.message || 'NVIDIA failed');
+    }
+  }
+
+  if (bytezKey) {
+    try {
+      const res = await generateWithBytez(prompt, bytezKey);
+      return { kind, label, ...res };
+    } catch (e: any) {
+      errors.push(e?.message || 'Bytez failed');
     }
   }
 
@@ -291,11 +326,14 @@ export async function runCatalogModelGen(
   req: CatalogModelGenRequest
 ): Promise<CatalogModelGenResponse> {
   const pollinationsKey = process.env.POLLINATIONS_API_KEY?.trim();
+  const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
+  const nvidiaKey = process.env.NVIDIA_API_KEY?.trim();
+  const bytezKey = process.env.BYTEZ_API_KEY?.trim();
 
-  if (!pollinationsKey && !geminiKey) {
+  if (!pollinationsKey && !openRouterKey && !geminiKey && !nvidiaKey && !bytezKey) {
     throw new Error(
-      'AI image generation is not configured on the server. Add POLLINATIONS_API_KEY or GEMINI_API_KEY in .env.'
+      'AI image generation is not configured on the server. Add POLLINATIONS_API_KEY, OPENROUTER_API_KEY, GEMINI_API_KEY, NVIDIA_API_KEY, or BYTEZ_API_KEY in .env.'
     );
   }
 
@@ -337,7 +375,10 @@ export async function runCatalogModelGen(
         persona,
         backdrop,
         pollinationsKey,
-        geminiKey
+        geminiKey,
+        openRouterKey,
+        nvidiaKey,
+        bytezKey
       )
     )
   );

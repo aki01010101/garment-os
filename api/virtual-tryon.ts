@@ -1,4 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'http';
+import {
+  generateWithBytez,
+  generateWithNvidia,
+  generateWithOpenRouter,
+} from './image-providers.js';
 
 export interface VirtualTryOnRequest {
   faceImage?: string;
@@ -200,7 +205,19 @@ export async function generateVirtualTryOn(req: VirtualTryOnRequest): Promise<Vi
     }
   }
 
-  // 3. Fallback: Google Gemini (if GEMINI_API_KEY configured)
+  // 3. Fallback: OpenRouter (if OPENROUTER_API_KEY configured)
+  const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
+  if (openRouterKey && !openRouterKey.includes('MY_')) {
+    try {
+      const prompt = buildTryOnPrompt(req);
+      const refs = [req.bodyImage, req.faceImage || '', req.garmentImage].filter(Boolean);
+      return await generateWithOpenRouter(prompt, refs, openRouterKey);
+    } catch (err: any) {
+      errors.push(err?.message || 'OpenRouter failed');
+    }
+  }
+
+  // 4. Fallback: Google Gemini (if GEMINI_API_KEY configured)
   const geminiKey = process.env.GEMINI_API_KEY;
   if (geminiKey && geminiKey !== 'MY_GEMINI_API_KEY') {
     try {
@@ -210,10 +227,30 @@ export async function generateVirtualTryOn(req: VirtualTryOnRequest): Promise<Vi
     }
   }
 
+  // 5. Fallback: NVIDIA NIM (if NVIDIA_API_KEY configured)
+  const nvidiaKey = process.env.NVIDIA_API_KEY?.trim();
+  if (nvidiaKey && !nvidiaKey.includes('MY_')) {
+    try {
+      return await generateWithNvidia(buildTryOnPrompt(req), nvidiaKey);
+    } catch (err: any) {
+      errors.push(err?.message || 'NVIDIA failed');
+    }
+  }
+
+  // 6. Fallback: Bytez (if BYTEZ_API_KEY configured)
+  const bytezKey = process.env.BYTEZ_API_KEY?.trim();
+  if (bytezKey && !bytezKey.includes('MY_')) {
+    try {
+      return await generateWithBytez(buildTryOnPrompt(req), bytezKey);
+    } catch (err: any) {
+      errors.push(err?.message || 'Bytez failed');
+    }
+  }
+
   throw new Error(
     errors.length > 0
       ? `All try-on providers failed: ${errors.join(' | ')}`
-      : 'No AI image provider key configured (set POLLINATIONS_API_KEY, FAL_KEY, or GEMINI_API_KEY)'
+      : 'No AI image provider key configured (set POLLINATIONS_API_KEY, OPENROUTER_API_KEY, FAL_KEY, GEMINI_API_KEY, NVIDIA_API_KEY, or BYTEZ_API_KEY)'
   );
 }
 
