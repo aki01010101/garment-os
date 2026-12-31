@@ -321,6 +321,36 @@ export const POSBilling: React.FC = () => {
   const [customItemInitialName, setCustomItemInitialName] = useState('');
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const customerSearchBoxRef = useRef<HTMLDivElement>(null);
+  const productSearchBoxRef = useRef<HTMLDivElement>(null);
+
+  // Close customer & product search dropdowns when clicking/tapping outside
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (
+        isCustomerSearchOpen &&
+        customerSearchBoxRef.current &&
+        !customerSearchBoxRef.current.contains(target)
+      ) {
+        setIsCustomerSearchOpen(false);
+      }
+      if (
+        isSearchFocused &&
+        productSearchBoxRef.current &&
+        !productSearchBoxRef.current.contains(target)
+      ) {
+        setIsSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('touchstart', handleOutsideClick);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('touchstart', handleOutsideClick);
+    };
+  }, [isCustomerSearchOpen, isSearchFocused]);
 
   // Quick Custom Item Handler (Instant billing with item name & sale price)
   const handleAddCustomItem = (payload: CustomItemPayload) => {
@@ -1923,7 +1953,7 @@ export const POSBilling: React.FC = () => {
               </div>
             ) : (
               <div className="flex flex-row items-center gap-2">
-                <div className="relative flex-1 min-w-0">
+                <div ref={customerSearchBoxRef} className="relative flex-1 min-w-0">
                   <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
                   <input
                     type="text"
@@ -1999,7 +2029,10 @@ export const POSBilling: React.FC = () => {
       </div>
 
       {/* 3. PRODUCT SEARCH & BARCODE SCANNER BAR */}
-      <div className={`${selectedCustomer ? 'lg:col-span-9' : 'lg:col-span-5'} bg-white p-3 rounded-xl border border-slate-200 shadow-xs relative flex flex-col justify-center`}>
+      <div
+        ref={productSearchBoxRef}
+        className={`${selectedCustomer ? 'lg:col-span-9' : 'lg:col-span-5'} bg-white p-3 rounded-xl border border-slate-200 shadow-xs relative flex flex-col justify-center`}
+      >
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
@@ -4232,8 +4265,14 @@ export const POSBilling: React.FC = () => {
 
       {/* Alteration Fitting Instructions Modal */}
       {alterationModalItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
-          <div className="bg-white rounded-xl shadow-xl max-w-sm w-full p-5 border border-slate-200 space-y-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto"
+          onClick={() => setAlterationModalItem(null)}
+        >
+          <div
+            className="bg-white rounded-xl shadow-xl max-w-sm w-full p-5 border border-slate-200 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Scissors className="w-4 h-4 text-indigo-600" />
               <span>Alteration: {alterationModalItem.productName}</span>
@@ -4298,8 +4337,14 @@ export const POSBilling: React.FC = () => {
 
       {/* Add New Customer Quick Modal */}
       {isNewCustomerModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-xl shadow-xl max-w-sm w-full p-5 border border-slate-200 space-y-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setIsNewCustomerModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-xl shadow-xl max-w-sm w-full p-5 border border-slate-200 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
             <h3 className="text-sm font-bold text-slate-900">Add New CRM Customer</h3>
             <form onSubmit={handleCreateCustomer} className="space-y-3">
               <div>
@@ -4374,7 +4419,10 @@ export const POSBilling: React.FC = () => {
 
       {/* 10. POS FAMILY SIZING LOOKUP MODAL */}
       {isFamilySizingModalOpen && selectedCustomer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150"
+          onClick={() => setIsFamilySizingModalOpen(false)}
+        >
           <div
             className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-5 border border-slate-200 space-y-4"
             onClick={(e) => e.stopPropagation()}
@@ -4529,8 +4577,14 @@ export const POSBilling: React.FC = () => {
 
       {/* 12. HOLD CURRENT BILL PROMPT MODAL */}
       {isHoldCartPromptOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
+          onClick={() => setIsHoldCartPromptOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="p-4 bg-indigo-600 text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Pause className="w-5 h-5" />
@@ -4610,8 +4664,14 @@ export const POSBilling: React.FC = () => {
 
       {/* 13. PARKED / HELD BILLS DIRECTORY MODAL */}
       {isParkModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95 duration-150">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
+          onClick={() => setIsParkModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Layers className="w-5 h-5 text-amber-400" />
@@ -4734,8 +4794,14 @@ export const POSBilling: React.FC = () => {
 
       {/* 14. ACTIVE BILL CONFLICT RESOLUTION MODAL */}
       {ticketToRecall && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
+          onClick={() => setTicketToRecall(null)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="p-4 bg-amber-500 text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <AlertCircle className="w-5 h-5" />
@@ -4805,8 +4871,14 @@ export const POSBilling: React.FC = () => {
 
       {/* Operator Khata Balance & Customer Payment Confirmation Modal */}
       {isKhataConfirmModalOpen && selectedCustomer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs no-print">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs no-print"
+          onClick={() => setIsKhataConfirmModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Modal Header */}
             <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-amber-500/10">
               <div className="flex items-center gap-2.5">
@@ -5213,8 +5285,14 @@ export const POSBilling: React.FC = () => {
 
       {/* 16. LOYALTY STAMP CARD FULL MODAL */}
       {isStampModalOpen && selectedCustomer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden p-5 space-y-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in"
+          onClick={() => setIsStampModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden p-5 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold">
@@ -5266,8 +5344,14 @@ export const POSBilling: React.FC = () => {
 
       {/* 17. ADD RETURN ITEM FROM PAST 3 BILLS MODAL */}
       {isReturnModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in"
+          onClick={() => setIsReturnModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="px-5 py-3.5 bg-rose-600 text-white flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <RotateCcw className="w-4 h-4" />
