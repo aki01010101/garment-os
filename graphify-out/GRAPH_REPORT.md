@@ -1,144 +1,146 @@
 # Graph Report - Garment POS  (2026-12-31)
 
 ## Corpus Check
-- 106 files · ~258,074 words
+- 108 files · ~260,288 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: .example 1, (none) 1, .webmanifest 1)
 
 ## Summary
-- 766 nodes · 2698 edges · 31 communities (27 shown, 4 thin omitted)
+- 786 nodes · 2740 edges · 33 communities (27 shown, 6 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 116 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `de0c013b`
+- Built from commit: `f225fb15`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- AlterationsManager.tsx
+- EscPosBuilder
 - escpos.ts
 - AppContextType
-- safeUpsert
+- supabase.ts
 - useApp
 - App.tsx
 - AppContext.tsx
-- InventoryManager.tsx
+- BulkCsvImportModal.tsx
 - package.json
-- supabase.ts
+- InvoiceInwardingModal.tsx
 - dependencies
 - compilerOptions
-- vite.config.ts
+- catalog-model-gen.ts
 - CustomerDisplay.tsx
 - scripts
 - CustomerPortalPage.tsx
 - vercel.json
 - Garment OS - Retail Clothing POS & CRM
-- virtual-tryon.ts
-- getCloudUser
-- portalPinAuth.ts
-- CreditNote
+- @google/genai
+- CustomItemModal.tsx
+- Product
+- InventoryManager.tsx
 - types.ts
 - StockAuditModal.tsx
-- LoyaltyStampCardConfig
+- LoyaltyStampCard.tsx
+- GiftVouchersModal.tsx
 - AlterationRecord
 - pos_rules.md
-- OfflineSyncIndicator.tsx
-- dynamicPwaManifest.ts
-- vite
+- dotenv
+- motion@^12.23.24
+- react-dom
+- @tailwindcss/vite
 
 ## God Nodes (most connected - your core abstractions)
 1. `useApp()` - 98 edges
-2. `react` - 75 edges
-3. `lucide-react` - 72 edges
+2. `react` - 76 edges
+3. `lucide-react` - 73 edges
 4. `AppProvider()` - 49 edges
 5. `getCloudUser()` - 48 edges
 6. `AppContextType` - 44 edges
 7. `getSupabase()` - 36 edges
 8. `Product` - 33 edges
-9. `EscPosBuilder` - 32 edges
-10. `Customer` - 32 edges
+9. `Customer` - 32 edges
+10. `EscPosBuilder` - 32 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `registerPrinterRoutes()` --calls--> `handleViteCatalogModelGenMiddleware()`  [EXTRACTED]
+  vite.config.ts → api/catalog-model-gen.ts
+- `EditSaleModalProps` --references--> `SaleTransaction`  [EXTRACTED]
+  src/components/sales/EditSaleModal.tsx → src/types.ts
 - `registerPrinterRoutes()` --calls--> `handleViteTryOnMiddleware()`  [EXTRACTED]
   vite.config.ts → api/virtual-tryon.ts
 - `registerPrinterRoutes()` --calls--> `detectPrintersAndPorts()`  [EXTRACTED]
   vite.config.ts → src/server/printerBridge.js
 - `registerPrinterRoutes()` --calls--> `printRawToSerial()`  [EXTRACTED]
   vite.config.ts → src/server/printerBridge.js
-- `registerPrinterRoutes()` --calls--> `printRawToWindowsPrinter()`  [EXTRACTED]
-  vite.config.ts → src/server/printerBridge.js
-- `CompanySettings()` --calls--> `CameraPhotoModal()`  [EXTRACTED]
-  src/components/companies/CompanySettings.tsx → src/components/common/CameraPhotoModal.tsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (31 total, 4 thin omitted)
+## Communities (33 total, 6 thin omitted)
 
-### Community 0 - "AlterationsManager.tsx"
-Cohesion: 0.18
-Nodes (11): AlterationNotifyModal(), AlterationsManager(), CameraBarcodeScannerModal(), CameraBarcodeScannerModalProps, ReturnsExchangeManager(), CreditNoteItem, getAudioContext(), playScannerBeep() (+3 more)
+### Community 0 - "EscPosBuilder"
+Cohesion: 0.28
+Nodes (10): ThermalReceipt(), EscPosBuilder, formatCreditNoteToEscPos(), formatCreditPaymentReceiptToEscPos(), formatCustomerKhataStatementToEscPos(), formatPriceTagsToEscPos(), formatSaleToEscPos(), formatTailorSlipToEscPos() (+2 more)
 
 ### Community 1 - "escpos.ts"
-Cohesion: 0.10
-Nodes (46): jsbarcode, TailorTagPreviewModal(), DayRegisterManager(), EndOfDaySummaryModal(), EndOfDaySummaryModalProps, ZReportPreviewModal(), BarcodeSvg(), BarcodeSvgProps (+38 more)
+Cohesion: 0.09
+Nodes (60): jsbarcode, lucide-react, react, AlterationNotifyModal(), AlterationsManager(), TailorTagPreviewModal(), DayRegisterManager(), EndOfDaySummaryModal() (+52 more)
 
 ### Community 2 - "AppContextType"
-Cohesion: 0.12
-Nodes (17): AppContextType, SupabaseConfig, AlterationDetails, AssociateCommissionPayout, BulkProductUpdate, CartItem, CloudUser, CouponCode (+9 more)
+Cohesion: 0.11
+Nodes (19): MatrixProductModalProps, AppContextType, SupabaseConfig, AlterationDetails, AssociateCommissionPayout, BulkProductUpdate, CartItem, CashDrop (+11 more)
 
-### Community 3 - "safeUpsert"
-Cohesion: 0.08
-Nodes (47): AppProvider(), asyncSyncAlteration(), asyncSyncCampaignTemplates(), asyncSyncCommissionConfigs(), asyncSyncCompany(), asyncSyncCreditNote(), asyncSyncCustomer(), asyncSyncDayRegister() (+39 more)
+### Community 3 - "supabase.ts"
+Cohesion: 0.05
+Nodes (110): LogoCropModal(), LogoCropModalProps, LogoCropShape, SHAPE_OPTIONS, StorePortalSettings(), AppProvider(), safeLoad(), asyncSyncAlteration() (+102 more)
 
 ### Community 4 - "useApp"
 Cohesion: 0.07
-Nodes (68): lucide-react, react, ManagerPinOverrideModal(), ManagerPinOverrideModalProps, SignaturePadModal(), SignaturePadModalProps, CelebrationEvent, CelebrationsManager() (+60 more)
+Nodes (58): ManagerPinOverrideModal(), ManagerPinOverrideModalProps, SignaturePadModal(), UpiPaymentQr(), UpiPaymentQrProps, CelebrationEvent, CelebrationsManager(), CustomerCRM() (+50 more)
 
 ### Community 5 - "App.tsx"
-Cohesion: 0.06
-Nodes (52): AlterationsManager, App(), AppContent(), CustomerCRM, CustomerDisplay, CustomerDisplayManager, CustomerKhataManager, CustomerPortalPage (+44 more)
+Cohesion: 0.05
+Nodes (49): AlterationsManager, App(), AppContent(), CustomerCRM, CustomerDisplay, CustomerDisplayManager, CustomerKhataManager, CustomerPortalPage (+41 more)
 
 ### Community 6 - "AppContext.tsx"
-Cohesion: 0.10
-Nodes (33): AppContext, INITIAL_GIFT_VOUCHERS, safeLoad(), STORAGE_KEYS, DEFAULT_LOYALTY_CONFIG, DEFAULT_STORE_BRANCHES, DEFAULT_USERS, INITIAL_ALTERATIONS (+25 more)
+Cohesion: 0.11
+Nodes (30): AppContext, INITIAL_GIFT_VOUCHERS, STORAGE_KEYS, DEFAULT_LOYALTY_CONFIG, DEFAULT_STORE_BRANCHES, DEFAULT_USERS, INITIAL_ALTERATIONS, INITIAL_CAMPAIGN_TEMPLATES (+22 more)
 
-### Community 7 - "InventoryManager.tsx"
-Cohesion: 0.05
-Nodes (78): CameraPhotoModal(), CameraPhotoModalProps, SearchableOption, SearchableSelect(), SearchableSelectProps, BulkCsvImportModal(), BulkCsvImportModalProps, FIELD_ALIASES (+70 more)
+### Community 7 - "BulkCsvImportModal.tsx"
+Cohesion: 0.17
+Nodes (21): BulkCsvImportModal(), BulkCsvImportModalProps, FIELD_ALIASES, FieldKey, matchHeaderToField(), parseCleanNumber(), parseCsvLine(), BulkCsvImportRow (+13 more)
 
 ### Community 8 - "package.json"
-Cohesion: 0.11
-Nodes (23): devDependencies, autoprefixer@^10.4.21, tailwindcss@^4.3.3, tsx@^4.21.0, @types/express@^4.17.21, @types/node@^22.14.0, @types/react@^19.3.0, @types/react-dom@^19.3.0 (+15 more)
-
-### Community 9 - "supabase.ts"
 Cohesion: 0.13
-Nodes (33): asyncSyncCustomerDisplayConfig(), asyncSyncCustomerMeasurement(), DEFAULT_SUPABASE_ANON_KEY, DEFAULT_SUPABASE_URL, displayAuthIdentifier(), fetchCustomerPortalDashboardData(), mapAlterationFromDb(), mapCampaignTemplateFromDb() (+25 more)
+Nodes (21): devDependencies, autoprefixer@^10.4.21, tailwindcss@^4.3.3, tsx@^4.21.0, @types/express@^4.17.21, @types/node@^22.14.0, @types/react@^19.3.0, @types/react-dom@^19.3.0 (+13 more)
+
+### Community 9 - "InvoiceInwardingModal.tsx"
+Cohesion: 0.19
+Nodes (14): SearchableOption, SearchableSelect(), SearchableSelectProps, RestockPrediction, SmartRestockPredictorModal(), SmartRestockPredictorModalProps, EditSaleModal(), SalesRegister() (+6 more)
 
 ### Community 10 - "dependencies"
 Cohesion: 0.09
-Nodes (23): dependencies, express@^4.21.2, html5-qrcode@^2.3.8, jsbarcode@^3.12.3, lucide-react@^0.546.0, motion@^12.23.24, qrcode@^1.5.4, react@^19.0.1 (+15 more)
+Nodes (22): dependencies, express@^4.21.2, html5-qrcode@^2.3.8, jsbarcode@^3.12.3, lucide-react@^0.546.0, react@^19.0.1, react-is@^19.3.1, recharts@^3.10.1 (+14 more)
 
 ### Community 11 - "compilerOptions"
 Cohesion: 0.11
 Nodes (17): compilerOptions, allowImportingTsExtensions, allowJs, experimentalDecorators, isolatedModules, jsx, lib, module (+9 more)
 
-### Community 12 - "vite.config.ts"
-Cohesion: 0.16
-Nodes (11): handleViteTryOnMiddleware(), dotenv@^17.2.3, @tailwindcss/vite@^4.3.3, @vitejs/plugin-react@^6.1.1, dotenv, @tailwindcss/vite, @vitejs/plugin-react, detectPrintersAndPorts() (+3 more)
+### Community 12 - "catalog-model-gen.ts"
+Cohesion: 0.09
+Nodes (27): buildShotPrompt(), CatalogModelGenRequest, CatalogModelGenResponse, GeneratedCatalogShot, GeneratedShotKind, generateSingleShot(), generateWithGemini(), generateWithPollinations() (+19 more)
 
 ### Community 13 - "CustomerDisplay.tsx"
-Cohesion: 0.13
-Nodes (31): qrcode, UpiPaymentQrProps, CustomerDisplay(), loadActiveCompanyFallback(), loadAnyCompanyLogoFallback(), CustomerDisplayManager(), CustomerDisplayPayload, CHANNEL_NAME (+23 more)
+Cohesion: 0.16
+Nodes (27): CustomerDisplay(), loadActiveCompanyFallback(), loadAnyCompanyLogoFallback(), CustomerDisplayManager(), CustomerDisplayPayload, CHANNEL_NAME, CONFIG_EVENT_NAME, CONFIG_STORAGE_KEY (+19 more)
 
 ### Community 14 - "scripts"
 Cohesion: 0.33
 Nodes (6): scripts, build, clean, dev, lint, preview
 
 ### Community 15 - "CustomerPortalPage.tsx"
-Cohesion: 0.19
-Nodes (26): Navbar(), NavbarProps, PortalPublicGrowthSections(), PortalSignedInSections(), BeforeInstallPromptEvent, CustomerPortalPage(), sanitizeSafeUrl(), VirtualTryOnTab() (+18 more)
+Cohesion: 0.09
+Nodes (36): CameraPhotoModal(), CameraPhotoModalProps, compressDataUrlIfNeeded(), GarmentPhotoStudio(), GarmentPhotoStudioProps, getPersonaBadgeText(), PRESET_SALE_PRICES, PRESET_SIZE_GROUPS (+28 more)
 
 ### Community 16 - "vercel.json"
 Cohesion: 0.33
@@ -148,61 +150,61 @@ Nodes (5): buildCommand, framework, installCommand, rewrites, $schema
 Cohesion: 0.50
 Nodes (3): 50mm Thermal Printer Settings, Complete Feature Suite, Garment OS - Retail Clothing POS & CRM
 
-### Community 18 - "virtual-tryon.ts"
-Cohesion: 0.23
-Nodes (10): buildTryOnPrompt(), generateVirtualTryOn(), handler(), tryFalAi(), tryGemini(), tryPollinations(), VirtualTryOnRequest, VirtualTryOnResponse (+2 more)
+### Community 18 - "@google/genai"
+Cohesion: 0.33
+Nodes (4): @google/genai@^2.4.0, overrides, esbuild, @google/genai
 
-### Community 19 - "getCloudUser"
-Cohesion: 0.16
-Nodes (19): LogoCropModal(), LogoCropModalProps, LogoCropShape, SHAPE_OPTIONS, StorePortalSettings(), DEFAULT_STORE_PORTAL_CONFIG, deleteStoreNotification(), fetchPushSubscriptionsCount() (+11 more)
+### Community 19 - "CustomItemModal.tsx"
+Cohesion: 0.19
+Nodes (13): ArticlePreset, CustomItemModalProps, CustomItemPayload, GARMENT_PRICE_CHIPS, SectionConfig, SectionKey, SECTIONS, SERVICE_PRICE_CHIPS (+5 more)
 
-### Community 20 - "portalPinAuth.ts"
-Cohesion: 0.57
-Nodes (6): clean10(), clearStoredDeviceToken(), deviceKey(), getOrCreateDeviceToken(), getStoredDeviceToken(), hashCustomerPin()
+### Community 20 - "Product"
+Cohesion: 0.19
+Nodes (11): DeadStockItem, DeadStockLiquidatorModalProps, SmartBundleSuggestion, StockTransferModal(), StockTransferModalProps, PortalPublicGrowthSectionsProps, TryOnBagItem, Product (+3 more)
 
-### Community 21 - "CreditNote"
-Cohesion: 0.40
-Nodes (6): PortalSignedInSectionsProps, StoreCreditNotesModalProps, CreditNotePreviewModalProps, CustomerPortalDashboardData, CreditNote, GiftVoucher
+### Community 21 - "InventoryManager.tsx"
+Cohesion: 0.27
+Nodes (10): WhatsAppLookbookModal(), BulkUpdateModal(), BulkUpdateModalProps, DeadStockLiquidatorModal(), InventoryManager(), InventoryManagerProps, MatrixProductModal(), CLOTHING_SIZE_GROUPS (+2 more)
 
 ### Community 22 - "types.ts"
-Cohesion: 0.09
-Nodes (24): ACCENT_COLOR_PRESETS, RETURN_POLICY_PRESETS, CATEGORIES, AppTabDefinition, AuthState, CompanyType, CreditStatus, CustomerCreditPaymentAllocation (+16 more)
+Cohesion: 0.08
+Nodes (27): ACCENT_COLOR_PRESETS, RETURN_POLICY_PRESETS, EditSaleModalProps, ALL_PERMISSION_ACTIONS, AppTabDefinition, AuthState, CompanyType, CreditNoteItem (+19 more)
 
 ### Community 23 - "StockAuditModal.tsx"
-Cohesion: 0.43
-Nodes (5): StockAuditModal(), StockAuditModalProps, StockAuditItem, StockAuditSession, playBarcodeBeep()
+Cohesion: 0.26
+Nodes (9): CameraBarcodeScannerModal(), CameraBarcodeScannerModalProps, StockAuditModal(), StockAuditModalProps, StockAuditItem, StockAuditSession, playBarcodeBeep(), getAudioContext() (+1 more)
+
+### Community 24 - "LoyaltyStampCard.tsx"
+Cohesion: 0.67
+Nodes (3): LoyaltyStampCardProps, DEFAULT_STAMP_CARD_CONFIG, LoyaltyStampCardConfig
+
+### Community 25 - "GiftVouchersModal.tsx"
+Cohesion: 0.27
+Nodes (9): qrcode@^1.5.4, qrcode, GiftVouchersModalProps, PRESET_AMOUNTS, drawRoundedRect(), GeneratedVoucherImage, generateGiftVoucherImage(), loadImage() (+1 more)
 
 ### Community 26 - "AlterationRecord"
-Cohesion: 0.38
-Nodes (6): AlterationNotifyModalProps, TailorTagPreviewModalProps, ZReportPreviewModalProps, AlterationRecord, Company, DayEndRegister
-
-### Community 30 - "OfflineSyncIndicator.tsx"
-Cohesion: 0.50
-Nodes (6): OfflineSyncIndicator(), clearOfflineOutbox(), getOfflineOutbox(), OfflineQueueItem, queueOfflineTransaction(), removeOfflineItem()
-
-### Community 33 - "dynamicPwaManifest.ts"
-Cohesion: 0.43
-Nodes (7): applyDynamicStoreManifest(), DynamicManifestOptions, loadImage(), renderSquarePngIcon(), toAbsoluteUrl(), upsertLinkTag(), upsertMetaTag()
+Cohesion: 0.20
+Nodes (12): AlterationNotifyModalProps, TailorTagPreviewModalProps, ZReportPreviewModalProps, PortalSignedInSectionsProps, StoreCreditNotesModalProps, CreditNotePreviewModalProps, CustomerPortalDashboardData, AlterationRecord (+4 more)
 
 ## Knowledge Gaps
 - **3 isolated node(s):** `INITIAL_ALTERATIONS`, `INITIAL_CREDIT_NOTES`, `INITIAL_PROMOTIONS`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 143 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 146 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `useApp` to `AlterationsManager.tsx`, `escpos.ts`, `App.tsx`, `AppContext.tsx`, `InventoryManager.tsx`, `package.json`, `dependencies`, `CustomerDisplay.tsx`, `CustomerPortalPage.tsx`, `getCloudUser`, `types.ts`, `StockAuditModal.tsx`, `AlterationRecord`, `OfflineSyncIndicator.tsx`?**
-  _High betweenness centrality (0.120) - this node is a cross-community bridge._
+- **Why does `react` connect `escpos.ts` to `supabase.ts`, `useApp`, `App.tsx`, `AppContext.tsx`, `BulkCsvImportModal.tsx`, `package.json`, `InvoiceInwardingModal.tsx`, `dependencies`, `CustomerDisplay.tsx`, `CustomerPortalPage.tsx`, `CustomItemModal.tsx`, `Product`, `InventoryManager.tsx`, `types.ts`, `StockAuditModal.tsx`, `LoyaltyStampCard.tsx`, `GiftVouchersModal.tsx`, `AlterationRecord`?**
+  _High betweenness centrality (0.132) - this node is a cross-community bridge._
 - **What connects `INITIAL_ALTERATIONS`, `INITIAL_CREDIT_NOTES`, `INITIAL_PROMOTIONS` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `escpos.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.10339506172839506 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `useApp` to `AlterationsManager.tsx`, `escpos.ts`, `App.tsx`, `InventoryManager.tsx`, `package.json`, `dependencies`, `CustomerDisplay.tsx`, `CustomerPortalPage.tsx`, `getCloudUser`, `types.ts`, `StockAuditModal.tsx`, `AlterationRecord`, `OfflineSyncIndicator.tsx`?**
-  _High betweenness centrality (0.095) - this node is a cross-community bridge._
+  _Cohesion score 0.0908344733242134 - nodes in this community are weakly interconnected._
+- **Why does `lucide-react` connect `escpos.ts` to `supabase.ts`, `useApp`, `App.tsx`, `BulkCsvImportModal.tsx`, `package.json`, `InvoiceInwardingModal.tsx`, `dependencies`, `CustomerDisplay.tsx`, `CustomerPortalPage.tsx`, `CustomItemModal.tsx`, `Product`, `InventoryManager.tsx`, `types.ts`, `StockAuditModal.tsx`, `LoyaltyStampCard.tsx`, `GiftVouchersModal.tsx`, `AlterationRecord`?**
+  _High betweenness centrality (0.104) - this node is a cross-community bridge._
 - **Should `AppContextType` be split into smaller, more focused modules?**
-  _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
-- **Why does `useApp()` connect `useApp` to `AlterationsManager.tsx`, `escpos.ts`, `App.tsx`, `AppContext.tsx`, `InventoryManager.tsx`, `CustomerDisplay.tsx`, `CustomerPortalPage.tsx`, `getCloudUser`, `types.ts`, `OfflineSyncIndicator.tsx`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
-- **Should `safeUpsert` be split into smaller, more focused modules?**
-  _Cohesion score 0.07678075855689177 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
+- **Why does `useApp()` connect `escpos.ts` to `EscPosBuilder`, `supabase.ts`, `useApp`, `App.tsx`, `AppContext.tsx`, `InvoiceInwardingModal.tsx`, `CustomerDisplay.tsx`, `Product`, `InventoryManager.tsx`, `types.ts`, `GiftVouchersModal.tsx`, `AlterationRecord`?**
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
+- **Should `supabase.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.05339435545385202 - nodes in this community are weakly interconnected._

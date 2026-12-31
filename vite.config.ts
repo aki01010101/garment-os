@@ -5,6 +5,7 @@ import { defineConfig, Plugin } from 'vite';
 import 'dotenv/config';
 import { detectPrintersAndPorts, printRawToWindowsPrinter, printRawToSerial } from './src/server/printerBridge.js';
 import { handleViteTryOnMiddleware } from './api/virtual-tryon.js';
+import { handleViteCatalogModelGenMiddleware } from './api/catalog-model-gen.js';
 
 function registerPrinterRoutes(server: any) {
   server.middlewares.use('/api/printers', async (req: any, res: any) => {
@@ -67,6 +68,10 @@ function registerPrinterRoutes(server: any) {
 
   server.middlewares.use('/api/virtual-tryon', async (req: any, res: any) => {
     await handleViteTryOnMiddleware(req, res);
+  });
+
+  server.middlewares.use('/api/catalog-model-gen', async (req: any, res: any) => {
+    await handleViteCatalogModelGenMiddleware(req, res);
   });
 }
 

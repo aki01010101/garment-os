@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import { compressImageFileToDataUrl } from '../../utils/imageCompress';
 import { SearchableSelect } from '../common/SearchableSelect';
-import { CameraPhotoModal } from '../common/CameraPhotoModal';
+import { GarmentPhotoStudio } from './GarmentPhotoStudio';
 import {
   Product,
   ClothingCategory,
@@ -107,7 +107,6 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
 
   // Edit / Add Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isPhotoCameraOpen, setIsPhotoCameraOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isCustomSizeInput, setIsCustomSizeInput] = useState(false);
 
@@ -1400,75 +1399,21 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({ onNavigateTo
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="block font-semibold text-slate-700">Article Photo (Shown on POS, Customer Screen & App)</label>
-                <div className="flex items-center gap-3">
-                  {formData.imageUrl ? (
-                    <div className="relative w-14 h-14 rounded-xl overflow-hidden border border-slate-200 shrink-0 bg-slate-50">
-                      <img src={formData.imageUrl} alt="Article" className="w-full h-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => setFormData({ ...formData, imageUrl: '' })}
-                        className="absolute top-0.5 right-0.5 p-0.5 bg-slate-900/80 text-white rounded-full cursor-pointer"
-                        title="Remove photo"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="w-14 h-14 rounded-xl bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center text-slate-400 shrink-0">
-                      <ImageIcon className="w-5 h-5" />
-                    </div>
-                  )}
-                  <div className="flex-1 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <label className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg font-bold flex items-center gap-1.5 cursor-pointer">
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>Upload Photo</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={async (e) => {
-                            const f = e.target.files?.[0];
-                            if (!f) return;
-                            try {
-                              const dataUrl = await compressImageFileToDataUrl(f);
-                              setFormData((prev) => ({ ...prev, imageUrl: dataUrl }));
-                            } catch {}
-                          }}
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => setIsPhotoCameraOpen(true)}
-                        className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg font-bold flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <Camera className="w-3.5 h-3.5" />
-                        <span>Camera</span>
-                      </button>
-                    </div>
-                    <CameraPhotoModal
-                      isOpen={isPhotoCameraOpen}
-                      onClose={() => setIsPhotoCameraOpen(false)}
-                      title="Capture Garment Photo"
-                      onCapture={async (file) => {
-                        try {
-                          const dataUrl = await compressImageFileToDataUrl(file);
-                          setFormData((prev) => ({ ...prev, imageUrl: dataUrl }));
-                        } catch {}
-                      }}
-                    />
-                    <input
-                      type="text"
-                      value={formData.imageUrl || ''}
-                      onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                      placeholder="Or paste image URL..."
-                      className="w-full px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-[11px]"
-                    />
-                  </div>
-                </div>
-              </div>
+              <GarmentPhotoStudio
+                category={formData.category}
+                subCategory={formData.subCategory}
+                productName={formData.name}
+                color={formData.color}
+                primaryImageUrl={formData.imageUrl || ''}
+                galleryImages={formData.images || (formData.imageUrl ? [formData.imageUrl] : [])}
+                onChange={(primaryUrl, gallery) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    imageUrl: primaryUrl,
+                    images: gallery,
+                  }))
+                }
+              />
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
                 <button

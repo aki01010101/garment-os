@@ -108,8 +108,8 @@
     "semantic_hash": ""
   },
   "src/components/companies/CompanySettings.tsx": {
-    "mtime": 1798710495.3342729,
-    "seen": 1798710553.0687726,
+    "mtime": 1798711218.483135,
+    "seen": 1798714872.5778,
     "ast_hash": "25d30a115995b9a87942ee62ccda8d58",
     "semantic_hash": ""
   },
@@ -150,15 +150,15 @@
     "semantic_hash": ""
   },
   "src/components/inventory/InventoryManager.tsx": {
-    "mtime": 1798710476.0951655,
-    "seen": 1798710553.07158,
-    "ast_hash": "cbc1dce9120480f732d3686a3efce363",
+    "mtime": 1798714800.2100997,
+    "seen": 1798714872.5801105,
+    "ast_hash": "8fcbc29307ca8aa73163ee9c30783a95",
     "semantic_hash": ""
   },
   "src/components/inventory/MatrixProductModal.tsx": {
-    "mtime": 1798710476.22726,
-    "seen": 1798710553.071585,
-    "ast_hash": "fbaf2af4cc10925a4ec5731a4664b987",
+    "mtime": 1798714837.1448038,
+    "seen": 1798714872.5801146,
+    "ast_hash": "ef70095d865af2522253b454a1c4398b",
     "semantic_hash": ""
   },
   "src/components/inventory/StockAuditModal.tsx": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "src/types.ts": {
-    "mtime": 1798702998.996331,
-    "seen": 1798703167.7055516,
-    "ast_hash": "e8766a3833e2719354b11d9d3a2e05b9",
+    "mtime": 1798714723.841599,
+    "seen": 1798714872.5902083,
+    "ast_hash": "813a66d6e30589dc878bfb7c64ddcc38",
     "semantic_hash": ""
   },
   "src/utils/audio.ts": {
@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "vite.config.ts": {
-    "mtime": 1798703024.872554,
-    "seen": 1798703167.7064056,
-    "ast_hash": "d8b24356fd9507e46b68bbd368943365",
+    "mtime": 1798714723.7374144,
+    "seen": 1798714872.5941074,
+    "ast_hash": "de273a03b6a042a6e52bd5e618578139",
     "semantic_hash": ""
   },
   "README.md": {
@@ -492,8 +492,8 @@
     "semantic_hash": ""
   },
   "src/components/vendors/InvoiceInwardingModal.tsx": {
-    "mtime": 1798710515.7172256,
-    "seen": 1798710553.08751,
+    "mtime": 1798711219.2695446,
+    "seen": 1798714872.587496,
     "ast_hash": "219530b345aa1dedf9013722c74d79b0",
     "semantic_hash": ""
   },
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "src/components/pos/CustomItemModal.tsx": {
-    "mtime": 1798710476.3259487,
-    "seen": 1798710553.074329,
-    "ast_hash": "2b5475fc8ca87be5eeb208702772e832",
+    "mtime": 1798714837.2528436,
+    "seen": 1798714872.5826275,
+    "ast_hash": "561db17dcb5b9922947c8d6cb9f9fdbd",
     "semantic_hash": ""
   },
   "src/components/auth/CloudAuthModal.tsx": {
@@ -651,6 +651,18 @@
     "mtime": 1798710447.4908786,
     "seen": 1798710553.0671422,
     "ast_hash": "628d6dd09b334cc843832e12e379868c",
+    "semantic_hash": ""
+  },
+  "api/catalog-model-gen.ts": {
+    "mtime": 1798714716.0895283,
+    "seen": 1798714872.570547,
+    "ast_hash": "637b37a10d0a8f80bc9244a07ab08236",
+    "semantic_hash": ""
+  },
+  "src/components/inventory/GarmentPhotoStudio.tsx": {
+    "mtime": 1798714747.990189,
+    "seen": 1798714872.5801058,
+    "ast_hash": "7f370ea1fd7bff76c337093683ef1e7e",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -316,6 +316,7 @@ export interface Product {
   purchaseSource?: 'billed' | 'cash' | 'mixed';
   description?: string;
   imageUrl?: string;
+  images?: string[];
   taxInclusive?: boolean; // Optional per-item override (default inherits from activeCompany)
   brand?: string;
   rack?: string;
