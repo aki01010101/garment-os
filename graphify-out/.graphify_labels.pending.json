@@ -1,5 +1,5 @@
 {
-  "0": "GiftVouchersModal.tsx",
+  "0": "SettingsManager.tsx",
   "1": "escpos.ts",
   "2": "AppContextType",
   "3": "safeUpsert",
@@ -25,11 +25,13 @@
   "23": "StockAuditModal.tsx",
   "24": "CustomItemModal.tsx",
   "25": "Product",
-  "26": "FirstTimeSetupModal.tsx",
+  "26": "CompanySettings.tsx",
   "27": "sw.js",
   "28": "pos_rules.md",
   "29": "InventoryManager.tsx",
   "30": "OfflineSyncIndicator.tsx",
   "31": "Navbar.tsx",
-  "32": "SaleTransaction"
+  "32": "AppProvider",
+  "33": "dynamicPwaManifest.ts",
+  "34": "vite"
 }

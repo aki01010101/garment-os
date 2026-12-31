@@ -76,6 +76,7 @@ import {
   getPortalButtonRadiusClass,
   getPortalFontStyle,
 } from '../../utils/portalThemes';
+import { applyDynamicStoreManifest } from '../../utils/dynamicPwaManifest';
 
 const PORTAL_CUSTOMER_PHONE_KEY = 'garment_os_portal_customer_phone';
 
@@ -277,6 +278,27 @@ export const CustomerPortalPage: React.FC = () => {
       mounted = false;
     };
   }, [storeUserId]);
+
+  // Keep PWA manifest, app icon, apple-touch-icon, and title synced to the store's own name & logo
+  useEffect(() => {
+    const storeTitle = (portalConfig.brandName || '').trim();
+    if (storeTitle) {
+      document.title = storeTitle;
+    }
+    applyDynamicStoreManifest({
+      storeName: storeTitle || 'Store Loyalty & Customer App',
+      description: portalConfig.tagline || undefined,
+      logoUrl: portalConfig.logoUrl || undefined,
+      themeColor: portalConfig.theme?.accentColor || '#0f172a',
+      backgroundColor: portalConfig.theme?.bgColor1 || '#0f172a',
+    });
+  }, [
+    portalConfig.brandName,
+    portalConfig.logoUrl,
+    portalConfig.tagline,
+    portalConfig.theme?.accentColor,
+    portalConfig.theme?.bgColor1,
+  ]);
 
   const autoLoginAttemptedRef = React.useRef(false);
   // Auto sign-in if phone saved in localStorage once store userId is known (runs in parallel when ?store= is present)

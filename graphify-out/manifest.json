@@ -102,8 +102,8 @@
     "semantic_hash": ""
   },
   "src/components/common/UpiPaymentQr.tsx": {
-    "mtime": 1798705303.8802316,
-    "seen": 1798705419.4984398,
+    "mtime": 1798705508.2733476,
+    "seen": 1798710247.742136,
     "ast_hash": "faef385e355877c5f07fc12fffa1291c",
     "semantic_hash": ""
   },
@@ -216,8 +216,8 @@
     "semantic_hash": ""
   },
   "src/components/pos/POSBilling.tsx": {
-    "mtime": 1798705372.5587494,
-    "seen": 1798705419.5049176,
+    "mtime": 1798705509.4676409,
+    "seen": 1798710247.7465925,
     "ast_hash": "7ce7cb03b6ae7ef5d4d30fdd2fe7dcf8",
     "semantic_hash": ""
   },
@@ -282,8 +282,8 @@
     "semantic_hash": ""
   },
   "src/components/settings/SettingsManager.tsx": {
-    "mtime": 1798705356.970666,
-    "seen": 1798705419.507102,
+    "mtime": 1798705509.779715,
+    "seen": 1798710247.7507188,
     "ast_hash": "feaf0b93c92cc721f55d0e8246e48be3",
     "semantic_hash": ""
   },
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "src/components/portal/CustomerPortalPage.tsx": {
-    "mtime": 1798703349.1640933,
-    "seen": 1798703371.7024443,
-    "ast_hash": "64999f88ec70b72d31f8d43590eb9df6",
+    "mtime": 1798710218.91719,
+    "seen": 1798710247.7455783,
+    "ast_hash": "3bf2e484821f0f845a9e34ac5e42a480",
     "semantic_hash": ""
   },
   "src/components/settings/StorePortalSettings.tsx": {
@@ -639,6 +639,12 @@
     "mtime": 1798703330.715058,
     "seen": 1798703371.702446,
     "ast_hash": "fd3e1090e3d0f56f7eea0085634058c5",
+    "semantic_hash": ""
+  },
+  "src/utils/dynamicPwaManifest.ts": {
+    "mtime": 1798710168.154986,
+    "seen": 1798710247.7533178,
+    "ast_hash": "fae8e82f7740adea3edc73f909eb18df",
     "semantic_hash": ""
   },
   "package-lock.json": {
