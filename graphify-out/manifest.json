@@ -12,8 +12,8 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1798704398.4427671,
-    "seen": 1798704485.2983162,
+    "mtime": 1798704525.7334425,
+    "seen": 1798704622.1705797,
     "ast_hash": "c16e8cec637162b8c57a166d5cb43d9d",
     "semantic_hash": ""
   },
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "src/components/crm/CustomerCRM.tsx": {
-    "mtime": 1798704458.937222,
-    "seen": 1798704485.299575,
-    "ast_hash": "80c0c0162c4390202aea67b1218be42d",
+    "mtime": 1798704597.6313062,
+    "seen": 1798704622.171869,
+    "ast_hash": "6da78115664079bcd15ad1665cef2765",
     "semantic_hash": ""
   },
   "src/components/crm/CustomerProfileModal.tsx": {
@@ -150,8 +150,8 @@
     "semantic_hash": ""
   },
   "src/components/inventory/InventoryManager.tsx": {
-    "mtime": 1798704458.7421916,
-    "seen": 1798704485.3000991,
+    "mtime": 1798704526.3462534,
+    "seen": 1798704622.1724179,
     "ast_hash": "34e65f2af62ceb141b35fd003d5419d5",
     "semantic_hash": ""
   },
@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "src/components/khata/CustomerKhataManager.tsx": {
-    "mtime": 1798025213.3927093,
-    "seen": 1798025423.95543,
-    "ast_hash": "f2e777078f6fc3ba261dbad364b75cc5",
+    "mtime": 1798704567.2999372,
+    "seen": 1798704622.1726408,
+    "ast_hash": "2d0958c633b213a77480cbe6deb00e16",
     "semantic_hash": ""
   },
   "src/components/khata/CustomerLedgerModal.tsx": {
@@ -216,8 +216,8 @@
     "semantic_hash": ""
   },
   "src/components/pos/POSBilling.tsx": {
-    "mtime": 1798704434.3195765,
-    "seen": 1798704485.3037462,
+    "mtime": 1798704526.6494522,
+    "seen": 1798704622.1734214,
     "ast_hash": "5f8c23b03f9e02a8fedde3c3885af731",
     "semantic_hash": ""
   },
@@ -282,8 +282,8 @@
     "semantic_hash": ""
   },
   "src/components/settings/SettingsManager.tsx": {
-    "mtime": 1798704458.8348138,
-    "seen": 1798704485.3046901,
+    "mtime": 1798704526.8048196,
+    "seen": 1798704622.1740384,
     "ast_hash": "e348a5514c182181ab6b1ec66a4c6b9c",
     "semantic_hash": ""
   },
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "src/components/vendors/VendorPurchaseManager.tsx": {
-    "mtime": 1798354457.0862145,
-    "seen": 1798354795.6197262,
-    "ast_hash": "db19555502c42e76ed5b9d39561b9dff",
+    "mtime": 1798704567.426857,
+    "seen": 1798704622.17426,
+    "ast_hash": "98f71f145edfc00fdfc3e3f7b0c37f2d",
     "semantic_hash": ""
   },
   "src/context/AppContext.tsx": {

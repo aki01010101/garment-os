@@ -519,7 +519,7 @@ export const CustomerCRM: React.FC = () => {
         /* Main Grid: Customer Directory & Detail Drawer */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Customer Directory */}
-        <div className="lg:col-span-5 space-y-3">
+        <div className={`lg:col-span-5 space-y-3 ${selectedCustomer ? 'hidden lg:block' : ''}`}>
           {/* Mobile Jump to Selected Profile Bar */}
           {selectedCustomer && (
             <div className="lg:hidden flex items-center justify-between p-2.5 bg-indigo-50 border border-indigo-200 rounded-xl text-xs text-indigo-900 shadow-2xs">
@@ -728,7 +728,7 @@ export const CustomerCRM: React.FC = () => {
         </div>
 
         {/* Right Column: Detailed Customer Profile & Segregated Invoices */}
-        <div id="customer-profile-section" className="lg:col-span-7">
+        <div id="customer-profile-section" className={`lg:col-span-7 ${!selectedCustomer ? 'hidden lg:block' : ''}`}>
           {selectedCustomer && selectedMetrics ? (
             <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-5">
               {/* Mobile Back to List Button */}

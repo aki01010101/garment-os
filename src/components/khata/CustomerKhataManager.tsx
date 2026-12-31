@@ -462,8 +462,65 @@ export const CustomerKhataManager: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <>
+            {/* Mobile Card View (< md screens) */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {filteredCustomers.map((item) => {
+                const cust = item.customer;
+                return (
+                  <div key={cust.id} className="p-3.5 space-y-2.5 bg-white">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-bold text-slate-900 text-xs truncate">{cust.name}</div>
+                        <div className="text-[11px] font-mono text-slate-500">{cust.phone}</div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className={`font-mono font-black text-sm ${item.balance > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                          ₹{item.balance.toLocaleString('en-IN')}
+                        </div>
+                        <div className="text-[10px] text-slate-400">
+                          {item.balance > 0 ? `${item.daysElapsed}d elapsed` : 'Cleared'}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-100">
+                      {item.balance > 0 && canSettleKhata && (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenSettle(cust)}
+                          className="px-3 py-1.5 min-h-[36px] bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-xs flex items-center gap-1 cursor-pointer"
+                        >
+                          <PlusCircle className="w-3.5 h-3.5" />
+                          <span>Settle</span>
+                        </button>
+                      )}
+                      {item.balance > 0 && canExportKhata && (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenReminder(cust)}
+                          className="p-2 min-h-[36px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg cursor-pointer"
+                          title="Send WhatsApp Reminder"
+                        >
+                          <Share2 className="w-4 h-4" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleOpenLedger(cust)}
+                        className="px-2.5 py-1.5 min-h-[36px] text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg font-semibold text-xs flex items-center gap-1 cursor-pointer"
+                      >
+                        <FileText className="w-3.5 h-3.5" />
+                        <span>Ledger</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table (md+ screens) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-bold text-[10px] tracking-wider font-mono">
                 <tr>
                   <th className="py-3 px-4">Customer</th>
@@ -642,7 +699,8 @@ export const CustomerKhataManager: React.FC = () => {
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 

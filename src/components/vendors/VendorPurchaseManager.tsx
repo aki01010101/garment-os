@@ -519,8 +519,60 @@ export const VendorPurchaseManager: React.FC = () => {
             </button>
           </div>
 
-          {/* Vendors Table */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-x-auto">
+          {/* Mobile Vendor Cards (< md screens) */}
+          <div className="md:hidden bg-white rounded-xl border border-slate-200 shadow-xs divide-y divide-slate-100">
+            {filteredVendors.map((vendor) => (
+              <div key={vendor.id} className="p-3.5 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-bold text-slate-900 text-xs truncate">{vendor.name}</div>
+                    <div className="text-[11px] text-slate-500">
+                      {vendor.contactPerson} · {vendor.phone}
+                    </div>
+                    <div className="text-[10px] text-slate-400 font-mono">
+                      {vendor.city} · {vendor.gstin || 'Unregistered'}
+                    </div>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2 rounded-lg border border-slate-100 font-mono">
+                  <div>
+                    <span className="text-[10px] text-slate-400 block font-sans">Billed Payable</span>
+                    <strong className={vendor.billedPayableBalance > 0 ? 'text-indigo-600' : 'text-slate-400'}>
+                      ₹{vendor.billedPayableBalance.toLocaleString('en-IN')}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block font-sans">Cash Payable</span>
+                    <strong className={vendor.cashPayableBalance > 0 ? 'text-emerald-600' : 'text-slate-400'}>
+                      ₹{vendor.cashPayableBalance.toLocaleString('en-IN')}
+                    </strong>
+                  </div>
+                </div>
+                {canAddVendor && (
+                  <div className="flex justify-end">
+                    <button
+                      onClick={() => {
+                        setSelectedVendorForPayment(vendor);
+                        setPaymentLedgerType(vendor.billedPayableBalance > 0 ? 'billed' : 'cash');
+                        setPaymentAmount(
+                          (vendor.billedPayableBalance > 0
+                            ? vendor.billedPayableBalance
+                            : vendor.cashPayableBalance
+                          ).toString()
+                        );
+                      }}
+                      className="w-full py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
+                    >
+                      Record Payment
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Vendors Table (md+ screens) */}
+          <div className="hidden md:block bg-white rounded-xl border border-slate-200 shadow-xs overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px] tracking-wider">
                 <tr>
