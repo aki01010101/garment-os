@@ -1949,16 +1949,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return updatedProducts;
     });
 
-    // 2. Customer spend adjustment
+    // 2. Customer spend & credit (Khata) reconciliation
     if (updatedSale.customerId) {
-      const delta = updatedSale.grandTotal - oldSale.grandTotal;
-      setCustomers((prev) =>
-        prev.map((c) =>
-          c.id === updatedSale.customerId
-            ? { ...c, totalSpend: Math.max(0, c.totalSpend + delta) }
-            : c
-        )
-      );
+      const spendDelta = updatedSale.grandTotal - oldSale.grandTotal;
+      const oldCredit =
+        oldSale.paymentMode === 'Credit'
+          ? oldSale.creditRemainingBalance ?? oldSale.creditAmount ?? oldSale.grandTotal
+          : oldSale.paymentMode === 'Split'
+          ? oldSale.splitBreakdown?.credit || 0
+          : 0;
+      const newCredit =
+        updatedSale.paymentMode === 'Credit'
+          ? updatedSale.creditRemainingBalance ?? updatedSale.creditAmount ?? updatedSale.grandTotal
+          : updatedSale.paymentMode === 'Split'
+          ? updatedSale.splitBreakdown?.credit || 0
+          : 0;
+      const creditDelta = newCredit - oldCredit;
+
+      if (spendDelta !== 0 || creditDelta !== 0) {
+        setCustomers((prev) =>
+          prev.map((c) =>
+            c.id === updatedSale.customerId
+              ? {
+                  ...c,
+                  totalSpend: Math.max(0, c.totalSpend + spendDelta),
+                  outstandingCredit: Math.max(0, (c.outstandingCredit || 0) + creditDelta),
+                }
+              : c
+          )
+        );
+      }
     }
 
     // 3. Update sale in state

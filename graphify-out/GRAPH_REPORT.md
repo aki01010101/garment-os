@@ -1,7 +1,7 @@
-# Graph Report - Garment POS  (2026-12-31)
+# Graph Report - Garment POS  (2027-01-01)
 
 ## Corpus Check
-- 109 files · ~260,984 words
+- 109 files · ~261,347 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: .example 1, (none) 1, .webmanifest 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2214113c`
+- Built from commit: `1e9ecbb3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

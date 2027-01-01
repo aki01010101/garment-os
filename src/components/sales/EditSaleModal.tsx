@@ -257,7 +257,11 @@ export const EditSaleModal: React.FC<EditSaleModalProps> = ({
     }
 
     if (paymentMode === 'Split') {
-      const totalSplit = splitBreakdown.cash + splitBreakdown.upi + splitBreakdown.card;
+      const totalSplit =
+        (splitBreakdown.cash || 0) +
+        (splitBreakdown.upi || 0) +
+        (splitBreakdown.card || 0) +
+        (splitBreakdown.credit || 0);
       if (Math.abs(totalSplit - recalculatedTotals.grandTotal) > 0.5) {
         setErrorMessage(
           `Split payment amounts (₹${totalSplit.toFixed(2)}) must equal grand total ₹${recalculatedTotals.grandTotal.toFixed(2)}.`
@@ -266,6 +270,20 @@ export const EditSaleModal: React.FC<EditSaleModalProps> = ({
       }
     }
 
+    const effectiveCreditAmount =
+      paymentMode === 'Credit'
+        ? recalculatedTotals.grandTotal
+        : paymentMode === 'Split'
+        ? splitBreakdown.credit || 0
+        : 0;
+
+    const effectiveCashTendered =
+      paymentMode === 'Cash' ? cashTendered || recalculatedTotals.grandTotal : undefined;
+    const effectiveChangeDue =
+      paymentMode === 'Cash' && effectiveCashTendered !== undefined
+        ? Math.max(0, effectiveCashTendered - recalculatedTotals.grandTotal)
+        : undefined;
+
     const updatedSale: SaleTransaction = {
       ...sale,
       customerName: customerName.trim() || 'Walk-in Retail Shopper',
@@ -273,8 +291,12 @@ export const EditSaleModal: React.FC<EditSaleModalProps> = ({
       salesAssociate: salesAssociate || undefined,
       notes: notes.trim() || undefined,
       paymentMode,
-      cashTendered: paymentMode === 'Cash' ? (cashTendered || recalculatedTotals.grandTotal) : undefined,
+      cashTendered: effectiveCashTendered,
+      changeDue: effectiveChangeDue,
       splitBreakdown: paymentMode === 'Split' ? splitBreakdown : undefined,
+      creditAmount: effectiveCreditAmount > 0 ? effectiveCreditAmount : undefined,
+      creditRemainingBalance: effectiveCreditAmount > 0 ? effectiveCreditAmount : undefined,
+      creditStatus: effectiveCreditAmount > 0 ? sale.creditStatus || 'unpaid' : undefined,
       subtotal: recalculatedTotals.subtotal,
       itemDiscountsTotal: recalculatedTotals.itemDiscountsTotal,
       taxTotal: recalculatedTotals.taxTotal,
@@ -545,7 +567,24 @@ export const EditSaleModal: React.FC<EditSaleModalProps> = ({
                   <button
                     key={mode}
                     type="button"
-                    onClick={() => setPaymentMode(mode)}
+                    onClick={() => {
+                      setPaymentMode(mode);
+                      if (mode === 'Split') {
+                        const curSum =
+                          (splitBreakdown.cash || 0) +
+                          (splitBreakdown.upi || 0) +
+                          (splitBreakdown.card || 0) +
+                          (splitBreakdown.credit || 0);
+                        if (curSum <= 0) {
+                          setSplitBreakdown({
+                            cash: paymentMode === 'Cash' ? recalculatedTotals.grandTotal : 0,
+                            upi: paymentMode === 'UPI' || paymentMode === 'Online' ? recalculatedTotals.grandTotal : 0,
+                            card: paymentMode === 'Card' ? recalculatedTotals.grandTotal : 0,
+                            credit: paymentMode === 'Credit' ? recalculatedTotals.grandTotal : 0,
+                          });
+                        }
+                      }
+                    }}
                     className={`py-2 px-1 rounded-lg font-bold text-xs border text-center transition-all cursor-pointer ${
                       paymentMode === mode
                         ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
@@ -557,61 +596,111 @@ export const EditSaleModal: React.FC<EditSaleModalProps> = ({
                 ))}
               </div>
 
-              {paymentMode === 'Split' && (
-                <div className="mt-3 p-3 bg-white border border-slate-200 rounded-lg space-y-2">
-                  <div className="text-[11px] font-bold text-slate-600 mb-1">Split Payment Breakdown:</div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <div>
-                      <span className="text-[10px] text-slate-500 font-semibold">Cash (₹)</span>
-                      <input
-                        type="number"
-                        min="0"
-                        value={splitBreakdown.cash}
-                        onChange={(e) =>
-                          setSplitBreakdown({ ...splitBreakdown, cash: parseFloat(e.target.value) || 0 })
-                        }
-                        className="w-full px-2 py-1 border border-slate-200 rounded font-mono font-bold text-xs"
-                      />
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-slate-500 font-semibold">UPI (₹)</span>
-                      <input
-                        type="number"
-                        min="0"
-                        value={splitBreakdown.upi}
-                        onChange={(e) =>
-                          setSplitBreakdown({ ...splitBreakdown, upi: parseFloat(e.target.value) || 0 })
-                        }
-                        className="w-full px-2 py-1 border border-slate-200 rounded font-mono font-bold text-xs"
-                      />
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-slate-500 font-semibold">Card (₹)</span>
-                      <input
-                        type="number"
-                        min="0"
-                        value={splitBreakdown.card}
-                        onChange={(e) =>
-                          setSplitBreakdown({ ...splitBreakdown, card: parseFloat(e.target.value) || 0 })
-                        }
-                        className="w-full px-2 py-1 border border-slate-200 rounded font-mono font-bold text-xs"
-                      />
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-slate-500 font-semibold">Credit (₹)</span>
-                      <input
-                        type="number"
-                        min="0"
-                        value={splitBreakdown.credit || 0}
-                        onChange={(e) =>
-                          setSplitBreakdown({ ...splitBreakdown, credit: parseFloat(e.target.value) || 0 })
-                        }
-                        className="w-full px-2 py-1 border border-slate-200 rounded font-mono font-bold text-xs"
-                      />
-                    </div>
+              {paymentMode === 'Cash' && (
+                <div className="mt-3 p-3 bg-white border border-slate-200 rounded-lg grid grid-cols-2 gap-3 items-center">
+                  <div>
+                    <span className="text-[10px] text-slate-500 font-semibold block mb-1">
+                      Cash Tendered (₹)
+                    </span>
+                    <input
+                      type="number"
+                      min="0"
+                      value={cashTendered || ''}
+                      placeholder={recalculatedTotals.grandTotal.toFixed(0)}
+                      onChange={(e) => setCashTendered(parseFloat(e.target.value) || 0)}
+                      className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg font-mono font-bold text-xs"
+                    />
+                  </div>
+                  <div className="text-right">
+                    <span className="text-[10px] text-slate-500 font-semibold block">Change Due</span>
+                    <span className="text-sm font-black font-mono text-emerald-700">
+                      ₹{Math.max(0, (cashTendered || recalculatedTotals.grandTotal) - recalculatedTotals.grandTotal).toFixed(2)}
+                    </span>
                   </div>
                 </div>
               )}
+
+              {paymentMode === 'Split' && (() => {
+                const splitTotal =
+                  (splitBreakdown.cash || 0) +
+                  (splitBreakdown.upi || 0) +
+                  (splitBreakdown.card || 0) +
+                  (splitBreakdown.credit || 0);
+                const diff = recalculatedTotals.grandTotal - splitTotal;
+                const isMatched = Math.abs(diff) <= 0.5;
+                return (
+                  <div className="mt-3 p-3 bg-white border border-slate-200 rounded-lg space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-slate-600">
+                        Split Payment Breakdown:
+                      </span>
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          isMatched
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}
+                      >
+                        {isMatched
+                          ? `Matched ₹${splitTotal.toFixed(2)}`
+                          : diff > 0
+                          ? `Remaining ₹${diff.toFixed(2)}`
+                          : `Excess ₹${Math.abs(diff).toFixed(2)}`}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      <div>
+                        <span className="text-[10px] text-slate-500 font-semibold">Cash (₹)</span>
+                        <input
+                          type="number"
+                          min="0"
+                          value={splitBreakdown.cash}
+                          onChange={(e) =>
+                            setSplitBreakdown({ ...splitBreakdown, cash: parseFloat(e.target.value) || 0 })
+                          }
+                          className="w-full px-2 py-1 border border-slate-200 rounded font-mono font-bold text-xs"
+                        />
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-slate-500 font-semibold">UPI (₹)</span>
+                        <input
+                          type="number"
+                          min="0"
+                          value={splitBreakdown.upi}
+                          onChange={(e) =>
+                            setSplitBreakdown({ ...splitBreakdown, upi: parseFloat(e.target.value) || 0 })
+                          }
+                          className="w-full px-2 py-1 border border-slate-200 rounded font-mono font-bold text-xs"
+                        />
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-slate-500 font-semibold">Card (₹)</span>
+                        <input
+                          type="number"
+                          min="0"
+                          value={splitBreakdown.card}
+                          onChange={(e) =>
+                            setSplitBreakdown({ ...splitBreakdown, card: parseFloat(e.target.value) || 0 })
+                          }
+                          className="w-full px-2 py-1 border border-slate-200 rounded font-mono font-bold text-xs"
+                        />
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-slate-500 font-semibold">Credit (₹)</span>
+                        <input
+                          type="number"
+                          min="0"
+                          value={splitBreakdown.credit || 0}
+                          onChange={(e) =>
+                            setSplitBreakdown({ ...splitBreakdown, credit: parseFloat(e.target.value) || 0 })
+                          }
+                          className="w-full px-2 py-1 border border-slate-200 rounded font-mono font-bold text-xs"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             <div>
