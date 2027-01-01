@@ -282,8 +282,8 @@
     "semantic_hash": ""
   },
   "src/components/settings/SettingsManager.tsx": {
-    "mtime": 1798788536.132843,
-    "seen": 1798788577.1153889,
+    "mtime": 1798789141.290313,
+    "seen": 1798789437.8243492,
     "ast_hash": "92c0b804fe4835f9c2ae897dd5a71652",
     "semantic_hash": ""
   },
@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "vercel.json": {
-    "mtime": 1798703212.52605,
-    "seen": 1798703371.7050076,
-    "ast_hash": "3d2c40e53a1deeecce7ba23fa172a60e",
+    "mtime": 1798789402.1461668,
+    "seen": 1798789437.8286998,
+    "ast_hash": "e76bcc7a336bda13d08898669cd5a3d0",
     "semantic_hash": ""
   },
   "vite.config.ts": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "src/components/portal/CustomerPortalPage.tsx": {
-    "mtime": 1798710218.91719,
-    "seen": 1798710247.7455783,
-    "ast_hash": "3bf2e484821f0f845a9e34ac5e42a480",
+    "mtime": 1798789402.3223543,
+    "seen": 1798789437.8219123,
+    "ast_hash": "9bd12e4c0877359bf43b94a2cea145f3",
     "semantic_hash": ""
   },
   "src/components/settings/StorePortalSettings.tsx": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "src/utils/dynamicPwaManifest.ts": {
-    "mtime": 1798710168.154986,
-    "seen": 1798710247.7533178,
-    "ast_hash": "fae8e82f7740adea3edc73f909eb18df",
+    "mtime": 1798789402.2292013,
+    "seen": 1798789437.826831,
+    "ast_hash": "ad6366e3f10bb3bdb2952342d66f40ef",
     "semantic_hash": ""
   },
   "src/components/common/CameraPhotoModal.tsx": {
@@ -669,6 +669,30 @@
     "mtime": 1798716232.1091106,
     "seen": 1798716263.5759046,
     "ast_hash": "167da24f594a02421345b9210ea922e1",
+    "semantic_hash": ""
+  },
+  "api/_storeMeta.ts": {
+    "mtime": 1798789389.6609588,
+    "seen": 1798789437.811942,
+    "ast_hash": "09ee1c8eecfa71369e1d3c842d320580",
+    "semantic_hash": ""
+  },
+  "api/manifest.ts": {
+    "mtime": 1798789389.806584,
+    "seen": 1798789437.812806,
+    "ast_hash": "f1f6e597703c5f0fd5a1a17e15de5e88",
+    "semantic_hash": ""
+  },
+  "api/store-html.ts": {
+    "mtime": 1798789390.0490584,
+    "seen": 1798789437.8128104,
+    "ast_hash": "2155649c9cee381d24eeea83cbc63195",
+    "semantic_hash": ""
+  },
+  "api/store-icon.ts": {
+    "mtime": 1798789389.9677498,
+    "seen": 1798789437.8128133,
+    "ast_hash": "d8fa40d058e38313e00a832091bb7586",
     "semantic_hash": ""
   },
   "package-lock.json": {

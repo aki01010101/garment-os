@@ -6,6 +6,7 @@
 
 export interface DynamicManifestOptions {
   storeName: string;
+  storeParam?: string;
   description?: string;
   logoUrl?: string;
   themeColor?: string;
@@ -125,10 +126,29 @@ export async function applyDynamicStoreManifest(
   }
 
   // Update page icons & iOS install metadata
-  upsertLinkTag('icon', icon192, 'image/png');
-  upsertLinkTag('apple-touch-icon', icon192);
+  const querySuffix = options.storeParam
+    ? `?store=${encodeURIComponent(options.storeParam)}`
+    : '';
+  const serverIconHref = options.logoUrl ? `/api/store-icon${querySuffix}` : icon192;
+  upsertLinkTag('icon', options.storeParam ? serverIconHref : icon192, 'image/png');
+  upsertLinkTag('apple-touch-icon', options.storeParam ? serverIconHref : icon192);
   upsertMetaTag('apple-mobile-web-app-title', cleanName);
   upsertMetaTag('theme-color', themeColor);
+
+  // On HTTP(S) with a store identifier, point <link rel="manifest"> to our server-side
+  // /api/manifest endpoint (required for iOS Safari, which ignores blob: manifests)
+  if (options.storeParam && window.location.protocol.startsWith('http')) {
+    const oldLink = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    const newLink = document.createElement('link');
+    newLink.rel = 'manifest';
+    newLink.href = `/api/manifest${querySuffix}`;
+    if (oldLink && oldLink.parentNode) {
+      oldLink.parentNode.replaceChild(newLink, oldLink);
+    } else {
+      document.head.appendChild(newLink);
+    }
+    return;
+  }
 
   const manifestObj = {
     id: `${window.location.pathname}${window.location.search}`,

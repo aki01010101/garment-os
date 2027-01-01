@@ -287,12 +287,15 @@ export const CustomerPortalPage: React.FC = () => {
     }
     applyDynamicStoreManifest({
       storeName: storeTitle || 'Store Loyalty & Customer App',
+      storeParam: storeUserId || portalConfig.userId,
       description: portalConfig.tagline || undefined,
       logoUrl: portalConfig.logoUrl || undefined,
       themeColor: portalConfig.theme?.accentColor || '#0f172a',
       backgroundColor: portalConfig.theme?.bgColor1 || '#0f172a',
     });
   }, [
+    storeUserId,
+    portalConfig.userId,
     portalConfig.brandName,
     portalConfig.logoUrl,
     portalConfig.tagline,

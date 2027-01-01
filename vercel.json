@@ -5,6 +5,14 @@
   "installCommand": "npm install --legacy-peer-deps",
   "rewrites": [
     {
+      "source": "/store",
+      "destination": "/api/store-html"
+    },
+    {
+      "source": "/store/:slug",
+      "destination": "/api/store-html?store=:slug"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
