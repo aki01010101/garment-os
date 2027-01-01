@@ -393,6 +393,9 @@ export function mapProductToDb(p: Product, userId?: string) {
     purchase_source: p.purchaseSource || null,
     description: p.description || null,
     image_url: p.imageUrl || null,
+    images: Array.isArray(p.images) ? p.images : [],
+    brand: p.brand || null,
+    rack: p.rack || null,
     updated_at: new Date().toISOString(),
     ...(userId ? { user_id: userId } : {}),
   };
@@ -421,6 +424,9 @@ export function mapProductFromDb(row: any): Product {
     purchaseSource: row.purchase_source || undefined,
     description: row.description || undefined,
     imageUrl: row.image_url || undefined,
+    images: Array.isArray(row.images) && row.images.length > 0 ? row.images : undefined,
+    brand: row.brand || undefined,
+    rack: row.rack || undefined,
   };
 }
 
@@ -534,6 +540,8 @@ export function mapSaleToDb(s: SaleTransaction, userId?: string) {
     credit_remaining_balance: s.creditRemainingBalance || 0,
     credit_due_date: s.creditDueDate || null,
     credit_status: s.creditStatus || null,
+    credit_notes: s.creditNotes || null,
+    credit_settled_date: s.creditSettledDate || null,
     customer_previous_balance: s.customerPreviousBalance || 0,
     customer_new_balance: s.customerNewBalance || 0,
     previous_khata_included: s.previousKhataIncluded || 0,
@@ -588,6 +596,8 @@ export function mapSaleFromDb(row: any): SaleTransaction {
     creditRemainingBalance: row.credit_remaining_balance !== undefined && row.credit_remaining_balance !== null ? Number(row.credit_remaining_balance) : undefined,
     creditDueDate: row.credit_due_date || undefined,
     creditStatus: row.credit_status || undefined,
+    creditNotes: row.credit_notes || undefined,
+    creditSettledDate: row.credit_settled_date || undefined,
     customerPreviousBalance: row.customer_previous_balance ? Number(row.customer_previous_balance) : undefined,
     customerNewBalance: row.customer_new_balance ? Number(row.customer_new_balance) : undefined,
     previousKhataIncluded: row.previous_khata_included ? Number(row.previous_khata_included) : undefined,
@@ -1804,6 +1814,8 @@ export async function pullAllFromSupabase(): Promise<{
             'enableReceiptReviewQr',
             'enableEReceiptQr',
             'autoSendWhatsAppOnPrint',
+            'thermalPrintMethod',
+            'thermalPaperColumns',
             'onboardingCompleted',
           ].includes(cleanKey)
         ) {

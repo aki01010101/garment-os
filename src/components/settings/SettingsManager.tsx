@@ -111,6 +111,10 @@ export const SettingsManager: React.FC = () => {
     setEnableEReceiptQr,
     autoSendWhatsAppOnPrint,
     setAutoSendWhatsAppOnPrint,
+    thermalPrintMethod,
+    setThermalPrintMethod,
+    thermalPaperColumns,
+    setThermalPaperColumns,
   } = useApp();
 
   const [activeTab, setActiveTab] = useState<'staff' | 'entities' | 'upi' | 'promotions' | 'preferences' | 'database' | 'customer-display' | 'customer-portal'>('staff');
@@ -184,35 +188,13 @@ export const SettingsManager: React.FC = () => {
     setTimeout(() => setStatusMsg(null), 3500);
   };
 
-  // Thermal Printer Settings
-  const [thermalPrintMethod, setThermalPrintMethod] = useState<'bluetooth' | 'rawbt' | 'browser'>(() => {
-    try {
-      const saved = localStorage.getItem('thermal_print_method');
-      if (saved === 'bluetooth' || saved === 'rawbt' || saved === 'browser') return saved;
-      return isWebBluetoothSupported() ? 'bluetooth' : 'browser';
-    } catch {
-      return 'browser';
-    }
-  });
-
-  const [thermalPaperColumns, setThermalPaperColumns] = useState<32 | 48>(() => {
-    try {
-      const saved = localStorage.getItem('thermal_paper_columns');
-      return saved === '48' ? 48 : 32;
-    } catch {
-      return 32;
-    }
-  });
-
+  // Thermal Printer Settings (synced via AppContext -> localStorage + Supabase)
   const [printerTestStatus, setPrinterTestStatus] = useState<string | null>(null);
   const [isPrinterTesting, setIsPrinterTesting] = useState(false);
   const [isPrinterGuideModalOpen, setIsPrinterGuideModalOpen] = useState(false);
 
   const updateThermalPrintMethod = (method: 'bluetooth' | 'rawbt' | 'browser') => {
     setThermalPrintMethod(method);
-    try {
-      localStorage.setItem('thermal_print_method', method);
-    } catch {}
     showToast(
       `Thermal printer mode set to ${
         method === 'bluetooth'
@@ -226,9 +208,6 @@ export const SettingsManager: React.FC = () => {
 
   const updateThermalPaperColumns = (cols: 32 | 48) => {
     setThermalPaperColumns(cols);
-    try {
-      localStorage.setItem('thermal_paper_columns', String(cols));
-    } catch {}
     showToast(`Paper width set to ${cols === 32 ? '58mm (2-inch / 32 cols)' : '80mm (3-inch / 48 cols)'}.`);
   };
 

@@ -264,8 +264,8 @@
     "semantic_hash": ""
   },
   "src/components/sales/EditSaleModal.tsx": {
-    "mtime": 1798782548.7545216,
-    "seen": 1798782583.2426908,
+    "mtime": 1798787739.814085,
+    "seen": 1798788577.1144829,
     "ast_hash": "2eace990f7dc7cbcc1914e74075acf33",
     "semantic_hash": ""
   },
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "src/components/settings/SettingsManager.tsx": {
-    "mtime": 1798705509.779715,
-    "seen": 1798710247.7507188,
-    "ast_hash": "feaf0b93c92cc721f55d0e8246e48be3",
+    "mtime": 1798788536.132843,
+    "seen": 1798788577.1153889,
+    "ast_hash": "92c0b804fe4835f9c2ae897dd5a71652",
     "semantic_hash": ""
   },
   "src/components/settings/SupabaseDatabaseSettings.tsx": {
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "src/context/AppContext.tsx": {
-    "mtime": 1798782548.480381,
-    "seen": 1798782583.2447028,
-    "ast_hash": "6cc3f0c13530d4dec57b38747a5e1893",
+    "mtime": 1798788536.0013535,
+    "seen": 1798788577.1162996,
+    "ast_hash": "ff447c2363eec9144d3a3909c56ccf2d",
     "semantic_hash": ""
   },
   "src/data/seedData.ts": {
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/services/supabase.ts": {
-    "mtime": 1798703306.3222866,
-    "seen": 1798703371.704097,
-    "ast_hash": "356c08525a649c3f90173eb8129fa4bf",
+    "mtime": 1798788535.7183378,
+    "seen": 1798788577.1167371,
+    "ast_hash": "3d28f943343205e71808830eb51fc580",
     "semantic_hash": ""
   },
   "src/types.ts": {

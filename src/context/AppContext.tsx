@@ -342,6 +342,10 @@ interface AppContextType {
   setQrPrintSize: (size: QrPrintSize) => void;
   autoSendWhatsAppOnPrint: boolean;
   setAutoSendWhatsAppOnPrint: (enabled: boolean) => void;
+  thermalPrintMethod: 'bluetooth' | 'rawbt' | 'browser';
+  setThermalPrintMethod: (method: 'bluetooth' | 'rawbt' | 'browser') => void;
+  thermalPaperColumns: 32 | 48;
+  setThermalPaperColumns: (cols: 32 | 48) => void;
 
   // UPI & Digital Payments
   storeUpiId: string;
@@ -704,6 +708,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (isSupabaseAutoSync) asyncSyncSetting('autoSendWhatsAppOnPrint', enabled);
   };
 
+  const [thermalPrintMethod, setThermalPrintMethodState] = useState<'bluetooth' | 'rawbt' | 'browser'>(() => {
+    const saved = localStorage.getItem('thermal_print_method');
+    if (saved === 'bluetooth' || saved === 'rawbt' || saved === 'browser') return saved;
+    return 'browser';
+  });
+
+  const setThermalPrintMethod = (method: 'bluetooth' | 'rawbt' | 'browser') => {
+    setThermalPrintMethodState(method);
+    localStorage.setItem('thermal_print_method', method);
+    if (isSupabaseAutoSync) asyncSyncSetting('thermalPrintMethod', method);
+  };
+
+  const [thermalPaperColumns, setThermalPaperColumnsState] = useState<32 | 48>(() => {
+    const saved = localStorage.getItem('thermal_paper_columns');
+    return saved === '48' ? 48 : 32;
+  });
+
+  const setThermalPaperColumns = (cols: 32 | 48) => {
+    setThermalPaperColumnsState(cols);
+    localStorage.setItem('thermal_paper_columns', String(cols));
+    if (isSupabaseAutoSync) asyncSyncSetting('thermalPaperColumns', cols);
+  };
+
   // Store UPI VPA / ID & Merchant Name for Dynamic Payment QR Codes
   const [storeUpiId, setStoreUpiIdState] = useState<string>(() => {
     const saved = localStorage.getItem(STORAGE_KEYS.STORE_UPI_ID);
@@ -918,6 +945,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           if (s.enableReceiptReviewQr !== undefined) setEnableReceiptReviewQr(s.enableReceiptReviewQr);
           if (s.enableEReceiptQr !== undefined) setEnableEReceiptQr(s.enableEReceiptQr);
           if (s.autoSendWhatsAppOnPrint !== undefined) setAutoSendWhatsAppOnPrint(s.autoSendWhatsAppOnPrint);
+          if (s.thermalPrintMethod !== undefined) setThermalPrintMethod(s.thermalPrintMethod);
+          if (s.thermalPaperColumns !== undefined) setThermalPaperColumns(s.thermalPaperColumns);
           if (s.soundEnabled !== undefined) setSoundEnabled(s.soundEnabled);
           if (s.activeCompanyId !== undefined) setActiveCompanyId(s.activeCompanyId);
         }
@@ -4029,6 +4058,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setQrPrintSize,
         autoSendWhatsAppOnPrint,
         setAutoSendWhatsAppOnPrint,
+        thermalPrintMethod,
+        setThermalPrintMethod,
+        thermalPaperColumns,
+        setThermalPaperColumns,
         // UPI & Digital Payments
         storeUpiId,
         setStoreUpiId,

@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS companies (
   is_default BOOLEAN DEFAULT FALSE,
   enable_dynamic_garment_gst BOOLEAN DEFAULT TRUE,
   tax_inclusive BOOLEAN DEFAULT TRUE,
+  is_composition_scheme BOOLEAN DEFAULT FALSE,
   google_review_url TEXT,
   logo_url TEXT,
   logo_display_mode TEXT DEFAULT 'logo_and_name',
@@ -32,6 +33,8 @@ CREATE TABLE IF NOT EXISTS companies (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS is_composition_scheme BOOLEAN DEFAULT FALSE;
 
 -- 2. PRODUCTS & INVENTORY
 -- Used on: POS Billing, Inventory Manager, Price Tags Generator, Reports & Taxes
@@ -54,9 +57,18 @@ CREATE TABLE IF NOT EXISTS products (
   tax_inclusive BOOLEAN DEFAULT TRUE,
   purchase_source TEXT,
   description TEXT,
+  image_url TEXT,
+  images JSONB DEFAULT '[]'::jsonb,
+  brand TEXT,
+  rack TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS images JSONB DEFAULT '[]'::jsonb;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS brand TEXT;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS rack TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_products_barcode ON products (barcode);
 CREATE INDEX IF NOT EXISTS idx_products_sku ON products (sku);
@@ -108,6 +120,8 @@ CREATE TABLE IF NOT EXISTS sales (
   loyalty_discount_amount NUMERIC(12,2) DEFAULT 0,
   coupon_code_applied TEXT,
   coupon_discount_amount NUMERIC(12,2) DEFAULT 0,
+  promo_discount_amount NUMERIC(12,2) DEFAULT 0,
+  promo_title_applied TEXT,
   credit_note_code_applied TEXT,
   credit_note_discount_amount NUMERIC(12,2) DEFAULT 0,
   tax_total NUMERIC(12,2) DEFAULT 0,
@@ -116,13 +130,48 @@ CREATE TABLE IF NOT EXISTS sales (
   cash_tendered NUMERIC(12,2),
   change_due NUMERIC(12,2),
   split_breakdown JSONB,
+  credit_amount NUMERIC(12,2) DEFAULT 0,
+  credit_remaining_balance NUMERIC(12,2) DEFAULT 0,
+  credit_due_date TEXT,
+  credit_status TEXT,
+  credit_notes TEXT,
+  credit_settled_date TEXT,
+  customer_previous_balance NUMERIC(12,2) DEFAULT 0,
+  customer_new_balance NUMERIC(12,2) DEFAULT 0,
+  previous_khata_included NUMERIC(12,2) DEFAULT 0,
+  previous_khata_invoices JSONB DEFAULT '[]'::jsonb,
+  customer_signature TEXT,
+  customer_signed_at TEXT,
+  stamps_earned_this_sale INT DEFAULT 0,
+  stamps_balance_after_sale INT,
+  stamp_card_cycle INT,
   notes TEXT,
   cashier_name TEXT,
   sales_associate TEXT,
   tax_inclusive BOOLEAN DEFAULT TRUE,
+  is_composition_scheme BOOLEAN DEFAULT FALSE,
   google_review_url TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS promo_discount_amount NUMERIC(12,2) DEFAULT 0;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS promo_title_applied TEXT;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS credit_amount NUMERIC(12,2) DEFAULT 0;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS credit_remaining_balance NUMERIC(12,2) DEFAULT 0;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS credit_due_date TEXT;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS credit_status TEXT;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS credit_notes TEXT;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS credit_settled_date TEXT;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS customer_previous_balance NUMERIC(12,2) DEFAULT 0;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS customer_new_balance NUMERIC(12,2) DEFAULT 0;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS previous_khata_included NUMERIC(12,2) DEFAULT 0;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS previous_khata_invoices JSONB DEFAULT '[]'::jsonb;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS customer_signature TEXT;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS customer_signed_at TEXT;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS stamps_earned_this_sale INT DEFAULT 0;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS stamps_balance_after_sale INT;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS stamp_card_cycle INT;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS is_composition_scheme BOOLEAN DEFAULT FALSE;
 
 CREATE INDEX IF NOT EXISTS idx_sales_invoice_number ON sales (invoice_number);
 CREATE INDEX IF NOT EXISTS idx_sales_date ON sales (date);
