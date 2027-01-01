@@ -678,9 +678,9 @@
     "semantic_hash": ""
   },
   "api/manifest.ts": {
-    "mtime": 1798789389.806584,
-    "seen": 1798789437.812806,
-    "ast_hash": "f1f6e597703c5f0fd5a1a17e15de5e88",
+    "mtime": 1798789659.6776009,
+    "seen": 1798789701.194638,
+    "ast_hash": "2d9dd79560ed9803a0d88361f2e2ce7c",
     "semantic_hash": ""
   },
   "api/store-html.ts": {
